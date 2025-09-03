@@ -58,7 +58,7 @@ const Footer = () => {
             <div className="space-y-3 text-primary-foreground/80">
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
-                <span className="text-sm">Brazzaville, République du Congo</span>
+                <span className="text-sm">Abidjan, Côte d'Ivoire</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="h-4 w-4" />
@@ -73,7 +73,7 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-primary-foreground/20 mt-8 pt-8 text-center text-primary-foreground/80">
-          <p>&copy; 2024 Easy-Volaille. Tous droits réservés. Plateforme développée avec ❤️ pour l'agriculture congolaise.</p>
+          <p>&copy; 2024 Easy-Volaille. Tous droits réservés. Plateforme développée avec ❤️ pour l'agriculture ivoirienne.</p>
         </div>
       </div>
     </footer>
