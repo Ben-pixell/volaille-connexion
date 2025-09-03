@@ -16,7 +16,7 @@ const Hero = ({ onOpenAuth }: HeroProps) => {
           <div className="flex items-center gap-2">
             <Sprout className="h-8 w-8 text-primary" />
             <span className="text-2xl font-bold gradient-primary bg-clip-text text-transparent">
-              Arbre de Paix
+              Easy-Volaille
             </span>
           </div>
           <div className="flex items-center gap-4">
@@ -35,7 +35,7 @@ const Hero = ({ onOpenAuth }: HeroProps) => {
             <div className="space-y-4">
               <h1 className="text-4xl md:text-6xl font-bold leading-tight">
                 <span className="gradient-hero bg-clip-text text-transparent">
-                  Plateforme Arbre de Paix
+                  Easy-Volaille
                 </span>
               </h1>
               <h2 className="text-xl md:text-2xl text-muted-foreground font-medium">
@@ -91,7 +91,7 @@ const Hero = ({ onOpenAuth }: HeroProps) => {
             <div className="relative overflow-hidden rounded-3xl shadow-strong">
               <img 
                 src={heroImage} 
-                alt="Élevage de volailles - Plateforme Arbre de Paix"
+                alt="Élevage de volailles - Easy-Volaille"
                 className="w-full h-[500px] object-cover transition-smooth hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />

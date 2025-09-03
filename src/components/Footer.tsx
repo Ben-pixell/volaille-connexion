@@ -11,7 +11,7 @@ const Footer = () => {
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <Sprout className="h-8 w-8" />
-              <span className="text-2xl font-bold">Arbre de Paix</span>
+              <span className="text-2xl font-bold">Easy-Volaille</span>
             </div>
             <p className="text-primary-foreground/80 leading-relaxed">
               La plateforme qui connecte éleveurs de volailles et acheteurs 
@@ -66,14 +66,14 @@ const Footer = () => {
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4" />
-                <span className="text-sm">contact@arbredepaix.com</span>
+                <span className="text-sm">contact@easy-volaille.com</span>
               </div>
             </div>
           </div>
         </div>
 
         <div className="border-t border-primary-foreground/20 mt-8 pt-8 text-center text-primary-foreground/80">
-          <p>&copy; 2024 Arbre de Paix. Tous droits réservés. Plateforme développée avec ❤️ pour l'agriculture congolaise.</p>
+          <p>&copy; 2024 Easy-Volaille. Tous droits réservés. Plateforme développée avec ❤️ pour l'agriculture congolaise.</p>
         </div>
       </div>
     </footer>
