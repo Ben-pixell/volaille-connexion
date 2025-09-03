@@ -61,7 +61,7 @@ const AuthModal = ({ isOpen, onClose, defaultTab = "breeder" }: AuthModalProps) 
                     <>
                       <div className="space-y-2">
                         <Label htmlFor="breeder-name">Nom de l'élevage</Label>
-                        <Input id="breeder-name" placeholder="Ferme Dubois" required />
+                        <Input id="breeder-name" placeholder="Élevage Akwaba" required />
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="poultry-type">Type de volaille</Label>
@@ -80,18 +80,18 @@ const AuthModal = ({ isOpen, onClose, defaultTab = "breeder" }: AuthModalProps) 
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="location">Localisation</Label>
-                        <Input id="location" placeholder="Brazzaville, Bacongo" required />
+                        <Input id="location" placeholder="Abidjan, Plateau" required />
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="phone">Numéro de téléphone</Label>
-                        <Input id="phone" type="tel" placeholder="+242 06 123 4567" required />
+                        <Input id="phone" type="tel" placeholder="+225 05 123 4567" required />
                       </div>
                     </>
                   )}
                   
                   <div className="space-y-2">
                     <Label htmlFor="breeder-email">Email</Label>
-                    <Input id="breeder-email" type="email" placeholder="contact@fermedubois.com" required />
+                    <Input id="breeder-email" type="email" placeholder="contact@elevageakwaba.ci" required />
                   </div>
                   
                   <div className="space-y-2">
@@ -139,7 +139,7 @@ const AuthModal = ({ isOpen, onClose, defaultTab = "breeder" }: AuthModalProps) 
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="buyer-phone">Numéro de téléphone</Label>
-                        <Input id="buyer-phone" type="tel" placeholder="+242 05 987 6543" required />
+                        <Input id="buyer-phone" type="tel" placeholder="+225 01 987 6543" required />
                       </div>
                     </>
                   )}

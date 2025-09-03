@@ -19,38 +19,38 @@ interface PoultryLot {
 const mockLots: PoultryLot[] = [
   {
     id: "1",
-    breederName: "Ferme Dubois",
-    location: "Brazzaville, Bacongo",
+    breederName: "Élevage Akwaba",
+    location: "Abidjan, Cocody",
     poultryType: "Poulet de chair",
     quantity: 150,
     indicativePrice: "2500 FCFA/kg",
     saleDate: "15 Sept 2024",
     image: "/placeholder.svg",
-    phone: "+242 06 123 4567",
+    phone: "+225 05 123 4567",
     isAvailable: true
   },
   {
     id: "2",
-    breederName: "Élevage Martin",
-    location: "Pointe-Noire, Tié-Tié",
+    breederName: "Ferme Baoule",
+    location: "Yamoussoukro, Centre",
     poultryType: "Pondeuses",
     quantity: 80,
     indicativePrice: "3000 FCFA/unité",
     saleDate: "20 Sept 2024",
     image: "/placeholder.svg",
-    phone: "+242 05 987 6543",
+    phone: "+225 01 987 6543",
     isAvailable: true
   },
   {
     id: "3",
-    breederName: "Basse-cour Nsimba",
-    location: "Dolisie, Centre-ville",
+    breederName: "Ferme Agni",
+    location: "Bouaké, Centre",
     poultryType: "Pintades",
     quantity: 45,
     indicativePrice: "4500 FCFA/kg",
     saleDate: "25 Sept 2024",
     image: "/placeholder.svg",
-    phone: "+242 04 456 7890",
+    phone: "+225 07 456 7890",
     isAvailable: false
   }
 ];
