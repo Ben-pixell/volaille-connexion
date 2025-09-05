@@ -19,6 +19,7 @@ interface AuthModalProps {
 const AuthModal = ({ isOpen, onClose, defaultTab = "breeder" }: AuthModalProps) => {
   const [isLogin, setIsLogin] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const [rateLimited, setRateLimited] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -36,7 +37,17 @@ const AuthModal = ({ isOpen, onClose, defaultTab = "breeder" }: AuthModalProps) 
 
   const handleAuth = async (e: React.FormEvent, userType: "breeder" | "buyer") => {
     e.preventDefault();
+    
+    // Validation côté client pour l'inscription
+    if (!isLogin) {
+      if (formData.password.length < 6) {
+        toast.error("Le mot de passe doit contenir au moins 6 caractères.");
+        return;
+      }
+    }
+    
     setIsLoading(true);
+    setRateLimited(false);
 
     try {
       if (isLogin) {
@@ -95,10 +106,19 @@ const AuthModal = ({ isOpen, onClose, defaultTab = "breeder" }: AuthModalProps) 
       }
     } catch (error: any) {
       console.error("Erreur d'authentification:", error);
-      if (error.message.includes("User already registered")) {
-        toast.error("Un compte existe déjà avec cet email.");
+      
+      if (error.message.includes("over_email_send_rate_limit") || 
+          error.message.includes("For security purposes, you can only request this after")) {
+        setRateLimited(true);
+        toast.error("Trop de tentatives d'inscription. Veuillez attendre avant de réessayer ou utilisez un email différent.");
+      } else if (error.message.includes("User already registered")) {
+        toast.error("Un compte existe déjà avec cet email. Essayez de vous connecter ou utilisez un autre email.");
       } else if (error.message.includes("Invalid login credentials")) {
         toast.error("Email ou mot de passe incorrect.");
+      } else if (error.message.includes("Password should be at least")) {
+        toast.error("Le mot de passe doit contenir au moins 6 caractères.");
+      } else if (error.message.includes("weak_password")) {
+        toast.error("Le mot de passe est trop faible. Utilisez au moins 6 caractères.");
       } else {
         toast.error("Erreur: " + error.message);
       }
@@ -121,6 +141,15 @@ const AuthModal = ({ isOpen, onClose, defaultTab = "breeder" }: AuthModalProps) 
             {isLogin ? 'Connectez-vous à votre compte' : 'Créez votre compte pour commencer'}
           </DialogDescription>
         </DialogHeader>
+
+        {rateLimited && (
+          <div className="flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-md">
+            <AlertCircle className="h-4 w-4 text-destructive" />
+            <p className="text-sm text-destructive">
+              Trop de tentatives. Attendez quelques minutes ou utilisez un email différent.
+            </p>
+          </div>
+        )}
 
         <Tabs defaultValue={defaultTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
