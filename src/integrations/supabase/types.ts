@@ -14,39 +14,7 @@ export type Database = {
   }
   public: {
     Tables: {
-      inscriptions: {
-        Row: {
-          contact: string
-          created_at: string
-          id: string
-          nom: string
-          nom_equipe: string | null
-          prenom: string
-          type_participation: string
-          updated_at: string
-        }
-        Insert: {
-          contact: string
-          created_at?: string
-          id?: string
-          nom: string
-          nom_equipe?: string | null
-          prenom: string
-          type_participation: string
-          updated_at?: string
-        }
-        Update: {
-          contact?: string
-          created_at?: string
-          id?: string
-          nom?: string
-          nom_equipe?: string | null
-          prenom?: string
-          type_participation?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Views: {
       [_ in never]: never
