@@ -4,6 +4,7 @@ import CatalogSection from "@/components/CatalogSection";
 import Footer from "@/components/Footer";
 import AuthModal from "@/components/AuthModal";
 import Chatbot from "@/components/Chatbot";
+import Banner from "@/components/Banner";
 
 const Index = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -11,6 +12,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen">
+      <Banner />
       <Hero onOpenAuth={(tab) => {
         setAuthModalTab(tab);
         setIsAuthModalOpen(true);
