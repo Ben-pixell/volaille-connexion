@@ -14,7 +14,217 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      inquiries: {
+        Row: {
+          buyer_id: string
+          buyer_phone: string
+          created_at: string
+          id: string
+          listing_id: string
+          message: string
+          quantity_requested: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          buyer_id: string
+          buyer_phone: string
+          created_at?: string
+          id?: string
+          listing_id: string
+          message: string
+          quantity_requested: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          buyer_phone?: string
+          created_at?: string
+          id?: string
+          listing_id?: string
+          message?: string
+          quantity_requested?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inquiries_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inquiries_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listings: {
+        Row: {
+          age_weeks: number | null
+          available_from: string
+          breeder_id: string
+          created_at: string
+          description: string | null
+          id: string
+          images: string[] | null
+          is_active: boolean
+          poultry_type_id: string
+          price_per_unit: number
+          quantity: number
+          region_id: string
+          status: string
+          title: string
+          unit: string
+          updated_at: string
+          weight_kg: number | null
+        }
+        Insert: {
+          age_weeks?: number | null
+          available_from?: string
+          breeder_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          images?: string[] | null
+          is_active?: boolean
+          poultry_type_id: string
+          price_per_unit: number
+          quantity: number
+          region_id: string
+          status?: string
+          title: string
+          unit?: string
+          updated_at?: string
+          weight_kg?: number | null
+        }
+        Update: {
+          age_weeks?: number | null
+          available_from?: string
+          breeder_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          images?: string[] | null
+          is_active?: boolean
+          poultry_type_id?: string
+          price_per_unit?: number
+          quantity?: number
+          region_id?: string
+          status?: string
+          title?: string
+          unit?: string
+          updated_at?: string
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listings_breeder_id_fkey"
+            columns: ["breeder_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listings_poultry_type_id_fkey"
+            columns: ["poultry_type_id"]
+            isOneToOne: false
+            referencedRelation: "poultry_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listings_region_id_fkey"
+            columns: ["region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      poultry_types: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          buyer_type: string | null
+          created_at: string
+          farm_name: string | null
+          full_name: string
+          id: string
+          location: string | null
+          phone: string
+          poultry_specialization: string[] | null
+          updated_at: string
+          user_type: string
+        }
+        Insert: {
+          buyer_type?: string | null
+          created_at?: string
+          farm_name?: string | null
+          full_name: string
+          id: string
+          location?: string | null
+          phone: string
+          poultry_specialization?: string[] | null
+          updated_at?: string
+          user_type: string
+        }
+        Update: {
+          buyer_type?: string | null
+          created_at?: string
+          farm_name?: string | null
+          full_name?: string
+          id?: string
+          location?: string | null
+          phone?: string
+          poultry_specialization?: string[] | null
+          updated_at?: string
+          user_type?: string
+        }
+        Relationships: []
+      }
+      regions: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
