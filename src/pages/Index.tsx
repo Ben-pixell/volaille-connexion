@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import CatalogSection from "@/components/CatalogSection";
 import Footer from "@/components/Footer";
 import AuthModal from "@/components/AuthModal";
+import Chatbot from "@/components/Chatbot";
 
 const Index = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -22,6 +23,8 @@ const Index = () => {
         onClose={() => setIsAuthModalOpen(false)}
         defaultTab={authModalTab}
       />
+      
+      <Chatbot />
     </div>
   );
 };
