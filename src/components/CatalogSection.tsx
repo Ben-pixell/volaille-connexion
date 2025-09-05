@@ -1,7 +1,10 @@
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Phone, MessageCircle, Heart } from "lucide-react";
+import { MapPin, Phone, MessageCircle, Heart, Lock } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import type { User } from "@supabase/supabase-js";
 
 interface PoultryLot {
   id: string;
@@ -56,6 +59,64 @@ const mockLots: PoultryLot[] = [
 ];
 
 const CatalogSection = () => {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Check current user
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      setUser(user);
+      setLoading(false);
+    });
+
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setUser(session?.user ?? null);
+        setLoading(false);
+      }
+    );
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  if (loading) {
+    return (
+      <section className="py-12 px-4 bg-muted/30 sm:py-16 sm:px-6">
+        <div className="max-w-6xl mx-auto text-center">
+          <div className="animate-pulse">Chargement...</div>
+        </div>
+      </section>
+    );
+  }
+
+  if (!user) {
+    return (
+      <section className="py-12 px-4 bg-muted/30 sm:py-16 sm:px-6">
+        <div className="max-w-6xl mx-auto text-center">
+          <div className="mb-8">
+            <Lock className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              <span className="gradient-primary bg-clip-text text-transparent">
+                Accès restreint
+              </span>
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-6">
+              Vous devez être connecté pour accéder aux lots de volailles disponibles.
+            </p>
+            <Button 
+              size="lg" 
+              className="gradient-primary text-white"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            >
+              Se connecter
+            </Button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="py-12 px-4 bg-muted/30 sm:py-16 sm:px-6">
       <div className="max-w-6xl mx-auto">
