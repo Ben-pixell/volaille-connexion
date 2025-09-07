@@ -75,6 +75,7 @@ export type Database = {
           id: string
           images: string[] | null
           is_active: boolean
+          organization_id: string | null
           poultry_type_id: string
           price_per_unit: number
           quantity: number
@@ -94,6 +95,7 @@ export type Database = {
           id?: string
           images?: string[] | null
           is_active?: boolean
+          organization_id?: string | null
           poultry_type_id: string
           price_per_unit: number
           quantity: number
@@ -113,6 +115,7 @@ export type Database = {
           id?: string
           images?: string[] | null
           is_active?: boolean
+          organization_id?: string | null
           poultry_type_id?: string
           price_per_unit?: number
           quantity?: number
@@ -132,6 +135,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "listings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "listings_poultry_type_id_fkey"
             columns: ["poultry_type_id"]
             isOneToOne: false
@@ -146,6 +156,134 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      orders: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          id: string
+          listing_id: string
+          notes: string | null
+          organization_id: string | null
+          quantity: number
+          shipping_address: Json | null
+          status: string
+          total_amount: number
+          unit_price: number
+          updated_at: string
+        }
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          id?: string
+          listing_id: string
+          notes?: string | null
+          organization_id?: string | null
+          quantity: number
+          shipping_address?: Json | null
+          status?: string
+          total_amount: number
+          unit_price: number
+          updated_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          listing_id?: string
+          notes?: string | null
+          organization_id?: string | null
+          quantity?: number
+          shipping_address?: Json | null
+          status?: string
+          total_amount?: number
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_members: {
+        Row: {
+          id: string
+          invited_by: string | null
+          joined_at: string
+          organization_id: string
+          role: Database["public"]["Enums"]["membership_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          invited_by?: string | null
+          joined_at?: string
+          organization_id: string
+          role?: Database["public"]["Enums"]["membership_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          invited_by?: string | null
+          joined_at?: string
+          organization_id?: string
+          role?: Database["public"]["Enums"]["membership_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          logo_url: string | null
+          name: string
+          owner_id: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          logo_url?: string | null
+          name: string
+          owner_id: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          logo_url?: string | null
+          name?: string
+          owner_id?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       poultry_types: {
         Row: {
@@ -176,6 +314,7 @@ export type Database = {
           full_name: string
           id: string
           location: string | null
+          organization_id: string | null
           phone: string
           poultry_specialization: string[] | null
           updated_at: string
@@ -188,6 +327,7 @@ export type Database = {
           full_name: string
           id: string
           location?: string | null
+          organization_id?: string | null
           phone: string
           poultry_specialization?: string[] | null
           updated_at?: string
@@ -200,12 +340,21 @@ export type Database = {
           full_name?: string
           id?: string
           location?: string | null
+          organization_id?: string | null
           phone?: string
           poultry_specialization?: string[] | null
           updated_at?: string
           user_type?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       regions: {
         Row: {
@@ -230,10 +379,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_org_role: {
+        Args: {
+          allowed_roles: Database["public"]["Enums"]["membership_role"][]
+          org_id: string
+        }
+        Returns: boolean
+      }
+      is_org_member: {
+        Args: { org_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      membership_role: "owner" | "admin" | "member" | "viewer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -360,6 +519,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      membership_role: ["owner", "admin", "member", "viewer"],
+    },
   },
 } as const
