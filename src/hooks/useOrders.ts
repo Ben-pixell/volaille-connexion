@@ -4,21 +4,9 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from './useAuth';
 import type { Tables } from '@/integrations/supabase/types';
 
-interface Order extends Tables<'orders'> {
-  listings?: {
-    title: string;
-    unit: string;
-    profiles?: {
-      full_name: string;
-      farm_name?: string;
-      phone: string;
-    };
-  };
-  profiles?: Pick<Tables<'profiles'>, 'full_name' | 'phone'>;
-}
+type Order = Tables<'orders'>;
 
 export const useOrders = () => {
-  const [orders, setOrders] = useState<Order[]>([]);
   const [buyerOrders, setBuyerOrders] = useState<Order[]>([]);
   const [sellerOrders, setSellerOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -31,19 +19,12 @@ export const useOrders = () => {
     try {
       const { data, error } = await supabase
         .from('orders')
-        .select(`
-          *,
-          listings!inner (
-            title,
-            unit,
-            profiles!inner (full_name, farm_name, phone)
-          )
-        `)
-        .eq('buyer_id', user.id)
-        .order('created_at', { ascending: false });
+        .select('*')
+        .eq('buyer_id', user.id);
 
       if (error) throw error;
-      setBuyerOrders(data as Order[] || []);
+
+      setBuyerOrders(data || []);
     } catch (error: any) {
       console.error('Error fetching buyer orders:', error);
     }
@@ -53,18 +34,29 @@ export const useOrders = () => {
     if (!user) return;
 
     try {
+      // Get user's organizations first
+      const { data: orgMembers, error: orgError } = await supabase
+        .from('organization_members')
+        .select('organization_id')
+        .eq('user_id', user.id);
+
+      if (orgError) throw orgError;
+
+      if (!orgMembers || orgMembers.length === 0) {
+        setSellerOrders([]);
+        return;
+      }
+
+      const orgIds = orgMembers.map(m => m.organization_id);
+
       const { data, error } = await supabase
         .from('orders')
-        .select(`
-          *,
-          listings!inner (title, unit, breeder_id),
-          profiles!inner (full_name, phone)
-        `)
-        .eq('listings.breeder_id', user.id)
-        .order('created_at', { ascending: false });
+        .select('*')
+        .in('seller_organization_id', orgIds);
 
       if (error) throw error;
-      setSellerOrders(data as any || []);
+
+      setSellerOrders(data || []);
     } catch (error: any) {
       console.error('Error fetching seller orders:', error);
     }
@@ -72,50 +64,44 @@ export const useOrders = () => {
 
   const fetchAllOrders = async () => {
     setLoading(true);
-    try {
-      await Promise.all([fetchBuyerOrders(), fetchSellerOrders()]);
-    } finally {
-      setLoading(false);
-    }
+    await Promise.all([
+      fetchBuyerOrders(),
+      fetchSellerOrders()
+    ]);
+    setLoading(false);
   };
 
   const createOrder = async (orderData: {
-    listing_id: string;
-    quantity: number;
-    unit_price: number;
-    organization_id?: string;
-    shipping_address?: any;
+    inquiry_id: string;
+    seller_organization_id: string;
+    total_amount: number;
+    delivery_address?: string;
     notes?: string;
   }) => {
     if (!user) return { error: 'No user logged in' };
 
     try {
-      const total_amount = orderData.quantity * orderData.unit_price;
-      
       const { data, error } = await supabase
         .from('orders')
-        .insert([{
+        .insert({
           ...orderData,
-          buyer_id: user.id,
-          total_amount,
-          status: 'pending'
-        }])
+          buyer_id: user.id
+        })
         .select()
         .single();
 
       if (error) throw error;
 
-      await fetchAllOrders();
-      
       toast({
         title: "Commande créée",
-        description: "Votre commande a été envoyée à l'éleveur"
+        description: "Votre commande a été enregistrée"
       });
 
+      fetchAllOrders();
       return { data, error: null };
     } catch (error: any) {
       toast({
-        title: "Erreur commande",
+        title: "Erreur",
         description: error.message,
         variant: "destructive"
       });
@@ -123,42 +109,34 @@ export const useOrders = () => {
     }
   };
 
-  const updateOrderStatus = async (id: string, status: Order['status']) => {
+  const updateOrderStatus = async (id: string, status: 'pending' | 'confirmed' | 'delivered' | 'cancelled') => {
     try {
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('orders')
         .update({ status })
-        .eq('id', id)
-        .select()
-        .single();
+        .eq('id', id);
 
       if (error) throw error;
 
-      await fetchAllOrders();
-      
       toast({
-        title: "Statut mis à jour",
-        description: `Commande marquée comme ${status}`
+        title: "Commande mise à jour",
+        description: `Statut changé en: ${status}`
       });
 
-      return { data, error: null };
+      fetchAllOrders();
+      return { error: null };
     } catch (error: any) {
       toast({
-        title: "Erreur mise à jour",
+        title: "Erreur",
         description: error.message,
         variant: "destructive"
       });
-      return { data: null, error };
+      return { error };
     }
   };
 
-  const cancelOrder = async (id: string) => {
-    return updateOrderStatus(id, 'cancelled');
-  };
-
-  const confirmOrder = async (id: string) => {
-    return updateOrderStatus(id, 'confirmed');
-  };
+  const cancelOrder = (id: string) => updateOrderStatus(id, 'cancelled');
+  const confirmOrder = (id: string) => updateOrderStatus(id, 'confirmed');
 
   useEffect(() => {
     if (user) {

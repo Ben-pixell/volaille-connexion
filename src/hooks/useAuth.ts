@@ -30,13 +30,9 @@ export const useAuth = () => {
   }, []);
 
   const signUp = async (email: string, password: string, userData: {
+    username: string;
     full_name: string;
-    user_type: 'breeder' | 'buyer';
-    phone: string;
-    farm_name?: string;
-    poultry_specialization?: string[];
-    buyer_type?: string;
-    location?: string;
+    city: string;
   }) => {
     try {
       setLoading(true);
@@ -44,7 +40,7 @@ export const useAuth = () => {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/`,
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
           data: userData
         }
       });
@@ -81,7 +77,7 @@ export const useAuth = () => {
 
       toast({
         title: "Connexion réussie",
-        description: "Bienvenue !"
+        description: "Bienvenue sur Easy-Volaille !"
       });
 
       return { data, error: null };

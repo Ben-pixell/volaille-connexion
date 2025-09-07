@@ -4,11 +4,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from './useAuth';
 import type { Tables } from '@/integrations/supabase/types';
 
-interface Listing extends Tables<'listings'> {
-  poultry_types?: Pick<Tables<'poultry_types'>, 'name' | 'description'>;
-  regions?: Pick<Tables<'regions'>, 'name'>;
-  profiles?: Pick<Tables<'profiles'>, 'full_name' | 'farm_name' | 'phone'>;
-}
+type Listing = Tables<'listings'>;
 
 export const useListings = () => {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -17,42 +13,35 @@ export const useListings = () => {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const fetchListings = async (filters?: {
-    poultryType?: string;
-    region?: string;
-    organizationId?: string;
+  const fetchListings = async (filters?: { 
+    city?: string; 
+    product_type?: string; 
+    organization_id?: string; 
   }) => {
     try {
       setLoading(true);
       let query = supabase
         .from('listings')
-        .select(`
-          *,
-          poultry_types (name, description),
-          regions (name),
-          profiles (full_name, farm_name, phone)
-        `)
-        .eq('is_active', true)
-        .eq('status', 'available');
+        .select('*')
+        .eq('availability', true);
 
-      if (filters?.poultryType) {
-        query = query.eq('poultry_type_id', filters.poultryType);
-      }
-      if (filters?.region) {
-        query = query.eq('region_id', filters.region);
-      }
-      if (filters?.organizationId) {
-        query = query.eq('organization_id', filters.organizationId);
+      if (filters?.organization_id) {
+        query = query.eq('organization_id', filters.organization_id);
       }
 
-      const { data, error } = await query.order('created_at', { ascending: false });
+      if (filters?.product_type) {
+        query = query.ilike('product_type', `%${filters.product_type}%`);
+      }
+
+      const { data, error } = await query;
 
       if (error) throw error;
-      setListings(data as Listing[] || []);
+
+      setListings(data || []);
     } catch (error: any) {
       console.error('Error fetching listings:', error);
       toast({
-        title: "Erreur annonces",
+        title: "Erreur",
         description: "Impossible de charger les annonces",
         variant: "destructive"
       });
@@ -67,33 +56,25 @@ export const useListings = () => {
     try {
       const { data, error } = await supabase
         .from('listings')
-        .select(`
-          *,
-          poultry_types (name, description),
-          regions (name)
-        `)
-        .eq('breeder_id', user.id)
-        .order('created_at', { ascending: false });
+        .select('*')
+        .eq('created_by', user.id);
 
       if (error) throw error;
-      setUserListings(data as Listing[] || []);
+
+      setUserListings(data || []);
     } catch (error: any) {
       console.error('Error fetching user listings:', error);
     }
   };
 
   const createListing = async (listingData: {
-    poultry_type_id: string;
-    region_id: string;
+    organization_id: string;
     title: string;
-    description?: string;
+    description: string;
+    product_type: string;
     quantity: number;
-    price_per_unit: number;
+    price: number;
     unit: string;
-    age_weeks?: number;
-    weight_kg?: number;
-    available_from: string;
-    organization_id?: string;
     images?: string[];
   }) => {
     if (!user) return { error: 'No user logged in' };
@@ -101,28 +82,25 @@ export const useListings = () => {
     try {
       const { data, error } = await supabase
         .from('listings')
-        .insert([{
+        .insert({
           ...listingData,
-          breeder_id: user.id,
-          status: 'available'
-        }])
+          created_by: user.id
+        })
         .select()
         .single();
 
       if (error) throw error;
 
-      await fetchUserListings();
-      await fetchListings();
-      
       toast({
         title: "Annonce créée",
         description: "Votre annonce a été publiée avec succès"
       });
 
+      fetchUserListings();
       return { data, error: null };
     } catch (error: any) {
       toast({
-        title: "Erreur création",
+        title: "Erreur",
         description: error.message,
         variant: "destructive"
       });
@@ -141,18 +119,16 @@ export const useListings = () => {
 
       if (error) throw error;
 
-      await fetchUserListings();
-      await fetchListings();
-      
       toast({
         title: "Annonce mise à jour",
-        description: "Les modifications ont été sauvegardées"
+        description: "Votre annonce a été modifiée"
       });
 
+      fetchUserListings();
       return { data, error: null };
     } catch (error: any) {
       toast({
-        title: "Erreur mise à jour",
+        title: "Erreur",
         description: error.message,
         variant: "destructive"
       });
@@ -164,24 +140,25 @@ export const useListings = () => {
     try {
       const { error } = await supabase
         .from('listings')
-        .update({ is_active: false })
+        .update({ availability: false })
         .eq('id', id);
 
       if (error) throw error;
 
-      await fetchUserListings();
-      await fetchListings();
-      
       toast({
         title: "Annonce supprimée",
-        description: "L'annonce a été désactivée"
+        description: "Votre annonce a été retirée"
       });
+
+      fetchUserListings();
+      return { error: null };
     } catch (error: any) {
       toast({
-        title: "Erreur suppression",
+        title: "Erreur",
         description: error.message,
         variant: "destructive"
       });
+      return { error };
     }
   };
 

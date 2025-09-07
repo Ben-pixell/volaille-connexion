@@ -83,23 +83,7 @@ const AuthModal = ({ isOpen, onClose, defaultTab = "breeder" }: AuthModalProps) 
 
         if (error) throw error;
 
-        // Créer le profil utilisateur
-        if (data.user) {
-          const { error: profileError } = await supabase
-            .from('profiles')
-            .insert({
-              id: data.user.id,
-              full_name: formData.fullName,
-              user_type: userType,
-              phone: formData.phone,
-              location: formData.location || null,
-              farm_name: userType === "breeder" ? formData.farmName : null,
-              buyer_type: userType === "buyer" ? formData.buyerType : null,
-              poultry_specialization: userType === "breeder" ? [formData.poultryType] : null,
-            });
-
-          if (profileError) throw profileError;
-        }
+        // Le profil sera créé automatiquement par le trigger
 
         toast.success("Inscription réussie ! Vérifiez votre email pour confirmer votre compte.");
         onClose();
