@@ -303,6 +303,87 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          description: string | null
+          id: string
+          metadata: Json | null
+          organization_id: string | null
+          paid_at: string | null
+          payment_method: string | null
+          paystack_reference: string | null
+          reference: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          metadata?: Json | null
+          organization_id?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          paystack_reference?: string | null
+          reference: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          metadata?: Json | null
+          organization_id?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          paystack_reference?: string | null
+          reference?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      paystack_webhooks: {
+        Row: {
+          created_at: string
+          data: Json
+          error_message: string | null
+          event_type: string
+          id: string
+          paystack_reference: string | null
+          processed: boolean | null
+        }
+        Insert: {
+          created_at?: string
+          data: Json
+          error_message?: string | null
+          event_type: string
+          id?: string
+          paystack_reference?: string | null
+          processed?: boolean | null
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          error_message?: string | null
+          event_type?: string
+          id?: string
+          paystack_reference?: string | null
+          processed?: boolean | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -336,13 +417,72 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_plans: {
+        Row: {
+          active: boolean | null
+          created_at: string
+          currency: string
+          description: string | null
+          features: Json | null
+          id: string
+          interval_type: string
+          max_listings: number | null
+          max_orders: number | null
+          name: string
+          paystack_plan_code: string | null
+          price: number
+          priority_support: boolean | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          features?: Json | null
+          id?: string
+          interval_type?: string
+          max_listings?: number | null
+          max_orders?: number | null
+          name: string
+          paystack_plan_code?: string | null
+          price: number
+          priority_support?: boolean | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          features?: Json | null
+          id?: string
+          interval_type?: string
+          max_listings?: number | null
+          max_orders?: number | null
+          name?: string
+          paystack_plan_code?: string | null
+          price?: number
+          priority_support?: boolean | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
+          amount: number | null
           created_at: string
+          currency: string | null
           current_period_end: string | null
           current_period_start: string | null
           id: string
+          last_payment_date: string | null
+          next_payment_date: string | null
           organization_id: string | null
+          payment_method: string | null
+          paystack_authorization_code: string | null
+          paystack_customer_code: string | null
+          paystack_plan_code: string | null
           paystack_subscription_id: string | null
           plan: string
           status: string
@@ -350,11 +490,19 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          amount?: number | null
           created_at?: string
+          currency?: string | null
           current_period_end?: string | null
           current_period_start?: string | null
           id?: string
+          last_payment_date?: string | null
+          next_payment_date?: string | null
           organization_id?: string | null
+          payment_method?: string | null
+          paystack_authorization_code?: string | null
+          paystack_customer_code?: string | null
+          paystack_plan_code?: string | null
           paystack_subscription_id?: string | null
           plan: string
           status?: string
@@ -362,11 +510,19 @@ export type Database = {
           user_id: string
         }
         Update: {
+          amount?: number | null
           created_at?: string
+          currency?: string | null
           current_period_end?: string | null
           current_period_start?: string | null
           id?: string
+          last_payment_date?: string | null
+          next_payment_date?: string | null
           organization_id?: string | null
+          payment_method?: string | null
+          paystack_authorization_code?: string | null
+          paystack_customer_code?: string | null
+          paystack_plan_code?: string | null
           paystack_subscription_id?: string | null
           plan?: string
           status?: string

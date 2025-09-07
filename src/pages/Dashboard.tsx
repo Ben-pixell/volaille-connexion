@@ -16,6 +16,8 @@ import { useBilling } from "@/hooks/useBilling";
 import { Building2, Package, ShoppingCart, Users, Plus, Settings } from "lucide-react";
 import { toast } from "sonner";
 import NotificationCenter from "@/components/NotificationCenter";
+import SubscriptionPlans from "@/components/SubscriptionPlans";
+import PaymentHistory from "@/components/PaymentHistory";
 
 const Dashboard = () => {
   const { user, signOut } = useAuth();
@@ -400,30 +402,39 @@ const Dashboard = () => {
 
           {/* Abonnement */}
           <TabsContent value="billing" className="space-y-6">
-            <h2 className="text-2xl font-bold">Abonnement</h2>
+            <h2 className="text-2xl font-bold">Abonnement et Facturation</h2>
             
-            <Card>
-              <CardHeader>
-                <CardTitle>Statut de l'abonnement</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {hasActiveSubscription() ? (
+            {hasActiveSubscription() && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Statut actuel</CardTitle>
+                </CardHeader>
+                <CardContent>
                   <div className="space-y-2">
                     <Badge className="bg-green-100 text-green-800">
                       Actif - {subscription?.plan}
                     </Badge>
                     <p className="text-sm text-muted-foreground">
-                      Expire le: {subscription?.current_period_end ? new Date(subscription.current_period_end).toLocaleDateString() : 'N/A'}
+                      Expire le: {subscription?.current_period_end ? new Date(subscription.current_period_end).toLocaleDateString('fr-FR') : 'N/A'}
                     </p>
+                    {subscription?.amount && (
+                      <p className="text-sm">
+                        Montant: {subscription.amount} {subscription.currency}/mois
+                      </p>
+                    )}
                   </div>
-                ) : (
-                  <div className="space-y-4">
-                    <Badge variant="secondary">Aucun abonnement actif</Badge>
-                    <Button>Choisir un plan</Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            )}
+
+            <div>
+              <h3 className="text-lg font-semibold mb-4">Choisir un plan</h3>
+              <SubscriptionPlans organizationId={currentOrganization?.id} />
+            </div>
+
+            <div className="mt-8">
+              <PaymentHistory />
+            </div>
           </TabsContent>
 
           {/* Profil */}
