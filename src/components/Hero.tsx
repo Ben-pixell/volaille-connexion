@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Sprout, Users, ShoppingCart } from "lucide-react";
+import { Sprout, Users, ShoppingCart, LogOut } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useNavigate } from "react-router-dom";
 import heroImage from "@/assets/hero-farm.jpg";
 
 interface HeroProps {
@@ -8,6 +10,18 @@ interface HeroProps {
 }
 
 const Hero = ({ onOpenAuth }: HeroProps) => {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
+  };
+
+  const handleDashboard = () => {
+    navigate("/dashboard");
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Navigation */}
@@ -20,12 +34,26 @@ const Hero = ({ onOpenAuth }: HeroProps) => {
             </span>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
-            <Button variant="ghost" size="sm" onClick={() => onOpenAuth("buyer")} className="text-xs sm:text-sm">
-              Connexion
-            </Button>
-            <Button size="sm" onClick={() => onOpenAuth("breeder")} className="text-xs sm:text-sm">
-              Inscription
-            </Button>
+            {user ? (
+              <>
+                <Button variant="ghost" size="sm" onClick={handleDashboard} className="text-xs sm:text-sm">
+                  Dashboard
+                </Button>
+                <Button variant="ghost" size="sm" onClick={handleSignOut} className="text-xs sm:text-sm">
+                  <LogOut className="h-4 w-4 mr-1" />
+                  Déconnexion
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" size="sm" onClick={() => onOpenAuth("buyer")} className="text-xs sm:text-sm">
+                  Connexion
+                </Button>
+                <Button size="sm" onClick={() => onOpenAuth("breeder")} className="text-xs sm:text-sm">
+                  Inscription
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </nav>
