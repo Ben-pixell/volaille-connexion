@@ -1,7 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.0';
-import { createHmac } from "https://deno.land/std@0.180.0/node/crypto.ts";
+import { crypto } from "https://deno.land/std@0.208.0/crypto/mod.ts";
 
 const paystackSecretKey = Deno.env.get('PAYSTACK_SECRET_KEY');
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -35,7 +35,23 @@ serve(async (req) => {
     }
 
     // Verify the signature
-    const hash = createHmac('sha512', paystackSecretKey).update(body).digest('hex');
+    const encoder = new TextEncoder();
+    const keyData = encoder.encode(paystackSecretKey);
+    const bodyData = encoder.encode(body);
+    
+    const cryptoKey = await crypto.subtle.importKey(
+      'raw',
+      keyData,
+      { name: 'HMAC', hash: 'SHA-512' },
+      false,
+      ['sign']
+    );
+    
+    const signature_buffer = await crypto.subtle.sign('HMAC', cryptoKey, bodyData);
+    const hash = Array.from(new Uint8Array(signature_buffer))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+      
     if (hash !== signature) {
       console.error('Invalid signature');
       return new Response('Invalid signature', { status: 400 });
