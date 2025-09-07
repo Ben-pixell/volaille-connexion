@@ -1,6 +1,5 @@
 import { useState } from "react";
 import Hero from "@/components/Hero";
-import CatalogSection from "@/components/CatalogSection";
 import Footer from "@/components/Footer";
 import AuthModal from "@/components/AuthModal";
 import Chatbot from "@/components/Chatbot";
@@ -17,7 +16,6 @@ const Index = () => {
         setAuthModalTab(tab);
         setIsAuthModalOpen(true);
       }} />
-      <CatalogSection />
       <Footer />
       
       <AuthModal 
