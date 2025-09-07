@@ -260,36 +260,45 @@ export type Database = {
         Row: {
           buyer_id: string
           created_at: string
+          delivered_at: string | null
           delivery_address: string | null
           id: string
           inquiry_id: string
+          listing_id: string | null
           notes: string | null
+          received_at: string | null
           seller_organization_id: string
-          status: string
+          status: Database["public"]["Enums"]["order_status"]
           total_amount: number
           updated_at: string
         }
         Insert: {
           buyer_id: string
           created_at?: string
+          delivered_at?: string | null
           delivery_address?: string | null
           id?: string
           inquiry_id: string
+          listing_id?: string | null
           notes?: string | null
+          received_at?: string | null
           seller_organization_id: string
-          status?: string
+          status?: Database["public"]["Enums"]["order_status"]
           total_amount: number
           updated_at?: string
         }
         Update: {
           buyer_id?: string
           created_at?: string
+          delivered_at?: string | null
           delivery_address?: string | null
           id?: string
           inquiry_id?: string
+          listing_id?: string | null
           notes?: string | null
+          received_at?: string | null
           seller_organization_id?: string
-          status?: string
+          status?: Database["public"]["Enums"]["order_status"]
           total_amount?: number
           updated_at?: string
         }
@@ -299,6 +308,13 @@ export type Database = {
             columns: ["inquiry_id"]
             isOneToOne: false
             referencedRelation: "inquiries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
             referencedColumns: ["id"]
           },
           {
@@ -624,9 +640,22 @@ export type Database = {
         Args: { org_id: string }
         Returns: boolean
       }
+      update_order_status: {
+        Args: {
+          new_status: Database["public"]["Enums"]["order_status"]
+          order_id: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       membership_role: "owner" | "admin" | "member" | "viewer"
+      order_status:
+        | "pending"
+        | "accepted"
+        | "delivered"
+        | "received"
+        | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -755,6 +784,13 @@ export const Constants = {
   public: {
     Enums: {
       membership_role: ["owner", "admin", "member", "viewer"],
+      order_status: [
+        "pending",
+        "accepted",
+        "delivered",
+        "received",
+        "cancelled",
+      ],
     },
   },
 } as const
