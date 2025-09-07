@@ -36,9 +36,6 @@ const Hero = ({ onOpenAuth }: HeroProps) => {
           <div className="flex items-center gap-2 sm:gap-4">
             {user ? (
               <>
-                <Button variant="ghost" size="sm" onClick={() => navigate("/catalog")} className="text-xs sm:text-sm">
-                  Lots Disponibles
-                </Button>
                 <Button variant="ghost" size="sm" onClick={handleDashboard} className="text-xs sm:text-sm">
                   Dashboard
                 </Button>
