@@ -13,11 +13,12 @@ import { useOrganizations } from "@/hooks/useOrganizations";
 import { useListings } from "@/hooks/useListings";
 import { useOrders } from "@/hooks/useOrders";
 import { useBilling } from "@/hooks/useBilling";
-import { Building2, Package, ShoppingCart, Users, Plus, Settings } from "lucide-react";
+import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import NotificationCenter from "@/components/NotificationCenter";
 import SubscriptionPlans from "@/components/SubscriptionPlans";
 import PaymentHistory from "@/components/PaymentHistory";
+import MessagingCenter from "@/components/MessagingCenter";
 
 const Dashboard = () => {
   const { user, signOut } = useAuth();
@@ -92,6 +93,10 @@ const Dashboard = () => {
           </div>
           <div className="flex items-center gap-4">
             <NotificationCenter />
+            <Button variant="outline" size="sm" onClick={() => window.location.href = '/messages'}>
+              <MessageSquare className="h-4 w-4 mr-2" />
+              Messages
+            </Button>
             <Button variant="outline" size="sm">
               <Settings className="h-4 w-4 mr-2" />
               Paramètres
@@ -105,10 +110,11 @@ const Dashboard = () => {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
             <TabsTrigger value="listings">Mes Annonces</TabsTrigger>
             <TabsTrigger value="orders">Commandes</TabsTrigger>
+            <TabsTrigger value="messages">Messages</TabsTrigger>
             <TabsTrigger value="organization">Organisation</TabsTrigger>
             <TabsTrigger value="billing">Abonnement</TabsTrigger>
             <TabsTrigger value="profile">Profil</TabsTrigger>
@@ -367,6 +373,11 @@ const Dashboard = () => {
                 </div>
               </TabsContent>
             </Tabs>
+          </TabsContent>
+
+          {/* Messages */}
+          <TabsContent value="messages" className="space-y-6">
+            <MessagingCenter />
           </TabsContent>
 
           {/* Organisation */}
