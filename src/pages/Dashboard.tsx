@@ -104,186 +104,93 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-subtle">
-      {/* Modern Header with Gradient */}
-      <header className="relative bg-gradient-primary border-b border-primary/20 shadow-elegant">
-        <div className="absolute inset-0 bg-gradient-primary opacity-90"></div>
-        <div className="relative container flex h-20 items-center justify-between">
-          <div className="flex items-center gap-6">
-            <div className="flex flex-col">
-              <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-              <p className="text-sm text-white/80">Gérez votre activité agricole</p>
-            </div>
-            <Badge variant="secondary" className="bg-white/20 text-white border-white/30 hover:bg-white/30">
-              {profile?.user_type}
-            </Badge>
+    <div className="min-h-screen bg-background">
+      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container flex h-14 items-center justify-between">
+          <div className="flex items-center gap-4">
+            <h1 className="text-xl font-semibold">Dashboard</h1>
+            <Badge variant="outline">{profile?.user_type}</Badge>
           </div>
-          <div className="flex items-center gap-6">
-            <div className="flex flex-col text-right">
-              <span className="text-sm font-medium text-white">
-                Bienvenue, {profile?.full_name}
-              </span>
-              <span className="text-xs text-white/70">
-                {user?.email}
-              </span>
-            </div>
-            <Button 
-              variant="secondary" 
-              size="sm" 
-              onClick={signOut}
-              className="bg-white/10 text-white border-white/20 hover:bg-white/20 backdrop-blur-sm"
-            >
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-muted-foreground">
+              Bienvenue, {profile?.full_name}
+            </span>
+            <Button variant="outline" size="sm" onClick={signOut}>
               Déconnexion
             </Button>
           </div>
         </div>
       </header>
 
-      {/* Main Content with Enhanced Styling */}
-      <main className="container mx-auto py-8 px-4">
-        <Tabs defaultValue="overview" className="space-y-8">
-          {/* Enhanced Tabs with Modern Design */}
-          <div className="bg-card/50 backdrop-blur-sm rounded-xl border border-border/50 shadow-subtle p-2">
-            <TabsList className="grid w-full grid-cols-5 bg-transparent gap-2">
-              <TabsTrigger 
-                value="overview" 
-                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-glow rounded-lg transition-all"
-              >
-                Vue d'ensemble
-              </TabsTrigger>
-              <TabsTrigger 
-                value="listings"
-                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-glow rounded-lg transition-all"
-              >
-                Mes Annonces
-              </TabsTrigger>
-              <TabsTrigger 
-                value="orders"
-                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-glow rounded-lg transition-all"
-              >
-                Commandes
-              </TabsTrigger>
-              <TabsTrigger 
-                value="organization"
-                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-glow rounded-lg transition-all"
-              >
-                Organisation
-              </TabsTrigger>
-              <TabsTrigger 
-                value="profile"
-                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-glow rounded-lg transition-all"
-              >
-                Profil
-              </TabsTrigger>
-            </TabsList>
-          </div>
+      <main className="container mx-auto py-6">
+        <Tabs defaultValue="overview" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-5">
+            <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
+            <TabsTrigger value="listings">Mes Annonces</TabsTrigger>
+            <TabsTrigger value="orders">Commandes</TabsTrigger>
+            <TabsTrigger value="organization">Organisation</TabsTrigger>
+            <TabsTrigger value="profile">Profil</TabsTrigger>
+          </TabsList>
 
-          {/* Enhanced Overview Cards */}
-          <TabsContent value="overview" className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <Card className="group hover:shadow-elegant transition-all duration-300 border-0 bg-gradient-to-br from-card via-card/95 to-card/90 backdrop-blur-sm hover:scale-105">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <CardTitle className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-                    Annonces Actives
-                  </CardTitle>
-                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                    <Package className="h-5 w-5 text-primary" />
-                  </div>
+          <TabsContent value="overview" className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Annonces Actives</CardTitle>
+                  <Package className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-foreground mb-1">
-                    {userListings.filter(l => l.is_active).length}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {userListings.filter(l => l.is_active).length > 0 ? "Excellente activité" : "Créez votre première annonce"}
-                  </p>
+                  <div className="text-2xl font-bold">{userListings.filter(l => l.is_active).length}</div>
                 </CardContent>
               </Card>
               
-              <Card className="group hover:shadow-elegant transition-all duration-300 border-0 bg-gradient-to-br from-card via-card/95 to-card/90 backdrop-blur-sm hover:scale-105">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <CardTitle className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-                    Commandes Reçues
-                  </CardTitle>
-                  <div className="h-10 w-10 rounded-full bg-secondary/10 flex items-center justify-center group-hover:bg-secondary/20 transition-colors">
-                    <ShoppingCart className="h-5 w-5 text-secondary" />
-                  </div>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Commandes Reçues</CardTitle>
+                  <ShoppingCart className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-foreground mb-1">
-                    {sellerOrders.length}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {sellerOrders.length > 0 ? "Nouvelles commandes" : "En attente de commandes"}
-                  </p>
+                  <div className="text-2xl font-bold">{sellerOrders.length}</div>
                 </CardContent>
               </Card>
 
-              <Card className="group hover:shadow-elegant transition-all duration-300 border-0 bg-gradient-to-br from-card via-card/95 to-card/90 backdrop-blur-sm hover:scale-105">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <CardTitle className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-                    Mes Commandes
-                  </CardTitle>
-                  <div className="h-10 w-10 rounded-full bg-accent/10 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
-                    <ShoppingCart className="h-5 w-5 text-accent" />
-                  </div>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Mes Commandes</CardTitle>
+                  <ShoppingCart className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-foreground mb-1">
-                    {buyerOrders.length}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {buyerOrders.length > 0 ? "Commandes en cours" : "Aucune commande"}
-                  </p>
+                  <div className="text-2xl font-bold">{buyerOrders.length}</div>
                 </CardContent>
               </Card>
 
               {userOrganization && (
-                <Card className="group hover:shadow-elegant transition-all duration-300 border-0 bg-gradient-to-br from-card via-card/95 to-card/90 backdrop-blur-sm hover:scale-105">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                    <CardTitle className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-                      Membres
-                    </CardTitle>
-                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                      <Users className="h-5 w-5 text-primary" />
-                    </div>
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Membres</CardTitle>
+                    <Users className="h-4 w-4 text-muted-foreground" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-3xl font-bold text-foreground mb-1">
-                      {members.length}
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {members.length > 1 ? "Équipe collaborative" : "Organisation individuelle"}
-                    </p>
+                    <div className="text-2xl font-bold">{members.length}</div>
                   </CardContent>
                 </Card>
               )}
             </div>
           </TabsContent>
 
-          {/* Enhanced Listings Section */}
-          <TabsContent value="listings" className="space-y-8">
-            <div className="flex justify-between items-center bg-gradient-to-r from-card/50 to-transparent rounded-xl p-6 border border-border/50">
-              <div>
-                <h2 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                  Mes Annonces
-                </h2>
-                <p className="text-muted-foreground mt-2">
-                  Gérez vos produits et services agricoles
-                </p>
-              </div>
+          <TabsContent value="listings" className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">Mes Annonces</h2>
               <Dialog open={showCreateListing} onOpenChange={setShowCreateListing}>
                 <DialogTrigger asChild>
-                  <Button className="bg-gradient-primary hover:shadow-glow transition-all duration-300 hover:scale-105">
+                  <Button>
                     <Plus className="h-4 w-4 mr-2" />
                     Créer une annonce
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="backdrop-blur-sm bg-card/95 border border-primary/20">
+                <DialogContent>
                   <DialogHeader>
-                    <DialogTitle className="text-xl bg-gradient-primary bg-clip-text text-transparent">
-                      Nouvelle Annonce
-                    </DialogTitle>
+                    <DialogTitle>Nouvelle Annonce</DialogTitle>
                     <DialogDescription>
                       Créez une nouvelle annonce pour vos volailles
                     </DialogDescription>
@@ -360,200 +267,101 @@ const Dashboard = () => {
               </Dialog>
             </div>
             
-            <div className="grid gap-6">
-              {userListings.length === 0 ? (
-                <Card className="border-dashed border-2 border-muted-foreground/25 bg-muted/5">
-                  <CardContent className="flex flex-col items-center justify-center py-12">
-                    <Package className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                    <h3 className="text-lg font-semibold text-muted-foreground mb-2">
-                      Aucune annonce pour le moment
-                    </h3>
-                    <p className="text-sm text-muted-foreground text-center max-w-sm">
-                      Créez votre première annonce pour commencer à vendre vos produits agricoles
-                    </p>
+            <div className="grid gap-4">
+              {userListings.map((listing) => (
+                <Card key={listing.id}>
+                  <CardHeader>
+                    <CardTitle className="flex items-center justify-between">
+                      {listing.title}
+                      <Badge variant={listing.is_active ? "default" : "secondary"}>
+                        {listing.is_active ? "Actif" : "Inactif"}
+                      </Badge>
+                    </CardTitle>
+                    <CardDescription>{listing.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <p><strong>Quantité:</strong> {listing.quantity} {listing.unit}</p>
+                        <p><strong>Prix:</strong> {listing.price_per_unit}€ / {listing.unit}</p>
+                      </div>
+                      <Badge variant="outline">{listing.status}</Badge>
+                    </div>
                   </CardContent>
                 </Card>
-              ) : (
-                userListings.map((listing) => (
-                  <Card key={listing.id} className="group hover:shadow-elegant transition-all duration-300 border-0 bg-gradient-to-br from-card via-card/95 to-card/90 backdrop-blur-sm hover:scale-[1.02]">
-                    <CardHeader className="pb-3">
-                      <CardTitle className="flex items-center justify-between text-lg">
-                        <span className="group-hover:text-primary transition-colors">{listing.title}</span>
-                        <Badge 
-                          variant={listing.is_active ? "default" : "secondary"}
-                          className={listing.is_active ? "bg-primary shadow-glow" : ""}
-                        >
-                          {listing.is_active ? "Actif" : "Inactif"}
-                        </Badge>
-                      </CardTitle>
-                      <CardDescription className="text-base">{listing.description}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="flex justify-between items-center">
-                        <div className="space-y-2">
-                          <p className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-muted-foreground">Quantité:</span>
-                            <span className="font-semibold">{listing.quantity} {listing.unit}</span>
-                          </p>
-                          <p className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-muted-foreground">Prix:</span>
-                            <span className="font-semibold text-primary">{listing.price_per_unit}€ / {listing.unit}</span>
-                          </p>
-                        </div>
-                        <Badge variant="outline" className="bg-muted/50">{listing.status}</Badge>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))
-              )}
+              ))}
             </div>
           </TabsContent>
 
-          {/* Enhanced Orders Section */}
-          <TabsContent value="orders" className="space-y-8">
-            <div className="bg-gradient-to-r from-card/50 to-transparent rounded-xl p-6 border border-border/50 mb-6">
-              <h2 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                Gestion des Commandes
-              </h2>
-              <p className="text-muted-foreground mt-2">
-                Suivez vos ventes et achats
-              </p>
-            </div>
-            
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <div className="space-y-6">
-                <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-full bg-secondary/20 flex items-center justify-center">
-                    <ShoppingCart className="h-4 w-4 text-secondary" />
-                  </div>
-                  <h3 className="text-xl font-semibold">Commandes Reçues</h3>
-                </div>
+          <TabsContent value="orders" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Commandes Reçues</h3>
                 <div className="space-y-4">
-                  {sellerOrders.length === 0 ? (
-                    <Card className="border-dashed border-2 border-muted-foreground/25 bg-muted/5">
-                      <CardContent className="flex flex-col items-center justify-center py-8">
-                        <ShoppingCart className="h-8 w-8 text-muted-foreground/50 mb-3" />
-                        <p className="text-sm text-muted-foreground">Aucune commande reçue</p>
+                  {sellerOrders.map((order) => (
+                    <Card key={order.id}>
+                      <CardHeader>
+                        <CardTitle className="text-base flex justify-between">
+                          Commande #{order.id.slice(0, 8)}
+                          <Badge variant={order.status === 'pending' ? 'destructive' : 'default'}>
+                            {order.status}
+                          </Badge>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p><strong>Quantité:</strong> {order.quantity}</p>
+                        <p><strong>Total:</strong> {order.total_amount}€</p>
+                        <p><strong>Acheteur:</strong> {order.profiles?.full_name}</p>
                       </CardContent>
                     </Card>
-                  ) : (
-                    sellerOrders.map((order) => (
-                      <Card key={order.id} className="group hover:shadow-elegant transition-all duration-300 border-0 bg-gradient-to-br from-card via-card/95 to-card/90 backdrop-blur-sm">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-base flex justify-between items-center">
-                            <span className="font-mono">#{order.id.slice(0, 8)}</span>
-                            <Badge 
-                              variant={order.status === 'pending' ? 'destructive' : 'default'}
-                              className={order.status !== 'pending' ? "bg-primary shadow-glow" : ""}
-                            >
-                              {order.status}
-                            </Badge>
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <p className="flex justify-between">
-                            <span className="text-muted-foreground">Quantité:</span>
-                            <span className="font-semibold">{order.quantity}</span>
-                          </p>
-                          <p className="flex justify-between">
-                            <span className="text-muted-foreground">Total:</span>
-                            <span className="font-semibold text-primary">{order.total_amount}€</span>
-                          </p>
-                          <p className="flex justify-between">
-                            <span className="text-muted-foreground">Acheteur:</span>
-                            <span className="font-semibold">{order.profiles?.full_name}</span>
-                          </p>
-                        </CardContent>
-                      </Card>
-                    ))
-                  )}
+                  ))}
                 </div>
               </div>
 
-              <div className="space-y-6">
-                <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-full bg-accent/20 flex items-center justify-center">
-                    <ShoppingCart className="h-4 w-4 text-accent" />
-                  </div>
-                  <h3 className="text-xl font-semibold">Mes Commandes</h3>
-                </div>
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Mes Commandes</h3>
                 <div className="space-y-4">
-                  {buyerOrders.length === 0 ? (
-                    <Card className="border-dashed border-2 border-muted-foreground/25 bg-muted/5">
-                      <CardContent className="flex flex-col items-center justify-center py-8">
-                        <ShoppingCart className="h-8 w-8 text-muted-foreground/50 mb-3" />
-                        <p className="text-sm text-muted-foreground">Aucune commande passée</p>
+                  {buyerOrders.map((order) => (
+                    <Card key={order.id}>
+                      <CardHeader>
+                        <CardTitle className="text-base flex justify-between">
+                          Commande #{order.id.slice(0, 8)}
+                          <Badge variant={order.status === 'pending' ? 'destructive' : 'default'}>
+                            {order.status}
+                          </Badge>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p><strong>Produit:</strong> {order.listings?.title}</p>
+                        <p><strong>Quantité:</strong> {order.quantity}</p>
+                        <p><strong>Total:</strong> {order.total_amount}€</p>
+                        <p><strong>Vendeur:</strong> {order.listings?.profiles?.full_name}</p>
                       </CardContent>
                     </Card>
-                  ) : (
-                    buyerOrders.map((order) => (
-                      <Card key={order.id} className="group hover:shadow-elegant transition-all duration-300 border-0 bg-gradient-to-br from-card via-card/95 to-card/90 backdrop-blur-sm">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-base flex justify-between items-center">
-                            <span className="font-mono">#{order.id.slice(0, 8)}</span>
-                            <Badge 
-                              variant={order.status === 'pending' ? 'destructive' : 'default'}
-                              className={order.status !== 'pending' ? "bg-primary shadow-glow" : ""}
-                            >
-                              {order.status}
-                            </Badge>
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <p className="flex justify-between">
-                            <span className="text-muted-foreground">Produit:</span>
-                            <span className="font-semibold">{order.listings?.title}</span>
-                          </p>
-                          <p className="flex justify-between">
-                            <span className="text-muted-foreground">Quantité:</span>
-                            <span className="font-semibold">{order.quantity}</span>
-                          </p>
-                          <p className="flex justify-between">
-                            <span className="text-muted-foreground">Total:</span>
-                            <span className="font-semibold text-primary">{order.total_amount}€</span>
-                          </p>
-                          <p className="flex justify-between">
-                            <span className="text-muted-foreground">Vendeur:</span>
-                            <span className="font-semibold">{order.listings?.profiles?.full_name}</span>
-                          </p>
-                        </CardContent>
-                      </Card>
-                    ))
-                  )}
+                  ))}
                 </div>
               </div>
             </div>
           </TabsContent>
 
-          {/* Enhanced Organization Section */}
-          <TabsContent value="organization" className="space-y-8">
-             <div className="bg-gradient-to-r from-card/50 to-transparent rounded-xl p-6 border border-border/50">
-               <div className="flex justify-between items-center">
-                 <div>
-                   <h2 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                     Organisation
-                   </h2>
-                   <p className="text-muted-foreground mt-2">
-                     Gérez votre structure agricole
-                   </p>
-                 </div>
-                 {!userOrganization && (
-                   <Dialog open={showCreateOrg} onOpenChange={setShowCreateOrg}>
-                     <DialogTrigger asChild>
-                       <Button className="bg-gradient-primary hover:shadow-glow transition-all duration-300 hover:scale-105">
-                         <Building2 className="h-4 w-4 mr-2" />
-                         Créer une organisation
-                       </Button>
-                     </DialogTrigger>
-                     <DialogContent className="backdrop-blur-sm bg-card/95 border border-primary/20">
-                       <DialogHeader>
-                         <DialogTitle className="text-xl bg-gradient-primary bg-clip-text text-transparent">
-                           Nouvelle Organisation
-                         </DialogTitle>
-                         <DialogDescription>
-                           Créez votre organisation pour gérer votre activité
-                         </DialogDescription>
-                       </DialogHeader>
+          <TabsContent value="organization" className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">Organisation</h2>
+              {!userOrganization && (
+                <Dialog open={showCreateOrg} onOpenChange={setShowCreateOrg}>
+                  <DialogTrigger asChild>
+                    <Button>
+                      <Building2 className="h-4 w-4 mr-2" />
+                      Créer une organisation
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Nouvelle Organisation</DialogTitle>
+                      <DialogDescription>
+                        Créez votre organisation pour gérer votre activité
+                      </DialogDescription>
+                    </DialogHeader>
                     <form onSubmit={handleCreateOrg} className="space-y-4">
                       <div>
                         <Label htmlFor="name">Nom de l'organisation</Label>
@@ -585,10 +393,9 @@ const Dashboard = () => {
                       <Button type="submit" className="w-full">Créer l'organisation</Button>
                     </form>
                   </DialogContent>
-                 </Dialog>
-               )}
-             </div>
-           </div>
+                </Dialog>
+              )}
+            </div>
 
             {userOrganization ? (
               <div className="space-y-6">
@@ -661,59 +468,32 @@ const Dashboard = () => {
             )}
           </TabsContent>
 
-          {/* Enhanced Profile Section */}
-          <TabsContent value="profile" className="space-y-8">
-            <div className="bg-gradient-to-r from-card/50 to-transparent rounded-xl p-6 border border-border/50">
-              <h2 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                Mon Profil
-              </h2>
-              <p className="text-muted-foreground mt-2">
-                Informations personnelles et professionnelles
-              </p>
-            </div>
-            
-            <Card className="border-0 bg-gradient-to-br from-card via-card/95 to-card/90 backdrop-blur-sm shadow-elegant">
-              <CardHeader className="pb-6">
-                <div className="flex items-center gap-4">
-                  <div className="h-16 w-16 rounded-full bg-gradient-primary flex items-center justify-center text-white text-2xl font-bold">
-                    {profile?.full_name?.charAt(0)?.toUpperCase() || 'U'}
+          <TabsContent value="profile">
+            <Card>
+              <CardHeader>
+                <CardTitle>Profil</CardTitle>
+                <CardDescription>
+                  Gérez vos informations personnelles
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label>Nom complet</Label>
+                    <p className="text-sm text-muted-foreground">{profile?.full_name}</p>
                   </div>
                   <div>
-                    <CardTitle className="text-2xl">{profile?.full_name}</CardTitle>
-                    <CardDescription className="text-base mt-1">
-                      {user?.email}
-                    </CardDescription>
+                    <Label>Téléphone</Label>
+                    <p className="text-sm text-muted-foreground">{profile?.phone}</p>
                   </div>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-muted-foreground">Nom complet</Label>
-                    <p className="text-base font-semibold bg-muted/50 p-3 rounded-lg">
-                      {profile?.full_name || 'Non renseigné'}
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-muted-foreground">Téléphone</Label>
-                    <p className="text-base font-semibold bg-muted/50 p-3 rounded-lg">
-                      {profile?.phone || 'Non renseigné'}
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-muted-foreground">Type d'utilisateur</Label>
-                    <div className="bg-muted/50 p-3 rounded-lg">
-                      <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">
-                        {profile?.user_type}
-                      </Badge>
-                    </div>
+                  <div>
+                    <Label>Type d'utilisateur</Label>
+                    <p className="text-sm text-muted-foreground">{profile?.user_type}</p>
                   </div>
                   {profile?.farm_name && (
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium text-muted-foreground">Nom de la ferme</Label>
-                      <p className="text-base font-semibold bg-muted/50 p-3 rounded-lg">
-                        {profile?.farm_name}
-                      </p>
+                    <div>
+                      <Label>Nom de la ferme</Label>
+                      <p className="text-sm text-muted-foreground">{profile?.farm_name}</p>
                     </div>
                   )}
                 </div>
