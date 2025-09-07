@@ -96,36 +96,48 @@ export const useSearch = () => {
       // Search for listings with the specified product type
       const { data: listings, error: listingsError } = await supabase
         .from('listings')
-        .select(`
-          *,
-          organizations (*),
-          profiles (*)
-        `)
+        .select('*')
         .ilike('product_type', `%${productType}%`)
         .eq('availability', true);
 
       if (listingsError) throw listingsError;
 
-      // Group by organization and profile
-      const searchMap = new Map<string, SearchResult>();
+      // Group by organization
+      const orgMap = new Map<string, SearchResult>();
 
       for (const listing of listings || []) {
-        if (listing.organizations && listing.profiles) {
-          const key = `${listing.organizations.id}-${listing.profiles.user_id}`;
-          
-          if (searchMap.has(key)) {
-            searchMap.get(key)!.listingsCount += 1;
-          } else {
-            searchMap.set(key, {
-              organization: listing.organizations,
-              profile: listing.profiles,
-              listingsCount: 1
-            });
-          }
+        // Get organization info
+        const { data: org, error: orgError } = await supabase
+          .from('organizations')
+          .select('*')
+          .eq('id', listing.organization_id)
+          .single();
+
+        if (orgError) continue;
+
+        // Get profile info for the organization creator
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('user_id', org.created_by)
+          .single();
+
+        if (profileError) continue;
+
+        const key = org.id;
+        
+        if (orgMap.has(key)) {
+          orgMap.get(key)!.listingsCount += 1;
+        } else {
+          orgMap.set(key, {
+            organization: org,
+            profile: profile,
+            listingsCount: 1
+          });
         }
       }
 
-      setResults(Array.from(searchMap.values()));
+      setResults(Array.from(orgMap.values()));
 
     } catch (error: any) {
       console.error('Error searching:', error);

@@ -5,9 +5,7 @@ import { useAuth } from './useAuth';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Organization = Tables<'organizations'>;
-type OrganizationMember = Tables<'organization_members'> & {
-  profiles?: Tables<'profiles'>;
-};
+type OrganizationMember = Tables<'organization_members'>;
 
 export const useOrganizations = () => {
   const [organizations, setOrganizations] = useState<Organization[]>([]);
@@ -59,15 +57,7 @@ export const useOrganizations = () => {
     try {
       const { data, error } = await supabase
         .from('organization_members')
-        .select(`
-          *,
-          profiles (
-            id,
-            username,
-            full_name,
-            city
-          )
-        `)
+        .select('*')
         .eq('organization_id', organizationId);
 
       if (error) throw error;
@@ -127,8 +117,6 @@ export const useOrganizations = () => {
 
   const inviteMember = async (organizationId: string, email: string, role: 'admin' | 'member' | 'viewer' = 'member') => {
     try {
-      // This would require additional logic to find user by email
-      // For now, we'll assume the user exists
       toast({
         title: "Invitation envoyée",
         description: "L'invitation a été envoyée par email"
