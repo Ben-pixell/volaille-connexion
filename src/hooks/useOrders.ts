@@ -109,7 +109,7 @@ export const useOrders = () => {
     }
   };
 
-  const updateOrderStatus = async (id: string, status: 'pending' | 'confirmed' | 'delivered' | 'cancelled') => {
+  const updateOrderStatus = async (id: string, status: 'pending' | 'accepted' | 'delivered' | 'received' | 'cancelled') => {
     try {
       const { error } = await supabase
         .from('orders')
@@ -136,7 +136,7 @@ export const useOrders = () => {
   };
 
   const cancelOrder = (id: string) => updateOrderStatus(id, 'cancelled');
-  const confirmOrder = (id: string) => updateOrderStatus(id, 'confirmed');
+  const confirmOrder = (id: string) => updateOrderStatus(id, 'accepted');
 
   useEffect(() => {
     if (user) {

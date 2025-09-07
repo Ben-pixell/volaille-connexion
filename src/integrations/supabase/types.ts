@@ -120,6 +120,13 @@ export type Database = {
             foreignKeyName: "inquiries_to_organization_id_fkey"
             columns: ["to_organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_ratings"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "inquiries_to_organization_id_fkey"
+            columns: ["to_organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
@@ -172,6 +179,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "listings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organization_ratings"
+            referencedColumns: ["organization_id"]
+          },
           {
             foreignKeyName: "listings_organization_id_fkey"
             columns: ["organization_id"]
@@ -321,6 +335,13 @@ export type Database = {
             foreignKeyName: "orders_seller_organization_id_fkey"
             columns: ["seller_organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_ratings"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "orders_seller_organization_id_fkey"
+            columns: ["seller_organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
@@ -349,6 +370,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "organization_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organization_ratings"
+            referencedColumns: ["organization_id"]
+          },
           {
             foreignKeyName: "organization_members_organization_id_fkey"
             columns: ["organization_id"]
@@ -502,6 +530,121 @@ export type Database = {
         }
         Relationships: []
       }
+      review_helpful_votes: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_helpful: boolean
+          review_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_helpful: boolean
+          review_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_helpful?: boolean
+          review_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_helpful_votes_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "reviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reviews: {
+        Row: {
+          comment: string | null
+          communication_rating: number | null
+          created_at: string | null
+          delivery_rating: number | null
+          helpful_count: number | null
+          id: string
+          is_published: boolean | null
+          is_verified: boolean | null
+          order_id: string | null
+          organization_id: string
+          quality_rating: number | null
+          rating: number
+          reviewer_id: string
+          title: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          comment?: string | null
+          communication_rating?: number | null
+          created_at?: string | null
+          delivery_rating?: number | null
+          helpful_count?: number | null
+          id?: string
+          is_published?: boolean | null
+          is_verified?: boolean | null
+          order_id?: string | null
+          organization_id: string
+          quality_rating?: number | null
+          rating: number
+          reviewer_id: string
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          comment?: string | null
+          communication_rating?: number | null
+          created_at?: string | null
+          delivery_rating?: number | null
+          helpful_count?: number | null
+          id?: string
+          is_published?: boolean | null
+          is_verified?: boolean | null
+          order_id?: string | null
+          organization_id?: string
+          quality_rating?: number | null
+          rating?: number
+          reviewer_id?: string
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders_detailed"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organization_ratings"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "reviews_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscription_plans: {
         Row: {
           active: boolean | null
@@ -619,6 +762,13 @@ export type Database = {
             foreignKeyName: "subscriptions_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_ratings"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "subscriptions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
@@ -671,13 +821,54 @@ export type Database = {
             foreignKeyName: "orders_seller_organization_id_fkey"
             columns: ["seller_organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_ratings"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "orders_seller_organization_id_fkey"
+            columns: ["seller_organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
       }
+      organization_ratings: {
+        Row: {
+          average_communication: number | null
+          average_delivery: number | null
+          average_quality: number | null
+          average_rating: number | null
+          first_review_date: string | null
+          five_stars: number | null
+          four_stars: number | null
+          latest_review_date: string | null
+          one_star: number | null
+          organization_id: string | null
+          organization_name: string | null
+          organization_slug: string | null
+          three_stars: number | null
+          total_reviews: number | null
+          two_stars: number | null
+          verified_reviews: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      create_review: {
+        Args: {
+          p_comment?: string
+          p_communication_rating?: number
+          p_delivery_rating?: number
+          p_order_id?: string
+          p_organization_id: string
+          p_quality_rating?: number
+          p_rating: number
+          p_title?: string
+        }
+        Returns: Json
+      }
       has_org_role: {
         Args: {
           org_id: string
@@ -699,6 +890,10 @@ export type Database = {
               new_status: Database["public"]["Enums"]["order_status_enum"]
               order_id: string
             }
+        Returns: Json
+      }
+      vote_review_helpful: {
+        Args: { p_is_helpful: boolean; p_review_id: string }
         Returns: Json
       }
     }
