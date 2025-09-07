@@ -1,28 +1,31 @@
-import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useAuth } from '@/hooks/useAuth';
-import { useProfile } from '@/hooks/useProfile';
-import { useOrganizations } from '@/hooks/useOrganizations';
-import { useListings } from '@/hooks/useListings';
-import { useOrders } from '@/hooks/useOrders';
-import { useBilling } from '@/hooks/useBilling';
-import { Building2, Package, ShoppingCart, Users, Plus, Settings } from 'lucide-react';
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
+import { useOrganizations } from "@/hooks/useOrganizations";
+import { useListings } from "@/hooks/useListings";
+import { useOrders } from "@/hooks/useOrders";
+import { useBilling } from "@/hooks/useBilling";
+import { Building2, Package, ShoppingCart, Users, Plus, Settings } from "lucide-react";
+import { toast } from "sonner";
 
 const Dashboard = () => {
   const { user, signOut } = useAuth();
   const { profile } = useProfile();
-  const { organizations, currentOrganization } = useOrganizations();
+  const { organizations, currentOrganization, createOrganization } = useOrganizations();
   const { userListings, createListing } = useListings();
   const { buyerOrders, sellerOrders } = useOrders();
   const { subscription, hasActiveSubscription } = useBilling();
   
   const [showCreateListing, setShowCreateListing] = useState(false);
+  const [showCreateOrganization, setShowCreateOrganization] = useState(false);
   const [listingForm, setListingForm] = useState({
     title: '',
     description: '',
@@ -177,7 +180,7 @@ const Dashboard = () => {
                     </Button>
                   )}
                   {!currentOrganization && (
-                    <Button variant="outline">
+                    <Button onClick={() => setShowCreateOrganization(true)}>
                       <Building2 className="h-4 w-4 mr-2" />
                       Créer une Organisation
                     </Button>
@@ -379,11 +382,14 @@ const Dashboard = () => {
             ) : (
               <Card>
                 <CardContent className="pt-6">
-                  <p className="text-center text-muted-foreground">
+                  <p className="text-center text-muted-foreground mb-4">
                     Vous n'appartenez à aucune organisation
                   </p>
-                  <div className="flex justify-center mt-4">
-                    <Button>Créer une organisation</Button>
+                  <div className="flex justify-center">
+                    <Button onClick={() => setShowCreateOrganization(true)} className="gradient-primary text-white">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Créer une organisation
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -452,8 +458,145 @@ const Dashboard = () => {
             )}
           </TabsContent>
         </Tabs>
+
+        {/* Modal de création d'organisation */}
+        <CreateOrganizationModal 
+          isOpen={showCreateOrganization}
+          onClose={() => setShowCreateOrganization(false)}
+          onSuccess={() => {
+            // Rafraîchir les données des organisations
+            window.location.reload();
+          }}
+        />
       </div>
     </div>
+  );
+};
+
+const CreateOrganizationModal = ({ 
+  isOpen, 
+  onClose, 
+  onSuccess 
+}: { 
+  isOpen: boolean; 
+  onClose: () => void; 
+  onSuccess: () => void;
+}) => {
+  const { createOrganization } = useOrganizations();
+  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    slug: ""
+  });
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value,
+      // Auto-generate slug from name
+      ...(field === 'name' && { 
+        slug: value.toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .trim()
+      })
+    }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    
+    try {
+      const result = await createOrganization({
+        name: formData.name,
+        description: formData.description,
+        slug: formData.slug
+      });
+
+      if (result && !result.error) {
+        toast.success("Organisation créée avec succès !");
+        setFormData({ name: "", description: "", slug: "" });
+        onSuccess();
+        onClose();
+      } else {
+        toast.error(result?.error || "Erreur lors de la création");
+      }
+    } catch (error) {
+      console.error('Error creating organization:', error);
+      toast.error("Erreur lors de la création de l'organisation");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Building2 className="h-5 w-5 text-primary" />
+            Créer une organisation
+          </DialogTitle>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="org-name">Nom de l'organisation</Label>
+            <Input
+              id="org-name"
+              placeholder="Élevage Akwaba"
+              value={formData.name}
+              onChange={(e) => handleInputChange('name', e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="org-slug">Identifiant unique (slug)</Label>
+            <Input
+              id="org-slug"
+              placeholder="elevage-akwaba"
+              value={formData.slug}
+              onChange={(e) => handleInputChange('slug', e.target.value)}
+              required
+            />
+            <p className="text-xs text-muted-foreground">
+              Utilisé dans l'URL de votre profil public
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="org-description">Description (optionnelle)</Label>
+            <Textarea
+              id="org-description"
+              placeholder="Spécialisé dans l'élevage de poulets de chair..."
+              value={formData.description}
+              onChange={(e) => handleInputChange('description', e.target.value)}
+              rows={3}
+            />
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <Button 
+              type="submit" 
+              className="gradient-primary text-white flex-1"
+              disabled={isLoading}
+            >
+              {isLoading ? "Création..." : "Créer l'organisation"}
+            </Button>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={onClose}
+            >
+              Annuler
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 };
 

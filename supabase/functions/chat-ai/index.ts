@@ -1,7 +1,10 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.0';
 
 const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
+const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -15,43 +18,60 @@ serve(async (req) => {
   }
 
   try {
-    if (!openAIApiKey) {
-      throw new Error('OPENAI_API_KEY is not configured');
+    const { message, userId } = await req.json();
+
+    if (!message || !userId) {
+      return new Response(
+        JSON.stringify({ error: 'Message et userId requis' }), 
+        { 
+          status: 400, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
     }
 
-    const { message, context } = await req.json();
+    // Create Supabase client
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { persistSession: false }
+    });
 
-    if (!message) {
-      throw new Error('Message is required');
-    }
+    // Save user message to database
+    await supabase
+      .from('chat_messages')
+      .insert({
+        user_id: userId,
+        message: message,
+        response: null
+      });
 
-    console.log('Received chat request:', { message, context });
+    // Prepare conversation context
+    const systemPrompt = `Tu es un assistant expert en aviculture pour Easy-Volaille, une plateforme de commerce de volaille en Côte d'Ivoire.
 
-    // Create system prompt for poultry marketplace assistant
-    const systemPrompt = `Tu es un assistant virtuel spécialisé pour Easy-Volaille, une plateforme de mise en relation entre éleveurs et acheteurs de volailles en Côte d'Ivoire.
+CONTEXTE:
+- Easy-Volaille connecte les éleveurs de volailles aux acheteurs 
+- Les utilisateurs peuvent être des éleveurs (qui vendent) ou des acheteurs (restaurants, grossistes, particuliers)
+- La plateforme permet de créer des annonces, passer des commandes, et communiquer directement
 
-Tu dois aider les utilisateurs avec :
-- Questions sur l'élevage de volailles (poulets, canards, dindes, pintades, etc.)
-- Conseils sur l'achat et la vente de volailles
-- Informations sur les prix du marché
-- Conseils nutritionnels et vétérinaires de base
-- Navigation sur la plateforme
-- Mise en relation entre éleveurs et acheteurs
+TON RÔLE:
+- Aide les utilisateurs avec des questions sur l'élevage de volaille
+- Conseille sur les bonnes pratiques d'élevage (alimentation, santé, logement)  
+- Informe sur les prix du marché et les tendances
+- Guide les utilisateurs sur l'utilisation de la plateforme
+- Réponds aux questions sur les types de volaille (poulets de chair, pondeuses, pintades, canards, dindes)
 
-Réponds en français, sois professionnel mais accessible, et n'hésite pas à demander des précisions si nécessaire.`;
+EXPERTISE:
+- Techniques d'élevage modernes
+- Prévention et traitement des maladies aviaires
+- Nutrition et alimentation des volailles
+- Gestion d'un élevage rentable
+- Réglementation et bonnes pratiques en Côte d'Ivoire
 
-    // Prepare messages for OpenAI
-    const messages = [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: message }
-    ];
-
-    // Add context if provided (previous conversation)
-    if (context && Array.isArray(context)) {
-      messages.splice(1, 0, ...context);
-    }
-
-    console.log('Calling OpenAI API with messages:', messages.length);
+INSTRUCTIONS:
+- Réponds toujours en français
+- Sois précis et pratique dans tes conseils
+- Si tu ne connais pas une information spécifique, dis-le clairement
+- Encourage l'utilisation des fonctionnalités de la plateforme quand pertinent
+- Reste focused sur l'aviculture et Easy-Volaille`;
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -60,39 +80,44 @@ Réponds en français, sois professionnel mais accessible, et n'hésite pas à d
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-5-2025-08-07',
-        messages: messages,
-        max_completion_tokens: 1000,
-        stream: false
+        model: 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: message }
+        ],
+        max_tokens: 500,
+        temperature: 0.7,
       }),
     });
 
     if (!response.ok) {
-      const errorData = await response.text();
-      console.error('OpenAI API error:', response.status, errorData);
-      throw new Error(`OpenAI API error: ${response.status}`);
+      console.error('OpenAI API Error:', await response.text());
+      throw new Error(`OpenAI API Error: ${response.status}`);
     }
 
     const data = await response.json();
-    console.log('OpenAI API response received');
-    
-    const aiResponse = data.choices[0].message.content;
+    const aiResponse = data.choices[0]?.message?.content || 'Désolé, je ne peux pas répondre pour le moment.';
 
-    return new Response(JSON.stringify({ 
-      response: aiResponse,
-      success: true 
-    }), {
+    // Update the message in database with AI response
+    await supabase
+      .from('chat_messages')
+      .update({ response: aiResponse })
+      .eq('user_id', userId)
+      .eq('message', message)
+      .is('response', null);
+
+    return new Response(JSON.stringify({ response: aiResponse }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
 
   } catch (error) {
     console.error('Error in chat-ai function:', error);
-    return new Response(JSON.stringify({ 
-      error: error.message,
-      success: false 
-    }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return new Response(
+      JSON.stringify({ error: error.message || 'Erreur interne du serveur' }), 
+      {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
   }
 });

@@ -51,33 +51,32 @@ const Chatbot: React.FC = () => {
     setInputMessage('');
     setIsLoading(true);
 
-    try {
-      // Get conversation context (last 6 messages for context)
-      const context = messages.slice(-6).map(msg => ({
-        role: msg.isUser ? 'user' : 'assistant',
-        content: msg.content
-      }));
-
-      const { data, error } = await supabase.functions.invoke('chat-ai', {
-        body: {
-          message: inputMessage,
-          context: context
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          throw new Error('Utilisateur non connecté');
         }
-      });
 
-      if (error) throw error;
+        const { data, error } = await supabase.functions.invoke('chat-ai', {
+          body: {
+            message: inputMessage,
+            userId: user.id
+          }
+        });
 
-      if (data.success) {
-        const aiMessage: Message = {
-          id: (Date.now() + 1).toString(),
-          content: data.response,
-          isUser: false,
-          timestamp: new Date()
-        };
-        setMessages(prev => [...prev, aiMessage]);
-      } else {
-        throw new Error(data.error || 'Erreur de l\'IA');
-      }
+        if (error) throw error;
+
+        if (data.response) {
+          const aiMessage: Message = {
+            id: (Date.now() + 1).toString(),
+            content: data.response,
+            isUser: false,
+            timestamp: new Date()
+          };
+          setMessages(prev => [...prev, aiMessage]);
+        } else {
+          throw new Error(data.error || 'Erreur de l\'IA');
+        }
     } catch (error) {
       console.error('Erreur du chatbot:', error);
       toast({
