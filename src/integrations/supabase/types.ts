@@ -268,7 +268,7 @@ export type Database = {
           notes: string | null
           received_at: string | null
           seller_organization_id: string
-          status: Database["public"]["Enums"]["order_status"]
+          status: Database["public"]["Enums"]["order_status_enum"]
           total_amount: number
           updated_at: string
         }
@@ -283,7 +283,7 @@ export type Database = {
           notes?: string | null
           received_at?: string | null
           seller_organization_id: string
-          status?: Database["public"]["Enums"]["order_status"]
+          status?: Database["public"]["Enums"]["order_status_enum"]
           total_amount: number
           updated_at?: string
         }
@@ -298,7 +298,7 @@ export type Database = {
           notes?: string | null
           received_at?: string | null
           seller_organization_id?: string
-          status?: Database["public"]["Enums"]["order_status"]
+          status?: Database["public"]["Enums"]["order_status_enum"]
           total_amount?: number
           updated_at?: string
         }
@@ -626,7 +626,56 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      orders_detailed: {
+        Row: {
+          buyer_id: string | null
+          buyer_name: string | null
+          buyer_username: string | null
+          completion_hours: number | null
+          created_at: string | null
+          delivered_at: string | null
+          delivery_address: string | null
+          id: string | null
+          inquiry_id: string | null
+          listing_id: string | null
+          notes: string | null
+          product_description: string | null
+          product_title: string | null
+          product_type: string | null
+          received_at: string | null
+          seller_name: string | null
+          seller_organization_id: string | null
+          seller_slug: string | null
+          status: Database["public"]["Enums"]["order_status_enum"] | null
+          status_label: string | null
+          total_amount: number | null
+          unit_price: number | null
+          updated_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_inquiry_id_fkey"
+            columns: ["inquiry_id"]
+            isOneToOne: false
+            referencedRelation: "inquiries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_seller_organization_id_fkey"
+            columns: ["seller_organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       has_org_role: {
@@ -641,16 +690,27 @@ export type Database = {
         Returns: boolean
       }
       update_order_status: {
-        Args: {
-          new_status: Database["public"]["Enums"]["order_status"]
-          order_id: string
-        }
+        Args:
+          | {
+              new_status: Database["public"]["Enums"]["order_status"]
+              order_id: string
+            }
+          | {
+              new_status: Database["public"]["Enums"]["order_status_enum"]
+              order_id: string
+            }
         Returns: Json
       }
     }
     Enums: {
       membership_role: "owner" | "admin" | "member" | "viewer"
       order_status:
+        | "pending"
+        | "accepted"
+        | "delivered"
+        | "received"
+        | "cancelled"
+      order_status_enum:
         | "pending"
         | "accepted"
         | "delivered"
@@ -785,6 +845,13 @@ export const Constants = {
     Enums: {
       membership_role: ["owner", "admin", "member", "viewer"],
       order_status: [
+        "pending",
+        "accepted",
+        "delivered",
+        "received",
+        "cancelled",
+      ],
+      order_status_enum: [
         "pending",
         "accepted",
         "delivered",
