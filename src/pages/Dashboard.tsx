@@ -15,6 +15,7 @@ import { useOrders } from "@/hooks/useOrders";
 import { useBilling } from "@/hooks/useBilling";
 import { Building2, Package, ShoppingCart, Users, Plus, Settings } from "lucide-react";
 import { toast } from "sonner";
+import NotificationCenter from "@/components/NotificationCenter";
 
 const Dashboard = () => {
   const { user, signOut } = useAuth();
@@ -88,6 +89,7 @@ const Dashboard = () => {
             )}
           </div>
           <div className="flex items-center gap-4">
+            <NotificationCenter />
             <Button variant="outline" size="sm">
               <Settings className="h-4 w-4 mr-2" />
               Paramètres
