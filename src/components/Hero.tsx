@@ -49,8 +49,9 @@ const Hero = ({ onOpenAuth }: HeroProps) => {
                 <Button variant="ghost" size="sm" onClick={() => onOpenAuth("buyer")} className="text-xs sm:text-sm">
                   Connexion
                 </Button>
-                <Button size="sm" onClick={() => onOpenAuth("breeder")} className="text-xs sm:text-sm">
-                  Inscription
+                <Button size="sm" onClick={handleSignOut} className="text-xs sm:text-sm">
+                  <LogOut className="h-4 w-4 mr-1" />
+                  Déconnexion
                 </Button>
               </>
             )}
