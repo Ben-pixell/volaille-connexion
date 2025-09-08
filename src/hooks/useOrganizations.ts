@@ -78,7 +78,10 @@ export const useOrganizations = () => {
     try {
     const { data: orgData_result, error: orgError } = await supabase
       .from('organizations')
-      .insert(orgData)
+      .insert({
+        ...orgData,
+        created_by: user.id
+      })
       .select()
       .single();
 
