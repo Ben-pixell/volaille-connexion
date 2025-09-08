@@ -37,12 +37,15 @@ const AppHeader = ({ showSidebarTrigger = false }: AppHeaderProps) => {
         <div className="flex items-center gap-4">
           {showSidebarTrigger && <SidebarTrigger />}
           
-          <div className="flex items-center gap-2">
+          <button 
+            onClick={() => navigate(user ? '/dashboard' : '/')}
+            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+          >
             <Sprout className="h-8 w-8 text-primary" />
             <span className="text-xl font-bold gradient-primary bg-clip-text text-transparent">
               Easy-Volaille
             </span>
-          </div>
+          </button>
 
           {user && profile && (
             <div className="flex items-center gap-2">
