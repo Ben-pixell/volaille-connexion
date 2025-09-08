@@ -1,0 +1,211 @@
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfile } from '@/hooks/useProfile';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Loader2, Save, User } from 'lucide-react';
+import AppHeader from '@/components/AppHeader';
+
+const Profile = () => {
+  const { user } = useAuth();
+  const { profile, updateProfile, loading } = useProfile();
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState({
+    username: '',
+    full_name: '',
+    city: '',
+    avatar_url: ''
+  });
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (profile) {
+      setFormData({
+        username: profile.username || '',
+        full_name: profile.full_name || '',
+        city: profile.city || '',
+        avatar_url: profile.avatar_url || ''
+      });
+    }
+  }, [profile]);
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    const result = await updateProfile(formData);
+    
+    if (!result.error) {
+      setIsEditing(false);
+    }
+    setIsSaving(false);
+  };
+
+  const handleCancel = () => {
+    if (profile) {
+      setFormData({
+        username: profile.username || '',
+        full_name: profile.full_name || '',
+        city: profile.city || '',
+        avatar_url: profile.avatar_url || ''
+      });
+    }
+    setIsEditing(false);
+  };
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardContent className="p-6 text-center">
+            <p className="text-muted-foreground">Vous devez être connecté pour voir cette page.</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-muted/30">
+      <AppHeader />
+      
+      <div className="container mx-auto px-4 py-8 max-w-2xl">
+        <Card className="gradient-card shadow-soft">
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <Avatar className="h-20 w-20">
+                <AvatarImage src={formData.avatar_url} alt="Profile" />
+                <AvatarFallback className="bg-primary text-primary-foreground text-xl">
+                  <User className="h-10 w-10" />
+                </AvatarFallback>
+              </Avatar>
+            </div>
+            <CardTitle className="text-2xl text-primary">Mon Profil</CardTitle>
+            <CardDescription>
+              Gérez vos informations personnelles
+            </CardDescription>
+          </CardHeader>
+          
+          <CardContent className="space-y-6">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="username">Nom d'utilisateur</Label>
+                <Input
+                  id="username"
+                  value={formData.username}
+                  onChange={(e) => handleInputChange('username', e.target.value)}
+                  disabled={!isEditing}
+                  className="transition-smooth"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="full_name">Nom complet</Label>
+                <Input
+                  id="full_name"
+                  value={formData.full_name}
+                  onChange={(e) => handleInputChange('full_name', e.target.value)}
+                  disabled={!isEditing}
+                  className="transition-smooth"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="city">Ville</Label>
+                <Input
+                  id="city"
+                  value={formData.city}
+                  onChange={(e) => handleInputChange('city', e.target.value)}
+                  disabled={!isEditing}
+                  className="transition-smooth"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="avatar_url">Photo de profil (URL)</Label>
+                <Input
+                  id="avatar_url"
+                  type="url"
+                  value={formData.avatar_url}
+                  onChange={(e) => handleInputChange('avatar_url', e.target.value)}
+                  disabled={!isEditing}
+                  placeholder="https://exemple.com/votre-photo.jpg"
+                  className="transition-smooth"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Email</Label>
+                <Input
+                  value={user.email || ''}
+                  disabled
+                  className="bg-muted text-muted-foreground"
+                />
+                <p className="text-xs text-muted-foreground">
+                  L'email ne peut pas être modifié depuis cette page
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-6 border-t">
+              {!isEditing ? (
+                <Button
+                  onClick={() => setIsEditing(true)}
+                  className="gradient-primary"
+                >
+                  Modifier le profil
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    variant="outline"
+                    onClick={handleCancel}
+                    disabled={isSaving}
+                  >
+                    Annuler
+                  </Button>
+                  <Button
+                    onClick={handleSave}
+                    disabled={isSaving}
+                    className="gradient-primary"
+                  >
+                    {isSaving ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Sauvegarde...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="h-4 w-4 mr-2" />
+                        Sauvegarder
+                      </>
+                    )}
+                  </Button>
+                </>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default Profile;

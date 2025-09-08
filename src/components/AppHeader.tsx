@@ -6,6 +6,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import NotificationCenter from "@/components/NotificationCenter";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useNavigate } from "react-router-dom";
 
 interface AppHeaderProps {
   showSidebarTrigger?: boolean;
@@ -15,6 +16,7 @@ const AppHeader = ({ showSidebarTrigger = false }: AppHeaderProps) => {
   const { user, signOut } = useAuth();
   const { profile } = useProfile();
   const { roles } = useUserRoles();
+  const navigate = useNavigate();
 
   const getRoleBadgeText = () => {
     if (roles.includes('admin')) return 'Admin';
@@ -58,7 +60,7 @@ const AppHeader = ({ showSidebarTrigger = false }: AppHeaderProps) => {
           {user && (
             <>
               <NotificationCenter />
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" onClick={() => navigate('/profile')}>
                 <Settings className="h-4 w-4 mr-2" />
                 Paramètres
               </Button>
