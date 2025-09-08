@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from './useAuth';
+import { useUserRoles } from './useUserRoles';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Organization = Tables<'organizations'>;
@@ -13,6 +14,7 @@ export const useOrganizations = () => {
   const [members, setMembers] = useState<OrganizationMember[]>([]);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
+  const { isBreeder } = useUserRoles();
   const { toast } = useToast();
 
   const fetchUserOrganizations = async () => {
@@ -78,6 +80,15 @@ export const useOrganizations = () => {
     slug: string;
   }) => {
     if (!user) return { error: 'No user logged in' };
+
+    if (!isBreeder()) {
+      toast({
+        title: "Accès refusé",
+        description: "Seuls les éleveurs peuvent créer une organisation",
+        variant: "destructive"
+      });
+      return { error: 'Seuls les éleveurs peuvent créer une organisation' };
+    }
 
     try {
       const { data: result, error: rpcError } = await supabase.rpc(
