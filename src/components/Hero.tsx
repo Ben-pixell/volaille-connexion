@@ -13,11 +13,6 @@ const Hero = ({ onOpenAuth }: HeroProps) => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
 
-  const handleSignOut = async () => {
-    await signOut();
-    navigate("/");
-  };
-
   const handleDashboard = () => {
     navigate("/dashboard");
   };
@@ -39,7 +34,7 @@ const Hero = ({ onOpenAuth }: HeroProps) => {
                 <Button variant="ghost" size="sm" onClick={handleDashboard} className="text-xs sm:text-sm">
                   Dashboard
                 </Button>
-                <Button variant="ghost" size="sm" onClick={handleSignOut} className="text-xs sm:text-sm">
+                <Button variant="ghost" size="sm" onClick={signOut} className="text-xs sm:text-sm">
                   <LogOut className="h-4 w-4 mr-1" />
                   Déconnexion
                 </Button>

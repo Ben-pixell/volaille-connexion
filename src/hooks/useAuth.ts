@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useNavigate } from 'react-router-dom';
 
 export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   useEffect(() => {
     // Set up auth state listener
@@ -102,6 +104,9 @@ export const useAuth = () => {
         title: "Déconnexion réussie",
         description: "À bientôt !"
       });
+      
+      // Redirection automatique vers la page d'accueil
+      navigate('/');
     } catch (error: any) {
       toast({
         title: "Erreur de déconnexion",
