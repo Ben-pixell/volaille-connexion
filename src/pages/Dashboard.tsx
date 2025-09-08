@@ -13,6 +13,7 @@ import { useOrganizations } from "@/hooks/useOrganizations";
 import { useListings } from "@/hooks/useListings";
 import { useOrders } from "@/hooks/useOrders";
 import { useBilling } from "@/hooks/useBilling";
+import { useUserRoles } from "@/hooks/useUserRoles";
 import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import NotificationCenter from "@/components/NotificationCenter";
@@ -27,6 +28,7 @@ const Dashboard = () => {
   const { userListings, createListing } = useListings();
   const { buyerOrders, sellerOrders } = useOrders();
   const { subscription, hasActiveSubscription } = useBilling();
+  const { isBreeder, isAdmin } = useUserRoles();
   
   const [showCreateListing, setShowCreateListing] = useState(false);
   const [showCreateOrganization, setShowCreateOrganization] = useState(false);
@@ -92,14 +94,16 @@ const Dashboard = () => {
             )}
           </div>
           <div className="flex items-center gap-4">
-            <Button 
-              onClick={() => window.location.href = '/create-listing'}
-              className="gradient-primary text-white"
-              size="sm"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Créer une annonce
-            </Button>
+            {isBreeder() && (
+              <Button 
+                onClick={() => window.location.href = '/create-listing'}
+                className="gradient-primary text-white"
+                size="sm"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Créer une annonce
+              </Button>
+            )}
             <NotificationCenter />
             <Button variant="outline" size="sm" onClick={() => window.location.href = '/messages'}>
               <MessageSquare className="h-4 w-4 mr-2" />
@@ -212,12 +216,12 @@ const Dashboard = () => {
           <TabsContent value="listings" className="space-y-6">
             <div className="flex justify-between items-center">
               <h2 className="text-2xl font-bold">Mes Annonces</h2>
-              {currentOrganization && (
-                <Button onClick={() => setShowCreateListing(true)}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nouvelle Annonce
-                </Button>
-              )}
+            {isBreeder() && currentOrganization && (
+              <Button onClick={() => setShowCreateListing(true)}>
+                <Plus className="h-4 w-4 mr-2" />
+                Nouvelle Annonce
+              </Button>
+            )}
             </div>
 
             {showCreateListing && (

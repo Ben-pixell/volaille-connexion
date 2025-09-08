@@ -15,12 +15,6 @@ const Banner = () => {
         >
           Voir les Avis Éleveurs
         </Link>
-        <Link 
-          to="/create-listing"
-          className="text-sm font-medium hover:text-primary transition-colors underline"
-        >
-          Créer une annonce
-        </Link>
       </div>
     </div>
   );

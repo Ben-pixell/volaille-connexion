@@ -774,6 +774,27 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       orders_detailed: {
@@ -869,6 +890,10 @@ export type Database = {
         }
         Returns: Json
       }
+      current_user_has_role: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: boolean
+      }
       has_org_role: {
         Args: {
           org_id: string
@@ -876,9 +901,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       is_org_member: {
         Args: { org_id: string }
         Returns: boolean
+      }
+      promote_to_breeder: {
+        Args: { user_email: string }
+        Returns: Json
       }
       update_order_status: {
         Args:
@@ -898,6 +934,7 @@ export type Database = {
       }
     }
     Enums: {
+      app_role: "eleveur" | "acheteur" | "admin"
       membership_role: "owner" | "admin" | "member" | "viewer"
       order_status:
         | "pending"
@@ -1038,6 +1075,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["eleveur", "acheteur", "admin"],
       membership_role: ["owner", "admin", "member", "viewer"],
       order_status: [
         "pending",

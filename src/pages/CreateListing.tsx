@@ -10,12 +10,14 @@ import { ArrowLeft, Plus } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useListings } from "@/hooks/useListings";
 import { useOrganizations } from "@/hooks/useOrganizations";
+import { useUserRoles } from "@/hooks/useUserRoles";
 
 const CreateListing = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { createListing } = useListings();
   const { organizations } = useOrganizations();
+  const { isBreeder, loading: rolesLoading } = useUserRoles();
   
   const [formData, setFormData] = useState({
     organization_id: "",
@@ -34,6 +36,41 @@ const CreateListing = () => {
       navigate("/");
     }
   }, [user, navigate]);
+
+  // Vérifier si l'utilisateur est un éleveur
+  if (!rolesLoading && user && !isBreeder()) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-background to-muted/20">
+        <div className="container mx-auto px-4 py-8">
+          <div className="max-w-2xl mx-auto text-center">
+            <Card className="gradient-card shadow-medium">
+              <CardContent className="p-8">
+                <h1 className="text-2xl font-bold mb-4 text-destructive">
+                  Accès restreint
+                </h1>
+                <p className="text-muted-foreground mb-6">
+                  Seuls les éleveurs peuvent créer des annonces. 
+                  Votre compte est configuré comme acheteur.
+                </p>
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Pour devenir éleveur, contactez un administrateur ou 
+                    inscrivez-vous en tant qu'éleveur.
+                  </p>
+                  <Button 
+                    onClick={() => navigate("/")}
+                    className="gradient-primary text-white"
+                  >
+                    Retour à l'accueil
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +101,7 @@ const CreateListing = () => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  if (!user) {
+  if (!user || rolesLoading) {
     return null;
   }
 
