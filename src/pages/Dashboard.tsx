@@ -245,120 +245,124 @@ const Dashboard = () => {
                 <MessagingCenter />
               </TabsContent>
 
-              {/* Organisation */}
-              <TabsContent value="organization" className="space-y-6">
-                <div className="flex justify-between items-center">
-                  <h2 className="text-2xl font-bold">Mon Organisation</h2>
-                  <Button onClick={() => setShowCreateOrganization(true)}>
-                    <Plus className="h-4 w-4 mr-2" />
-                    Nouvelle Organisation
-                  </Button>
-                </div>
+              {/* Organisation - Réservé aux éleveurs */}
+              {isBreeder() && (
+                <TabsContent value="organization" className="space-y-6">
+                  <div className="flex justify-between items-center">
+                    <h2 className="text-2xl font-bold">Mon Organisation</h2>
+                    <Button onClick={() => setShowCreateOrganization(true)}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Nouvelle Organisation
+                    </Button>
+                  </div>
 
-                {showCreateOrganization && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Créer une nouvelle organisation</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <form onSubmit={handleCreateOrganization} className="space-y-4">
-                        <div>
-                          <Label htmlFor="name">Nom de l'organisation</Label>
-                          <Input
-                            id="name"
-                            value={orgForm.name}
-                            onChange={(e) => setOrgForm(prev => ({ ...prev, name: e.target.value }))}
-                            placeholder="Mon Élevage"
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="slug">Identifiant unique</Label>
-                          <Input
-                            id="slug"
-                            value={orgForm.slug}
-                            onChange={(e) => setOrgForm(prev => ({ ...prev, slug: e.target.value }))}
-                            placeholder="mon-elevage"
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="description">Description</Label>
-                          <Textarea
-                            id="description"
-                            value={orgForm.description}
-                            onChange={(e) => setOrgForm(prev => ({ ...prev, description: e.target.value }))}
-                            placeholder="Description de votre élevage..."
-                          />
-                        </div>
-                        <div className="flex gap-4">
-                          <Button type="submit">Créer</Button>
-                          <Button type="button" variant="outline" onClick={() => setShowCreateOrganization(false)}>
-                            Annuler
-                          </Button>
-                        </div>
-                      </form>
-                    </CardContent>
-                  </Card>
-                )}
-
-                <div className="grid gap-4">
-                  {organizations.map((org) => (
-                    <Card key={org.id}>
+                  {showCreateOrganization && (
+                    <Card>
                       <CardHeader>
-                        <CardTitle>{org.name}</CardTitle>
+                        <CardTitle>Créer une nouvelle organisation</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <p className="text-muted-foreground">{org.description || "Aucune description"}</p>
-                        <p className="text-sm text-muted-foreground mt-2">
-                          Créée le: {new Date(org.created_at).toLocaleDateString()}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  ))}
-                  {organizations.length === 0 && !showCreateOrganization && (
-                    <Card>
-                      <CardContent className="text-center py-8">
-                        <Building2 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                        <p className="text-muted-foreground">Aucune organisation créée</p>
-                        <Button className="mt-4" onClick={() => setShowCreateOrganization(true)}>
-                          Créer ma première organisation
-                        </Button>
+                        <form onSubmit={handleCreateOrganization} className="space-y-4">
+                          <div>
+                            <Label htmlFor="name">Nom de l'organisation</Label>
+                            <Input
+                              id="name"
+                              value={orgForm.name}
+                              onChange={(e) => setOrgForm(prev => ({ ...prev, name: e.target.value }))}
+                              placeholder="Mon Élevage"
+                              required
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="slug">Identifiant unique</Label>
+                            <Input
+                              id="slug"
+                              value={orgForm.slug}
+                              onChange={(e) => setOrgForm(prev => ({ ...prev, slug: e.target.value }))}
+                              placeholder="mon-elevage"
+                              required
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="description">Description</Label>
+                            <Textarea
+                              id="description"
+                              value={orgForm.description}
+                              onChange={(e) => setOrgForm(prev => ({ ...prev, description: e.target.value }))}
+                              placeholder="Description de votre élevage..."
+                            />
+                          </div>
+                          <div className="flex gap-4">
+                            <Button type="submit">Créer</Button>
+                            <Button type="button" variant="outline" onClick={() => setShowCreateOrganization(false)}>
+                              Annuler
+                            </Button>
+                          </div>
+                        </form>
                       </CardContent>
                     </Card>
                   )}
-                </div>
-              </TabsContent>
 
-              {/* Abonnement */}
-              <TabsContent value="billing" className="space-y-6">
-                <h2 className="text-2xl font-bold">Abonnement & Facturation</h2>
-                
-                <div className="grid gap-6">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Statut d'abonnement</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <Badge variant={hasActiveSubscription ? "default" : "secondary"}>
-                        {hasActiveSubscription ? "Actif" : "Inactif"}
-                      </Badge>
-                      {subscription && (
-                        <div className="mt-4 space-y-2">
-                          <p><strong>Plan:</strong> {subscription.plan}</p>
-                          <p><strong>Statut:</strong> {subscription.status}</p>
-                          {subscription.current_period_end && (
-                            <p><strong>Expire le:</strong> {new Date(subscription.current_period_end).toLocaleDateString()}</p>
-                          )}
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
+                  <div className="grid gap-4">
+                    {organizations.map((org) => (
+                      <Card key={org.id}>
+                        <CardHeader>
+                          <CardTitle>{org.name}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-muted-foreground">{org.description || "Aucune description"}</p>
+                          <p className="text-sm text-muted-foreground mt-2">
+                            Créée le: {new Date(org.created_at).toLocaleDateString()}
+                          </p>
+                        </CardContent>
+                      </Card>
+                    ))}
+                    {organizations.length === 0 && !showCreateOrganization && (
+                      <Card>
+                        <CardContent className="text-center py-8">
+                          <Building2 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                          <p className="text-muted-foreground">Aucune organisation créée</p>
+                          <Button className="mt-4" onClick={() => setShowCreateOrganization(true)}>
+                            Créer ma première organisation
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    )}
+                  </div>
+                </TabsContent>
+              )}
 
-                  <SubscriptionPlans />
-                  <PaymentHistory />
-                </div>
-              </TabsContent>
+              {/* Abonnement - Réservé aux éleveurs */}
+              {isBreeder() && (
+                <TabsContent value="billing" className="space-y-6">
+                  <h2 className="text-2xl font-bold">Abonnement & Facturation</h2>
+                  
+                  <div className="grid gap-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Statut d'abonnement</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <Badge variant={hasActiveSubscription ? "default" : "secondary"}>
+                          {hasActiveSubscription ? "Actif" : "Inactif"}
+                        </Badge>
+                        {subscription && (
+                          <div className="mt-4 space-y-2">
+                            <p><strong>Plan:</strong> {subscription.plan}</p>
+                            <p><strong>Statut:</strong> {subscription.status}</p>
+                            {subscription.current_period_end && (
+                              <p><strong>Expire le:</strong> {new Date(subscription.current_period_end).toLocaleDateString()}</p>
+                            )}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    <SubscriptionPlans />
+                    <PaymentHistory />
+                  </div>
+                </TabsContent>
+              )}
 
               {/* Profil */}
               <TabsContent value="profile" className="space-y-6">
