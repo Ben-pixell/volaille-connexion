@@ -130,7 +130,12 @@ export const useNotifications = () => {
 
   // Setup real-time subscription
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setNotifications([]);
+      setUnreadCount(0);
+      setLoading(false);
+      return;
+    }
 
     fetchNotifications();
 

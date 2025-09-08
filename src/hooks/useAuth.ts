@@ -18,6 +18,11 @@ export const useAuth = () => {
         setSession(session);
         setUser(session?.user ?? null);
         setLoading(false);
+        
+        // Rediriger vers la page d'accueil après déconnexion
+        if (event === 'SIGNED_OUT') {
+          navigate('/');
+        }
       }
     );
 
@@ -29,7 +34,7 @@ export const useAuth = () => {
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [navigate]);
 
   const signUp = async (email: string, password: string, userData: {
     username: string;
@@ -97,6 +102,7 @@ export const useAuth = () => {
 
   const signOut = async () => {
     try {
+      setLoading(true);
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       
@@ -104,15 +110,14 @@ export const useAuth = () => {
         title: "Déconnexion réussie",
         description: "À bientôt !"
       });
-      
-      // Redirection automatique vers la page d'accueil
-      navigate('/');
     } catch (error: any) {
       toast({
         title: "Erreur de déconnexion",
         description: error.message,
         variant: "destructive"
       });
+    } finally {
+      setLoading(false);
     }
   };
 

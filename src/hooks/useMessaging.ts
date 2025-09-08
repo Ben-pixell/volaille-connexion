@@ -320,7 +320,13 @@ export const useMessaging = () => {
 
   // Set up real-time subscriptions
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setConversations([]);
+      setMessages([]);
+      setCurrentConversation(null);
+      setLoading(false);
+      return;
+    }
 
     const conversationsChannel = supabase
       .channel('conversations-changes')

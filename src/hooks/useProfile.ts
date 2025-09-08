@@ -34,11 +34,14 @@ export const useProfile = () => {
       setProfile(data);
     } catch (error: any) {
       console.error('Error fetching profile:', error);
-      toast({
-        title: "Erreur de profil",
-        description: "Impossible de charger le profil",
-        variant: "destructive"
-      });
+      // Ne pas afficher d'erreur si l'utilisateur n'est plus connecté
+      if (user) {
+        toast({
+          title: "Erreur de profil",
+          description: "Impossible de charger le profil",
+          variant: "destructive"
+        });
+      }
     } finally {
       setLoading(false);
     }
