@@ -76,14 +76,11 @@ export const useOrganizations = () => {
     if (!user) return { error: 'No user logged in' };
 
     try {
-      const { data: orgData_result, error: orgError } = await supabase
-        .from('organizations')
-        .insert({
-          ...orgData,
-          created_by: user.id
-        })
-        .select()
-        .single();
+    const { data: orgData_result, error: orgError } = await supabase
+      .from('organizations')
+      .insert(orgData)
+      .select()
+      .single();
 
       if (orgError) throw orgError;
 
