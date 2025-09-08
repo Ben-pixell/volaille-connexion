@@ -41,7 +41,7 @@ export const useReviews = () => {
         .from('reviews')
         .select(`
           *,
-          profiles!reviews_reviewer_id_fkey(username, full_name)
+          profiles!reviewer_id(username, full_name)
         `)
         .eq('organization_id', organizationId)
         .eq('is_published', true)
@@ -187,7 +187,7 @@ export const useReviews = () => {
         .from('reviews')
         .select(`
           *,
-          organizations!reviews_organization_id_fkey(name, slug)
+          organizations!organization_id(name, slug)
         `)
         .eq('reviewer_id', user.id)
         .order('created_at', { ascending: false });
