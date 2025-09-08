@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -7,6 +7,7 @@ import { Sprout, Users, ShoppingCart, Search, Star, MapPin, Phone } from 'lucide
 import AuthModal from '@/components/AuthModal';
 import { useListings } from '@/hooks/useListings';
 import { useSearch } from '@/hooks/useSearch';
+import { useAuth } from '@/hooks/useAuth';
 
 const Home = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -16,6 +17,14 @@ const Home = () => {
   
   const { listings } = useListings();
   const { results, loading, searchByCity, searchByProductType, clearResults } = useSearch();
+  const { user, loading: authLoading } = useAuth();
+
+  // Redirection automatique vers le dashboard si l'utilisateur est connecté
+  useEffect(() => {
+    if (!authLoading && user) {
+      window.location.href = '/dashboard';
+    }
+  }, [user, authLoading]);
 
   const handleSearch = () => {
     if (!searchTerm.trim()) return;
@@ -44,12 +53,21 @@ const Home = () => {
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <Button variant="outline" onClick={() => handleOpenAuth("buyer")}>
-              Se connecter
-            </Button>
-            <Button onClick={() => handleOpenAuth("breeder")}>
-              Commencer
-            </Button>
+            {!authLoading && !user && (
+              <>
+                <Button variant="outline" onClick={() => handleOpenAuth("buyer")}>
+                  Se connecter
+                </Button>
+                <Button onClick={() => handleOpenAuth("breeder")}>
+                  Commencer
+                </Button>
+              </>
+            )}
+            {user && (
+              <Button onClick={() => window.location.href = '/dashboard'}>
+                Dashboard
+              </Button>
+            )}
           </div>
         </div>
       </header>

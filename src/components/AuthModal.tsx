@@ -60,6 +60,9 @@ const AuthModal = ({ isOpen, onClose, defaultTab = "breeder" }: AuthModalProps) 
         if (error) throw error;
         
         toast.success("Connexion réussie !");
+        
+        // Redirection vers le dashboard après connexion réussie
+        window.location.href = '/dashboard';
         onClose();
       } else {
         // Inscription
