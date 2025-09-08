@@ -4,6 +4,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Phone, MessageCircle, Heart, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useListings } from "@/hooks/useListings";
 import type { User } from "@supabase/supabase-js";
 
 interface PoultryLot {
@@ -204,27 +205,28 @@ const mockLots: PoultryLot[] = [
 
 const CatalogSection = () => {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [authLoading, setAuthLoading] = useState(true);
+  const { listings, loading: listingsLoading } = useListings();
 
   useEffect(() => {
     // Check current user
     supabase.auth.getUser().then(({ data: { user } }) => {
       setUser(user);
-      setLoading(false);
+      setAuthLoading(false);
     });
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setUser(session?.user ?? null);
-        setLoading(false);
+        setAuthLoading(false);
       }
     );
 
     return () => subscription.unsubscribe();
   }, []);
 
-  if (loading) {
+  if (authLoading) {
     return (
       <section className="py-12 px-4 bg-muted/30 sm:py-16 sm:px-6">
         <div className="max-w-6xl mx-auto text-center">
@@ -286,71 +288,97 @@ const CatalogSection = () => {
         </div>
 
         {/* Lots Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {mockLots.map((lot) => (
-            <Card key={lot.id} className="gradient-card shadow-medium transition-spring hover:scale-[1.02] hover:shadow-strong">
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h3 className="font-semibold text-lg">{lot.breederName}</h3>
-                    <div className="flex items-center gap-1 text-muted-foreground">
-                      <MapPin className="h-4 w-4" />
-                      <span className="text-sm">{lot.location}</span>
+        {listingsLoading ? (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(6)].map((_, i) => (
+              <Card key={i} className="animate-pulse">
+                <CardContent className="p-6">
+                  <div className="h-4 bg-muted rounded mb-2"></div>
+                  <div className="h-3 bg-muted rounded mb-4 w-2/3"></div>
+                  <div className="space-y-2">
+                    <div className="h-3 bg-muted rounded"></div>
+                    <div className="h-3 bg-muted rounded w-1/2"></div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : listings.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground text-lg mb-4">
+              Aucun lot disponible pour le moment
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Les éleveurs n'ont pas encore publié de lots. Revenez plus tard !
+            </p>
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {listings.map((listing) => (
+              <Card key={listing.id} className="gradient-card shadow-medium transition-spring hover:scale-[1.02] hover:shadow-strong">
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <h3 className="font-semibold text-lg">{listing.title}</h3>
+                      <div className="flex items-center gap-1 text-muted-foreground">
+                        <MapPin className="h-4 w-4" />
+                        <span className="text-sm">Côte d'Ivoire</span>
+                      </div>
+                    </div>
+                    <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
+                      <Heart className="h-4 w-4" />
+                    </Button>
+                  </div>
+
+                  <div className="space-y-3 mb-4">
+                    <div className="flex items-center justify-between">
+                      <Badge variant={listing.availability ? "default" : "secondary"}>
+                        {listing.product_type}
+                      </Badge>
+                      <Badge variant={listing.availability ? "default" : "outline"}>
+                        {listing.availability ? "Disponible" : "Indisponible"}
+                      </Badge>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <span className="text-muted-foreground">Quantité:</span>
+                        <div className="font-medium">{listing.quantity} {listing.unit}</div>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Prix:</span>
+                        <div className="font-medium text-primary">{listing.price} FCFA/{listing.unit}</div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="text-muted-foreground text-sm">Description:</span>
+                      <div className="font-medium text-sm">{listing.description}</div>
                     </div>
                   </div>
-                  <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
-                    <Heart className="h-4 w-4" />
+                </CardContent>
+
+                <CardFooter className="p-6 pt-0 flex gap-2">
+                  <Button 
+                    className="flex-1 gradient-secondary text-white"
+                    disabled={!listing.availability}
+                  >
+                    <MessageCircle className="mr-2 h-4 w-4" />
+                    Contacter
                   </Button>
-                </div>
-
-                <div className="space-y-3 mb-4">
-                  <div className="flex items-center justify-between">
-                    <Badge variant={lot.isAvailable ? "default" : "secondary"}>
-                      {lot.poultryType}
-                    </Badge>
-                    <Badge variant={lot.isAvailable ? "default" : "outline"}>
-                      {lot.isAvailable ? "Disponible" : "Vendu"}
-                    </Badge>
-                  </div>
-                  
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <span className="text-muted-foreground">Quantité:</span>
-                      <div className="font-medium">{lot.quantity} têtes</div>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">Prix indicatif:</span>
-                      <div className="font-medium text-primary">{lot.indicativePrice}</div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="text-muted-foreground text-sm">Date prévue:</span>
-                    <div className="font-medium">{lot.saleDate}</div>
-                  </div>
-                </div>
-              </CardContent>
-
-              <CardFooter className="p-6 pt-0 flex gap-2">
-                <Button 
-                  className="flex-1 gradient-secondary text-white"
-                  onClick={() => window.open(`https://wa.me/${lot.phone.replace(/\D/g, '')}`, '_blank')}
-                >
-                  <MessageCircle className="mr-2 h-4 w-4" />
-                  WhatsApp
-                </Button>
-                <Button 
-                  variant="outline" 
-                  className="flex-1"
-                  onClick={() => window.open(`tel:${lot.phone}`, '_self')}
-                >
-                  <Phone className="mr-2 h-4 w-4" />
-                  Appeler
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
+                  <Button 
+                    variant="outline" 
+                    className="flex-1"
+                    disabled={!listing.availability}
+                  >
+                    <Phone className="mr-2 h-4 w-4" />
+                    Demander
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        )}
 
         <div className="text-center mt-12">
           <Button size="lg" variant="outline" className="transition-spring hover:scale-105">
