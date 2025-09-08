@@ -103,6 +103,11 @@ export const useAuth = () => {
   const signOut = async () => {
     try {
       setLoading(true);
+      
+      // Clear local state immediately
+      setUser(null);
+      setSession(null);
+      
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       
@@ -110,6 +115,9 @@ export const useAuth = () => {
         title: "Déconnexion réussie",
         description: "À bientôt !"
       });
+      
+      // Force navigation to home
+      navigate('/');
     } catch (error: any) {
       toast({
         title: "Erreur de déconnexion",
