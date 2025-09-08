@@ -877,6 +877,10 @@ export type Database = {
       }
     }
     Functions: {
+      create_organization_with_member: {
+        Args: { org_description?: string; org_name: string; org_slug: string }
+        Returns: Json
+      }
       create_review: {
         Args: {
           p_comment?: string

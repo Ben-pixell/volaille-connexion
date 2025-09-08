@@ -76,27 +76,22 @@ export const useOrganizations = () => {
     if (!user) return { error: 'No user logged in' };
 
     try {
-    const { data: orgData_result, error: orgError } = await supabase
-      .from('organizations')
-      .insert({
-        ...orgData,
-        created_by: user.id
-      })
-      .select()
-      .single();
+      const { data: result, error: rpcError } = await supabase.rpc(
+        'create_organization_with_member',
+        {
+          org_name: orgData.name,
+          org_slug: orgData.slug,
+          org_description: orgData.description || null
+        }
+      );
 
-      if (orgError) throw orgError;
+      if (rpcError) throw rpcError;
 
-      // Add user as owner
-      const { error: memberError } = await supabase
-        .from('organization_members')
-        .insert({
-          organization_id: orgData_result.id,
-          user_id: user.id,
-          role: 'owner'
-        });
+      const response = result as { success: boolean; data?: any; error?: string };
 
-      if (memberError) throw memberError;
+      if (!response.success) {
+        throw new Error(response.error || 'Failed to create organization');
+      }
 
       toast({
         title: "Organisation créée",
@@ -104,7 +99,7 @@ export const useOrganizations = () => {
       });
 
       fetchUserOrganizations();
-      return { data: orgData_result, error: null };
+      return { data: response.data, error: null };
     } catch (error: any) {
       toast({
         title: "Erreur",
