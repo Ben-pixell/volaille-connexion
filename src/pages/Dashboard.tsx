@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,9 @@ import NotificationCenter from "@/components/NotificationCenter";
 import SubscriptionPlans from "@/components/SubscriptionPlans";
 import PaymentHistory from "@/components/PaymentHistory";
 import MessagingCenter from "@/components/MessagingCenter";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/AppSidebar";
+import AppHeader from "@/components/AppHeader";
 
 const Dashboard = () => {
   const { user, signOut } = useAuth();
@@ -30,15 +34,14 @@ const Dashboard = () => {
   const { subscription, hasActiveSubscription } = useBilling();
   const { isBreeder, isAdmin } = useUserRoles();
   
-  const [showCreateListing, setShowCreateListing] = useState(false);
+  const [searchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') || 'overview';
+
   const [showCreateOrganization, setShowCreateOrganization] = useState(false);
-  const [listingForm, setListingForm] = useState({
-    title: '',
+  const [orgForm, setOrgForm] = useState({
+    name: '',
     description: '',
-    product_type: '',
-    quantity: 0,
-    price: 0,
-    unit: 'kg'
+    slug: ''
   });
 
   if (!user) {
@@ -53,586 +56,353 @@ const Dashboard = () => {
     );
   }
 
-  const handleCreateListing = async (e: React.FormEvent) => {
+  const handleCreateOrganization = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentOrganization) return;
-
-    const result = await createListing({
-      organization_id: currentOrganization.id,
-      title: listingForm.title,
-      description: listingForm.description,
-      product_type: listingForm.product_type,
-      quantity: listingForm.quantity,
-      price: listingForm.price,
-      unit: listingForm.unit
-    });
-
+    const result = await createOrganization(orgForm);
     if (result && !result.error) {
-      setShowCreateListing(false);
-      setListingForm({
-        title: '',
-        description: '',
-        product_type: '',
-        quantity: 0,
-        price: 0,
-        unit: 'kg'
-      });
+      setShowCreateOrganization(false);
+      setOrgForm({ name: '', description: '', slug: '' });
     }
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b bg-white">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-4">
-            <h1 className="text-2xl font-bold text-primary">Easy-Volaille</h1>
-            {profile && (
-              <Badge variant="outline">
-                {profile.username}
-              </Badge>
-            )}
-          </div>
-          <div className="flex items-center gap-4">
-            {isBreeder() && (
-              <Button 
-                onClick={() => window.location.href = '/create-listing'}
-                className="gradient-primary text-white"
-                size="sm"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Créer une annonce
-              </Button>
-            )}
-            <NotificationCenter />
-            <Button variant="outline" size="sm" onClick={() => window.location.href = '/messages'}>
-              <MessageSquare className="h-4 w-4 mr-2" />
-              Messages
-            </Button>
-            <Button variant="outline" size="sm">
-              <Settings className="h-4 w-4 mr-2" />
-              Paramètres
-            </Button>
-            <Button variant="outline" size="sm" onClick={signOut}>
-              Déconnexion
-            </Button>
-          </div>
-        </div>
-      </header>
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full">
+        <AppSidebar />
+        <div className="flex-1 flex flex-col">
+          <AppHeader showSidebarTrigger />
+          <main className="flex-1 p-6 bg-muted/5">
+            <Tabs value={activeTab} className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h1 className="text-3xl font-bold">
+                  <span className="gradient-primary bg-clip-text text-transparent">
+                    Dashboard
+                  </span>
+                </h1>
+              </div>
 
-      <div className="container mx-auto px-4 py-8">
-        <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-7">
-            <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
-            <TabsTrigger value="listings">Mes Annonces</TabsTrigger>
-            <TabsTrigger value="orders">Commandes</TabsTrigger>
-            <TabsTrigger value="messages">Messages</TabsTrigger>
-            <TabsTrigger value="organization">Organisation</TabsTrigger>
-            <TabsTrigger value="billing">Abonnement</TabsTrigger>
-            <TabsTrigger value="profile">Profil</TabsTrigger>
-          </TabsList>
+              {/* Vue d'ensemble */}
+              <TabsContent value="overview" className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <Card className="gradient-card">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Mes Annonces</CardTitle>
+                      <Package className="h-4 w-4 text-primary" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">{userListings.length}</div>
+                      <p className="text-xs text-muted-foreground">
+                        annonces actives
+                      </p>
+                    </CardContent>
+                  </Card>
+                  
+                  <Card className="gradient-card">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Commandes</CardTitle>
+                      <ShoppingCart className="h-4 w-4 text-primary" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">{buyerOrders.length + sellerOrders.length}</div>
+                      <p className="text-xs text-muted-foreground">
+                        commandes totales
+                      </p>
+                    </CardContent>
+                  </Card>
+                  
+                  <Card className="gradient-card">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Organisations</CardTitle>
+                      <Building2 className="h-4 w-4 text-primary" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">{organizations.length}</div>
+                      <p className="text-xs text-muted-foreground">
+                        organisations
+                      </p>
+                    </CardContent>
+                  </Card>
+                </div>
+              </TabsContent>
 
-          {/* Vue d'ensemble */}
-          <TabsContent value="overview" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Mes Annonces</CardTitle>
-                  <Package className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{userListings.length}</div>
-                  <p className="text-xs text-muted-foreground">
-                    Annonces actives
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Commandes reçues</CardTitle>
-                  <ShoppingCart className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{sellerOrders.length}</div>
-                  <p className="text-xs text-muted-foreground">
-                    En attente
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Mes Commandes</CardTitle>
-                  <ShoppingCart className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{buyerOrders.length}</div>
-                  <p className="text-xs text-muted-foreground">
-                    Total passées
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Organisation</CardTitle>
-                  <Building2 className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{organizations.length}</div>
-                  <p className="text-xs text-muted-foreground">
-                    Organisations
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Actions rapides */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Actions rapides</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex gap-4">
-                  {currentOrganization && (
-                    <Button onClick={() => setShowCreateListing(true)}>
+              {/* Mes Annonces */}
+              <TabsContent value="listings" className="space-y-6">
+                <div className="flex justify-between items-center">
+                  <h2 className="text-2xl font-bold">Mes Annonces</h2>
+                  {isBreeder() && currentOrganization && (
+                    <Button onClick={() => window.location.href = '/create-listing'}>
                       <Plus className="h-4 w-4 mr-2" />
                       Nouvelle Annonce
                     </Button>
                   )}
-                  {!currentOrganization && (
-                    <Button onClick={() => setShowCreateOrganization(true)}>
-                      <Building2 className="h-4 w-4 mr-2" />
-                      Créer une Organisation
-                    </Button>
+                </div>
+
+                <div className="grid gap-4">
+                  {userListings.map((listing) => (
+                    <Card key={listing.id}>
+                      <CardHeader>
+                        <CardTitle className="flex justify-between items-center">
+                          {listing.title}
+                          <Badge variant={listing.availability ? "default" : "secondary"}>
+                            {listing.availability ? "Active" : "Inactive"}
+                          </Badge>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-muted-foreground">{listing.description}</p>
+                        <div className="flex gap-4 mt-2 text-sm">
+                          <span>Type: {listing.product_type}</span>
+                          <span>Quantité: {listing.quantity} {listing.unit}</span>
+                          <span>Prix: {listing.price} FCFA/{listing.unit}</span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                  {userListings.length === 0 && (
+                    <Card>
+                      <CardContent className="text-center py-8">
+                        <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                        <p className="text-muted-foreground">Aucune annonce créée</p>
+                        {isBreeder() && currentOrganization && (
+                          <Button className="mt-4" onClick={() => window.location.href = '/create-listing'}>
+                            Créer ma première annonce
+                          </Button>
+                        )}
+                      </CardContent>
+                    </Card>
                   )}
                 </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
+              </TabsContent>
 
-          {/* Mes Annonces */}
-          <TabsContent value="listings" className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold">Mes Annonces</h2>
-            {isBreeder() && currentOrganization && (
-              <Button onClick={() => setShowCreateListing(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Nouvelle Annonce
-              </Button>
-            )}
-            </div>
-
-            {showCreateListing && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Créer une nouvelle annonce</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleCreateListing} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="title">Titre</Label>
-                        <Input
-                          id="title"
-                          value={listingForm.title}
-                          onChange={(e) => setListingForm(prev => ({ ...prev, title: e.target.value }))}
-                          required
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="product_type">Type de volaille</Label>
-                        <Input
-                          id="product_type"
-                          value={listingForm.product_type}
-                          onChange={(e) => setListingForm(prev => ({ ...prev, product_type: e.target.value }))}
-                          required
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <Label htmlFor="description">Description</Label>
-                      <Textarea
-                        id="description"
-                        value={listingForm.description}
-                        onChange={(e) => setListingForm(prev => ({ ...prev, description: e.target.value }))}
-                        required
-                      />
-                    </div>
-                    <div className="grid grid-cols-3 gap-4">
-                      <div>
-                        <Label htmlFor="quantity">Quantité</Label>
-                        <Input
-                          id="quantity"
-                          type="number"
-                          value={listingForm.quantity}
-                          onChange={(e) => setListingForm(prev => ({ ...prev, quantity: Number(e.target.value) }))}
-                          required
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="price">Prix</Label>
-                        <Input
-                          id="price"
-                          type="number"
-                          value={listingForm.price}
-                          onChange={(e) => setListingForm(prev => ({ ...prev, price: Number(e.target.value) }))}
-                          required
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="unit">Unité</Label>
-                        <Input
-                          id="unit"
-                          value={listingForm.unit}
-                          onChange={(e) => setListingForm(prev => ({ ...prev, unit: e.target.value }))}
-                          required
-                        />
-                      </div>
-                    </div>
-                    <div className="flex gap-4">
-                      <Button type="submit">Créer l'annonce</Button>
-                      <Button type="button" variant="outline" onClick={() => setShowCreateListing(false)}>
-                        Annuler
-                      </Button>
-                    </div>
-                  </form>
-                </CardContent>
-              </Card>
-            )}
-
-            <div className="grid gap-4">
-              {userListings.map((listing) => (
-                <Card key={listing.id}>
-                  <CardHeader>
-                    <CardTitle className="flex justify-between items-center">
-                      {listing.title}
-                      <Badge variant={listing.availability ? "default" : "secondary"}>
-                        {listing.availability ? "Active" : "Inactive"}
-                      </Badge>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground mb-2">{listing.description}</p>
-                    <div className="flex gap-4 text-sm">
-                      <span>Type: {listing.product_type}</span>
-                      <span>Quantité: {listing.quantity} {listing.unit}</span>
-                      <span>Prix: {listing.price} FCFA/{listing.unit}</span>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </TabsContent>
-
-          {/* Commandes */}
-          <TabsContent value="orders" className="space-y-6">
-            <h2 className="text-2xl font-bold">Commandes</h2>
-            
-            <Tabs defaultValue="received" className="space-y-4">
-              <TabsList>
-                <TabsTrigger value="received">Commandes reçues</TabsTrigger>
-                <TabsTrigger value="placed">Commandes passées</TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="received">
+              {/* Commandes */}
+              <TabsContent value="orders" className="space-y-6">
+                <h2 className="text-2xl font-bold">Commandes reçues</h2>
                 <div className="grid gap-4">
                   {sellerOrders.map((order) => (
                     <Card key={order.id}>
                       <CardHeader>
                         <CardTitle className="flex justify-between items-center">
-                          Commande #{order.id.slice(0, 8)}
-                          <Badge>{order.status}</Badge>
+                          Commande #{order.id.slice(-8)}
+                          <Badge variant="outline">
+                            {order.status}
+                          </Badge>
                         </CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div className="space-y-2">
-                          <p>Montant: {order.total_amount} FCFA</p>
-                          {order.delivery_address && (
-                            <p>Adresse: {order.delivery_address}</p>
-                          )}
-                          {order.notes && (
-                            <p>Notes: {order.notes}</p>
-                          )}
-                        </div>
+                        <p>Montant: {order.total_amount} FCFA</p>
+                        <p className="text-sm text-muted-foreground">
+                          Créée le: {new Date(order.created_at).toLocaleDateString()}
+                        </p>
                       </CardContent>
                     </Card>
                   ))}
+                  {sellerOrders.length === 0 && (
+                    <Card>
+                      <CardContent className="text-center py-8">
+                        <ShoppingCart className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                        <p className="text-muted-foreground">Aucune commande reçue</p>
+                      </CardContent>
+                    </Card>
+                  )}
                 </div>
               </TabsContent>
-              
-              <TabsContent value="placed">
+
+              {/* Commandes acheteur */}
+              <TabsContent value="buyer-orders" className="space-y-6">
+                <h2 className="text-2xl font-bold">Mes Commandes</h2>
                 <div className="grid gap-4">
                   {buyerOrders.map((order) => (
                     <Card key={order.id}>
                       <CardHeader>
                         <CardTitle className="flex justify-between items-center">
-                          Commande #{order.id.slice(0, 8)}
-                          <Badge>{order.status}</Badge>
+                          Commande #{order.id.slice(-8)}
+                          <Badge variant="outline">
+                            {order.status}
+                          </Badge>
                         </CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div className="space-y-2">
-                          <p>Montant: {order.total_amount} FCFA</p>
-                          {order.delivery_address && (
-                            <p>Adresse: {order.delivery_address}</p>
-                          )}
-                        </div>
+                        <p>Montant: {order.total_amount} FCFA</p>
+                        <p className="text-sm text-muted-foreground">
+                          Créée le: {new Date(order.created_at).toLocaleDateString()}
+                        </p>
                       </CardContent>
                     </Card>
                   ))}
+                  {buyerOrders.length === 0 && (
+                    <Card>
+                      <CardContent className="text-center py-8">
+                        <ShoppingCart className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                        <p className="text-muted-foreground">Aucune commande passée</p>
+                      </CardContent>
+                    </Card>
+                  )}
                 </div>
               </TabsContent>
-            </Tabs>
-          </TabsContent>
 
-          {/* Messages */}
-          <TabsContent value="messages" className="space-y-6">
-            <MessagingCenter />
-          </TabsContent>
+              {/* Messages */}
+              <TabsContent value="messages" className="space-y-6">
+                <MessagingCenter />
+              </TabsContent>
 
-          {/* Organisation */}
-          <TabsContent value="organization" className="space-y-6">
-            <h2 className="text-2xl font-bold">Organisation</h2>
-            
-            {currentOrganization ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>{currentOrganization.name}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">{currentOrganization.description}</p>
-                  <p className="text-sm mt-2">Slug: {currentOrganization.slug}</p>
-                </CardContent>
-              </Card>
-            ) : (
-              <Card>
-                <CardContent className="pt-6">
-                  <p className="text-center text-muted-foreground mb-4">
-                    Vous n'appartenez à aucune organisation
-                  </p>
-                  <div className="flex justify-center">
-                    <Button onClick={() => setShowCreateOrganization(true)} className="gradient-primary text-white">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Créer une organisation
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
+              {/* Organisation */}
+              <TabsContent value="organization" className="space-y-6">
+                <div className="flex justify-between items-center">
+                  <h2 className="text-2xl font-bold">Mon Organisation</h2>
+                  <Button onClick={() => setShowCreateOrganization(true)}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Nouvelle Organisation
+                  </Button>
+                </div>
 
-          {/* Abonnement */}
-          <TabsContent value="billing" className="space-y-6">
-            <h2 className="text-2xl font-bold">Abonnement et Facturation</h2>
-            
-            {hasActiveSubscription() && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Statut actuel</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    <Badge className="bg-green-100 text-green-800">
-                      Actif - {subscription?.plan}
-                    </Badge>
-                    <p className="text-sm text-muted-foreground">
-                      Expire le: {subscription?.current_period_end ? new Date(subscription.current_period_end).toLocaleDateString('fr-FR') : 'N/A'}
-                    </p>
-                    {subscription?.amount && (
-                      <p className="text-sm">
-                        Montant: {subscription.amount} {subscription.currency}/mois
-                      </p>
+                {showCreateOrganization && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Créer une nouvelle organisation</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <form onSubmit={handleCreateOrganization} className="space-y-4">
+                        <div>
+                          <Label htmlFor="name">Nom de l'organisation</Label>
+                          <Input
+                            id="name"
+                            value={orgForm.name}
+                            onChange={(e) => setOrgForm(prev => ({ ...prev, name: e.target.value }))}
+                            placeholder="Mon Élevage"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="slug">Identifiant unique</Label>
+                          <Input
+                            id="slug"
+                            value={orgForm.slug}
+                            onChange={(e) => setOrgForm(prev => ({ ...prev, slug: e.target.value }))}
+                            placeholder="mon-elevage"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="description">Description</Label>
+                          <Textarea
+                            id="description"
+                            value={orgForm.description}
+                            onChange={(e) => setOrgForm(prev => ({ ...prev, description: e.target.value }))}
+                            placeholder="Description de votre élevage..."
+                          />
+                        </div>
+                        <div className="flex gap-4">
+                          <Button type="submit">Créer</Button>
+                          <Button type="button" variant="outline" onClick={() => setShowCreateOrganization(false)}>
+                            Annuler
+                          </Button>
+                        </div>
+                      </form>
+                    </CardContent>
+                  </Card>
+                )}
+
+                <div className="grid gap-4">
+                  {organizations.map((org) => (
+                    <Card key={org.id}>
+                      <CardHeader>
+                        <CardTitle>{org.name}</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-muted-foreground">{org.description || "Aucune description"}</p>
+                        <p className="text-sm text-muted-foreground mt-2">
+                          Créée le: {new Date(org.created_at).toLocaleDateString()}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  ))}
+                  {organizations.length === 0 && !showCreateOrganization && (
+                    <Card>
+                      <CardContent className="text-center py-8">
+                        <Building2 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                        <p className="text-muted-foreground">Aucune organisation créée</p>
+                        <Button className="mt-4" onClick={() => setShowCreateOrganization(true)}>
+                          Créer ma première organisation
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+              </TabsContent>
+
+              {/* Abonnement */}
+              <TabsContent value="billing" className="space-y-6">
+                <h2 className="text-2xl font-bold">Abonnement & Facturation</h2>
+                
+                <div className="grid gap-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Statut d'abonnement</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Badge variant={hasActiveSubscription ? "default" : "secondary"}>
+                        {hasActiveSubscription ? "Actif" : "Inactif"}
+                      </Badge>
+                      {subscription && (
+                        <div className="mt-4 space-y-2">
+                          <p><strong>Plan:</strong> {subscription.plan}</p>
+                          <p><strong>Statut:</strong> {subscription.status}</p>
+                          {subscription.current_period_end && (
+                            <p><strong>Expire le:</strong> {new Date(subscription.current_period_end).toLocaleDateString()}</p>
+                          )}
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+
+                  <SubscriptionPlans />
+                  <PaymentHistory />
+                </div>
+              </TabsContent>
+
+              {/* Profil */}
+              <TabsContent value="profile" className="space-y-6">
+                <h2 className="text-2xl font-bold">Mon Profil</h2>
+                
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Informations personnelles</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {profile && (
+                      <>
+                        <div>
+                          <Label>Nom d'utilisateur</Label>
+                          <p className="text-sm text-muted-foreground">{profile.username}</p>
+                        </div>
+                        <div>
+                          <Label>Nom complet</Label>
+                          <p className="text-sm text-muted-foreground">{profile.full_name}</p>
+                        </div>
+                        <div>
+                          <Label>Ville</Label>
+                          <p className="text-sm text-muted-foreground">{profile.city}</p>
+                        </div>
+                        <div>
+                          <Label>Email</Label>
+                          <p className="text-sm text-muted-foreground">{user.email}</p>
+                        </div>
+                        <div>
+                          <Label>Membre depuis</Label>
+                          <p className="text-sm text-muted-foreground">
+                            {new Date(profile.created_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </>
                     )}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Choisir un plan</h3>
-              <SubscriptionPlans organizationId={currentOrganization?.id} />
-            </div>
-
-            <div className="mt-8">
-              <PaymentHistory />
-            </div>
-          </TabsContent>
-
-          {/* Profil */}
-          <TabsContent value="profile" className="space-y-6">
-            <h2 className="text-2xl font-bold">Mon Profil</h2>
-            
-            {profile && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Informations personnelles</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label>Nom d'utilisateur</Label>
-                      <p className="text-sm font-medium">{profile.username}</p>
-                    </div>
-                    <div>
-                      <Label>Nom complet</Label>
-                      <p className="text-sm font-medium">{profile.full_name}</p>
-                    </div>
-                  </div>
-                  <div>
-                    <Label>Ville</Label>
-                    <p className="text-sm font-medium">{profile.city}</p>
-                  </div>
-                  <div>
-                    <Label>Email</Label>
-                    <p className="text-sm font-medium">{user.email}</p>
-                  </div>
-                  <Button variant="outline">Modifier le profil</Button>
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
-        </Tabs>
-
-        {/* Modal de création d'organisation */}
-        <CreateOrganizationModal 
-          isOpen={showCreateOrganization}
-          onClose={() => setShowCreateOrganization(false)}
-          onSuccess={() => {
-            // Rafraîchir les données des organisations
-            window.location.reload();
-          }}
-        />
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </main>
+        </div>
       </div>
-    </div>
-  );
-};
-
-const CreateOrganizationModal = ({ 
-  isOpen, 
-  onClose, 
-  onSuccess 
-}: { 
-  isOpen: boolean; 
-  onClose: () => void; 
-  onSuccess: () => void;
-}) => {
-  const { createOrganization } = useOrganizations();
-  const [isLoading, setIsLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    slug: ""
-  });
-
-  const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value,
-      // Auto-generate slug from name
-      ...(field === 'name' && { 
-        slug: value.toLowerCase()
-          .replace(/[^a-z0-9\s-]/g, '')
-          .replace(/\s+/g, '-')
-          .trim()
-      })
-    }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    
-    try {
-      const result = await createOrganization({
-        name: formData.name,
-        description: formData.description,
-        slug: formData.slug
-      });
-
-      if (result && !result.error) {
-        toast.success("Organisation créée avec succès !");
-        setFormData({ name: "", description: "", slug: "" });
-        onSuccess();
-        onClose();
-      } else {
-        toast.error(result?.error || "Erreur lors de la création");
-      }
-    } catch (error) {
-      console.error('Error creating organization:', error);
-      toast.error("Erreur lors de la création de l'organisation");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-primary" />
-            Créer une organisation
-          </DialogTitle>
-        </DialogHeader>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="org-name">Nom de l'organisation</Label>
-            <Input
-              id="org-name"
-              placeholder="Élevage Akwaba"
-              value={formData.name}
-              onChange={(e) => handleInputChange('name', e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="org-slug">Identifiant unique (slug)</Label>
-            <Input
-              id="org-slug"
-              placeholder="elevage-akwaba"
-              value={formData.slug}
-              onChange={(e) => handleInputChange('slug', e.target.value)}
-              required
-            />
-            <p className="text-xs text-muted-foreground">
-              Utilisé dans l'URL de votre profil public
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="org-description">Description (optionnelle)</Label>
-            <Textarea
-              id="org-description"
-              placeholder="Spécialisé dans l'élevage de poulets de chair..."
-              value={formData.description}
-              onChange={(e) => handleInputChange('description', e.target.value)}
-              rows={3}
-            />
-          </div>
-
-          <div className="flex gap-3 pt-4">
-            <Button 
-              type="submit" 
-              className="gradient-primary text-white flex-1"
-              disabled={isLoading}
-            >
-              {isLoading ? "Création..." : "Créer l'organisation"}
-            </Button>
-            <Button 
-              type="button" 
-              variant="outline" 
-              onClick={onClose}
-            >
-              Annuler
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+    </SidebarProvider>
   );
 };
 

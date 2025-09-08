@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useListings } from "@/hooks/useListings";
 import { useOrganizations } from "@/hooks/useOrganizations";
 import { useUserRoles } from "@/hooks/useUserRoles";
+import AppHeader from "@/components/AppHeader";
 
 const CreateListing = () => {
   const navigate = useNavigate();
@@ -39,9 +40,10 @@ const CreateListing = () => {
 
   // Vérifier si l'utilisateur est un éleveur
   if (!rolesLoading && user && !isBreeder()) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-background to-muted/20">
-        <div className="container mx-auto px-4 py-8">
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background to-muted/20">
+      <AppHeader />
+      <div className="container mx-auto px-4 py-8">
           <div className="max-w-2xl mx-auto text-center">
             <Card className="gradient-card shadow-medium">
               <CardContent className="p-8">

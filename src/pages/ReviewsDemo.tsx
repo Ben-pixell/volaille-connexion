@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
+import AppHeader from "@/components/AppHeader";
 
 export default function ReviewsDemo() {
   // ID d'une organisation de test - remplacer par une vraie organisation
@@ -11,6 +12,7 @@ export default function ReviewsDemo() {
 
   return (
     <div className="min-h-screen bg-background">
+      <AppHeader />
       <div className="container mx-auto px-4 py-8">
         <div className="mb-6">
           <Link to="/">
