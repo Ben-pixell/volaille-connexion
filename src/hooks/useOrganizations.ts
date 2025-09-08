@@ -19,6 +19,7 @@ export const useOrganizations = () => {
     if (!user) {
       setOrganizations([]);
       setCurrentOrganization(null);
+      setMembers([]);
       setLoading(false);
       return;
     }
@@ -43,11 +44,14 @@ export const useOrganizations = () => {
       }
     } catch (error: any) {
       console.error('Error fetching organizations:', error);
-      toast({
-        title: "Erreur",
-        description: "Impossible de charger les organisations",
-        variant: "destructive"
-      });
+      // Ne pas afficher d'erreur si l'utilisateur n'est plus connecté
+      if (user) {
+        toast({
+          title: "Erreur",
+          description: "Impossible de charger les organisations",
+          variant: "destructive"
+        });
+      }
     } finally {
       setLoading(false);
     }

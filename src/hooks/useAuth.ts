@@ -21,7 +21,10 @@ export const useAuth = () => {
         
         // Rediriger vers la page d'accueil après déconnexion
         if (event === 'SIGNED_OUT') {
-          navigate('/');
+          // Utiliser setTimeout pour éviter les conflits de state
+          setTimeout(() => {
+            navigate('/');
+          }, 100);
         }
       }
     );
@@ -104,20 +107,15 @@ export const useAuth = () => {
     try {
       setLoading(true);
       
-      // Clear local state immediately
-      setUser(null);
-      setSession(null);
-      
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       
+      // L'état sera nettoyé par onAuthStateChange
       toast({
         title: "Déconnexion réussie",
         description: "À bientôt !"
       });
       
-      // Force navigation to home
-      navigate('/');
     } catch (error: any) {
       toast({
         title: "Erreur de déconnexion",
