@@ -83,7 +83,7 @@ const Dashboard = () => {
 
               {/* Vue d'ensemble */}
               <TabsContent value="overview" className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className={`grid grid-cols-1 gap-6 ${isBreeder() ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
                   <Card className="gradient-card">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                       <CardTitle className="text-sm font-medium">Mes Annonces</CardTitle>
