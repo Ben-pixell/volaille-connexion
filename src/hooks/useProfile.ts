@@ -51,10 +51,17 @@ export const useProfile = () => {
     if (!user) return { error: 'No user logged in' };
 
     try {
-      // Synchroniser le nom d'utilisateur avec le nom complet si full_name est mis à jour
-      const syncedUpdates = updates.full_name 
-        ? { ...updates, username: updates.full_name }
-        : updates;
+      // Synchronisation automatique : le nom d'utilisateur suit toujours le nom complet
+      const syncedUpdates = { ...updates };
+      
+      // Si full_name est fourni et non vide, synchroniser username
+      if (updates.full_name && updates.full_name.trim() !== '') {
+        syncedUpdates.username = updates.full_name.trim();
+      }
+      // Si full_name est vidé, utiliser le profil actuel ou un fallback
+      else if (updates.full_name === '' && profile?.full_name) {
+        syncedUpdates.username = profile.full_name;
+      }
 
       const { data, error } = await supabase
         .from('profiles')
