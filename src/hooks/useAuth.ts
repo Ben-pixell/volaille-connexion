@@ -46,12 +46,18 @@ export const useAuth = () => {
   }) => {
     try {
       setLoading(true);
+      // Synchroniser le nom d'utilisateur avec le nom complet
+      const syncedUserData = {
+        ...userData,
+        username: userData.full_name
+      };
+      
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
-          data: userData
+          data: syncedUserData
         }
       });
 

@@ -51,9 +51,14 @@ export const useProfile = () => {
     if (!user) return { error: 'No user logged in' };
 
     try {
+      // Synchroniser le nom d'utilisateur avec le nom complet si full_name est mis à jour
+      const syncedUpdates = updates.full_name 
+        ? { ...updates, username: updates.full_name }
+        : updates;
+
       const { data, error } = await supabase
         .from('profiles')
-        .update(updates)
+        .update(syncedUpdates)
         .eq('user_id', user.id)
         .select()
         .single();
