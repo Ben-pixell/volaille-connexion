@@ -15,7 +15,7 @@ import AppHeader from "@/components/AppHeader";
 
 const CreateListing = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { createListing } = useListings();
   const { organizations } = useOrganizations();
   const { isBreeder, loading: rolesLoading } = useUserRoles();
@@ -33,10 +33,10 @@ const CreateListing = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!user) {
+    if (!authLoading && !user) {
       navigate("/");
     }
-  }, [user, navigate]);
+  }, [authLoading, user, navigate]);
 
   // Debug logging
   console.log('CreateListing Debug:', {
@@ -111,7 +111,7 @@ const CreateListing = () => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  if (!user || rolesLoading) {
+  if (authLoading || rolesLoading) {
     return null;
   }
 
