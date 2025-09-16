@@ -32,7 +32,6 @@ const mainItems = [
 
 const breederItems = [
   { title: "Mes Annonces", url: "/dashboard?tab=listings", icon: Package },
-  { title: "Créer une annonce", url: "/create-listing", icon: Plus },
   { title: "Commandes reçues", url: "/dashboard?tab=orders", icon: ShoppingCart },
 ];
 

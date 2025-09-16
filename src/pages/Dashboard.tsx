@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,7 @@ import { useListings } from "@/hooks/useListings";
 import { useOrders } from "@/hooks/useOrders";
 import { useBilling } from "@/hooks/useBilling";
 import { useUserRoles } from "@/hooks/useUserRoles";
-import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare } from "lucide-react";
+import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import NotificationCenter from "@/components/NotificationCenter";
 import SubscriptionPlans from "@/components/SubscriptionPlans";
@@ -24,8 +24,10 @@ import MessagingCenter from "@/components/MessagingCenter";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import AppHeader from "@/components/AppHeader";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { profile } = useProfile();
   const { organizations, currentOrganization, createOrganization } = useOrganizations();
@@ -42,6 +44,23 @@ const Dashboard = () => {
     name: '',
     description: '',
     slug: ''
+  });
+
+  // Form state for listing creation
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    title: "",
+    description: "",
+    product_type: "",
+    quantity: "",
+    unit: "",
+    price: "",
+    organization_id: "",
+    availability: true,
+    harvest_date: "",
+    certification: "",
+    location: "",
+    photos: [] as string[]
   });
 
   if (!user) {
@@ -62,6 +81,70 @@ const Dashboard = () => {
     if (result && !result.error) {
       setShowCreateOrganization(false);
       setOrgForm({ name: '', description: '', slug: '' });
+    }
+  };
+
+  const handleInputChange = (field: string, value: any) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.organization_id) {
+      toast.error("Veuillez sélectionner une organisation");
+      return;
+    }
+
+    setLoading(true);
+    
+    try {
+      const listingData = {
+        title: formData.title,
+        description: formData.description,
+        product_type: formData.product_type,
+        quantity: parseInt(formData.quantity),
+        unit: formData.unit,
+        price: parseFloat(formData.price),
+        organization_id: formData.organization_id,
+        availability: formData.availability,
+        harvest_date: formData.harvest_date || null,
+        certification: formData.certification || null,
+        location: formData.location || null,
+        photos: formData.photos
+      };
+
+      await createListing(listingData);
+      
+      // Reset form
+      setFormData({
+        title: "",
+        description: "",
+        product_type: "",
+        quantity: "",
+        unit: "",
+        price: "",
+        organization_id: "",
+        availability: true,
+        harvest_date: "",
+        certification: "",
+        location: "",
+        photos: []
+      });
+      
+      // Redirect to listings tab
+      const params = new URLSearchParams(window.location.search);
+      params.set('tab', 'listings');
+      window.history.pushState({}, '', `/dashboard?${params.toString()}`);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      
+      toast.success("Annonce créée avec succès !");
+      
+    } catch (error: any) {
+      console.error('Error creating listing:', error);
+      toast.error("Erreur lors de la création de l'annonce");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -133,7 +216,12 @@ const Dashboard = () => {
                 <div className="flex justify-between items-center">
                   <h2 className="text-2xl font-bold">Mes Annonces</h2>
                   {isBreeder() && currentOrganization && (
-                    <Button onClick={() => window.location.href = '/create-listing'}>
+                    <Button onClick={() => {
+                      const params = new URLSearchParams(window.location.search);
+                      params.set('tab', 'create-listing');
+                      window.history.pushState({}, '', `/dashboard?${params.toString()}`);
+                      window.dispatchEvent(new PopStateEvent('popstate'));
+                    }}>
                       <Plus className="h-4 w-4 mr-2" />
                       Nouvelle Annonce
                     </Button>
@@ -167,7 +255,12 @@ const Dashboard = () => {
                         <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                         <p className="text-muted-foreground">Aucune annonce créée</p>
                         {isBreeder() && currentOrganization && (
-                          <Button className="mt-4" onClick={() => window.location.href = '/create-listing'}>
+                          <Button className="mt-4" onClick={() => {
+                            const params = new URLSearchParams(window.location.search);
+                            params.set('tab', 'create-listing');
+                            window.history.pushState({}, '', `/dashboard?${params.toString()}`);
+                            window.dispatchEvent(new PopStateEvent('popstate'));
+                          }}>
                             Créer ma première annonce
                           </Button>
                         )}
@@ -247,6 +340,223 @@ const Dashboard = () => {
               <TabsContent value="messages" className="space-y-6">
                 <MessagingCenter />
               </TabsContent>
+
+              {/* Créer une annonce - Réservé aux éleveurs avec organisation */}
+              {isBreeder() && currentOrganization && (
+                <TabsContent value="create-listing" className="space-y-6">
+                  <div className="max-w-2xl mx-auto">
+                    {/* Header */}
+                    <div className="flex items-center gap-4 mb-8">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => {
+                          const params = new URLSearchParams(window.location.search);
+                          params.set('tab', 'listings');
+                          window.history.pushState({}, '', `/dashboard?${params.toString()}`);
+                          window.dispatchEvent(new PopStateEvent('popstate'));
+                        }}
+                        className="shrink-0"
+                      >
+                        <ArrowLeft className="h-4 w-4" />
+                      </Button>
+                      <div>
+                        <h1 className="text-3xl font-bold">
+                          <span className="gradient-primary bg-clip-text text-transparent">
+                            Créer une annonce
+                          </span>
+                        </h1>
+                        <p className="text-muted-foreground">
+                          Publiez votre lot de volailles pour attirer des acheteurs
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Form */}
+                    <Card className="gradient-card shadow-medium">
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <Plus className="h-5 w-5" />
+                          Détails de l'annonce
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                          {/* Organization Selection */}
+                          <div className="space-y-2">
+                            <Label htmlFor="organization">Organisation *</Label>
+                            <Select
+                              value={formData.organization_id}
+                              onValueChange={(value) => handleInputChange("organization_id", value)}
+                              required
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Sélectionnez votre organisation" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {organizations.map((org) => (
+                                  <SelectItem key={org.id} value={org.id}>
+                                    {org.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          {/* Title */}
+                          <div className="space-y-2">
+                            <Label htmlFor="title">Titre de l'annonce *</Label>
+                            <Input
+                              id="title"
+                              placeholder="Ex: Lot de 150 poulets de chair de qualité"
+                              value={formData.title}
+                              onChange={(e) => handleInputChange("title", e.target.value)}
+                              required
+                            />
+                          </div>
+
+                          {/* Product Type */}
+                          <div className="space-y-2">
+                            <Label htmlFor="product_type">Type de produit *</Label>
+                            <Select
+                              value={formData.product_type}
+                              onValueChange={(value) => handleInputChange("product_type", value)}
+                              required
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Sélectionnez le type" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Poulet de chair">Poulet de chair</SelectItem>
+                                <SelectItem value="Pondeuses">Pondeuses</SelectItem>
+                                <SelectItem value="Pintades">Pintades</SelectItem>
+                                <SelectItem value="Canards">Canards</SelectItem>
+                                <SelectItem value="Coqs">Coqs</SelectItem>
+                                <SelectItem value="Poussins">Poussins</SelectItem>
+                                <SelectItem value="Œufs">Œufs</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          {/* Quantity and Unit */}
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Label htmlFor="quantity">Quantité *</Label>
+                              <Input
+                                id="quantity"
+                                type="number"
+                                min="1"
+                                placeholder="150"
+                                value={formData.quantity}
+                                onChange={(e) => handleInputChange("quantity", e.target.value)}
+                                required
+                              />
+                            </div>
+                            <div className="space-y-2">
+                              <Label htmlFor="unit">Unité *</Label>
+                              <Select
+                                value={formData.unit}
+                                onValueChange={(value) => handleInputChange("unit", value)}
+                                required
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Unité" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="têtes">Têtes</SelectItem>
+                                  <SelectItem value="kg">Kg</SelectItem>
+                                  <SelectItem value="unités">Unités</SelectItem>
+                                  <SelectItem value="lots">Lots</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+
+                          {/* Price */}
+                          <div className="space-y-2">
+                            <Label htmlFor="price">Prix par unité (FCFA) *</Label>
+                            <Input
+                              id="price"
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              placeholder="2500"
+                              value={formData.price}
+                              onChange={(e) => handleInputChange("price", e.target.value)}
+                              required
+                            />
+                          </div>
+
+                          {/* Description */}
+                          <div className="space-y-2">
+                            <Label htmlFor="description">Description *</Label>
+                            <Textarea
+                              id="description"
+                              placeholder="Décrivez votre lot : âge, poids, alimentation, conditions d'élevage..."
+                              value={formData.description}
+                              onChange={(e) => handleInputChange("description", e.target.value)}
+                              rows={4}
+                              required
+                            />
+                          </div>
+
+                          {/* Location */}
+                          <div className="space-y-2">
+                            <Label htmlFor="location">Localisation</Label>
+                            <Input
+                              id="location"
+                              placeholder="Ville, région"
+                              value={formData.location}
+                              onChange={(e) => handleInputChange("location", e.target.value)}
+                            />
+                          </div>
+
+                          {/* Harvest Date */}
+                          <div className="space-y-2">
+                            <Label htmlFor="harvest_date">Date de disponibilité</Label>
+                            <Input
+                              id="harvest_date"
+                              type="date"
+                              value={formData.harvest_date}
+                              onChange={(e) => handleInputChange("harvest_date", e.target.value)}
+                            />
+                          </div>
+
+                          {/* Certification */}
+                          <div className="space-y-2">
+                            <Label htmlFor="certification">Certifications</Label>
+                            <Input
+                              id="certification"
+                              placeholder="Ex: Bio, Label Rouge, fermier..."
+                              value={formData.certification}
+                              onChange={(e) => handleInputChange("certification", e.target.value)}
+                            />
+                          </div>
+
+                          {/* Submit Button */}
+                          <div className="flex gap-4 pt-6">
+                            <Button type="submit" disabled={loading} className="flex-1">
+                              {loading ? "Création..." : "Créer l'annonce"}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => {
+                                const params = new URLSearchParams(window.location.search);
+                                params.set('tab', 'listings');
+                                window.history.pushState({}, '', `/dashboard?${params.toString()}`);
+                                window.dispatchEvent(new PopStateEvent('popstate'));
+                              }}
+                            >
+                              Annuler
+                            </Button>
+                          </div>
+                        </form>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </TabsContent>
+              )}
 
               {/* Organisation - Réservé aux éleveurs */}
               {isBreeder() && (
