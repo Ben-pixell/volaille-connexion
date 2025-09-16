@@ -80,6 +80,8 @@ export const useListings = () => {
     if (!user) return { error: 'No user logged in' };
 
     try {
+      console.log('Creating listing with data:', { ...listingData, created_by: user.id });
+      
       const { data, error } = await supabase
         .from('listings')
         .insert({
@@ -89,7 +91,12 @@ export const useListings = () => {
         .select()
         .single();
 
-      if (error) throw error;
+      console.log('Supabase response:', { data, error });
+
+      if (error) {
+        console.error('Supabase error details:', error);
+        throw error;
+      }
 
       toast({
         title: "Annonce créée",
@@ -99,9 +106,10 @@ export const useListings = () => {
       fetchUserListings();
       return { data, error: null };
     } catch (error: any) {
+      console.error('Create listing error:', error);
       toast({
         title: "Erreur",
-        description: error.message,
+        description: error.message || 'Une erreur est survenue lors de la création',
         variant: "destructive"
       });
       return { data: null, error };
