@@ -38,6 +38,14 @@ const CreateListing = () => {
     }
   }, [user, navigate]);
 
+  // Debug logging
+  console.log('CreateListing Debug:', {
+    user: !!user,
+    rolesLoading,
+    isBreeder: isBreeder(),
+    organizations: organizations.length
+  });
+
   // Vérifier si l'utilisateur est un éleveur
   if (!rolesLoading && user && !isBreeder()) {
   return (
