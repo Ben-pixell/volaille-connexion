@@ -15,7 +15,7 @@ import { useListings } from "@/hooks/useListings";
 import { useOrders } from "@/hooks/useOrders";
 import { useBilling } from "@/hooks/useBilling";
 import { useUserRoles } from "@/hooks/useUserRoles";
-import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare, MessageCircle, ArrowLeft } from "lucide-react";
+import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare, MessageCircle, ArrowLeft, MapPin, Search } from "lucide-react";
 import { toast } from "sonner";
 import NotificationCenter from "@/components/NotificationCenter";
 import SubscriptionPlans from "@/components/SubscriptionPlans";
@@ -45,6 +45,11 @@ const Dashboard = () => {
     description: '',
     slug: ''
   });
+
+  // État pour le filtre des annonces
+  const [filterType, setFilterType] = useState<'city' | 'product'>('product');
+  const [filterTerm, setFilterTerm] = useState('');
+  const [filteredListings, setFilteredListings] = useState(listings);
 
   // Form state for listing creation
   const [loading, setLoading] = useState(false);
@@ -83,6 +88,41 @@ const Dashboard = () => {
       setOrgForm({ name: '', description: '', slug: '' });
     }
   };
+
+  // Fonctions de gestion du filtre
+  const handleFilter = () => {
+    if (!filterTerm.trim()) {
+      setFilteredListings(listings);
+      return;
+    }
+
+    const filtered = listings.filter((listing) => {
+      if (filterType === 'city') {
+        // Filtrer par ville basé sur les données disponibles
+        return listing.title.toLowerCase().includes(filterTerm.toLowerCase()) ||
+               listing.description.toLowerCase().includes(filterTerm.toLowerCase());
+      } else {
+        // Filtrer par type de produit
+        return listing.product_type.toLowerCase().includes(filterTerm.toLowerCase());
+      }
+    });
+
+    setFilteredListings(filtered);
+  };
+
+  const clearFilter = () => {
+    setFilterTerm('');
+    setFilteredListings(listings);
+  };
+
+  // Mettre à jour les annonces filtrées quand les annonces changent
+  useEffect(() => {
+    if (filterTerm.trim()) {
+      handleFilter();
+    } else {
+      setFilteredListings(listings);
+    }
+  }, [listings, filterTerm, filterType]);
 
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -302,8 +342,48 @@ const Dashboard = () => {
                       )}
                     </div>
 
+                    {/* Filtre de recherche */}
+                    <Card className="p-4">
+                      <div className="flex flex-col md:flex-row gap-4">
+                        <div className="flex gap-2">
+                          <Button
+                            variant={filterType === 'city' ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setFilterType('city')}
+                          >
+                            <MapPin className="h-4 w-4 mr-2" />
+                            Par ville
+                          </Button>
+                          <Button
+                            variant={filterType === 'product' ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setFilterType('product')}
+                          >
+                            <Search className="h-4 w-4 mr-2" />
+                            Par produit
+                          </Button>
+                        </div>
+                        <div className="flex gap-2 flex-1">
+                          <Input
+                            placeholder={filterType === 'city' ? "Rechercher par ville (ex: Abidjan)" : "Rechercher un produit (ex: poulet de chair)"}
+                            value={filterTerm}
+                            onChange={(e) => setFilterTerm(e.target.value)}
+                            onKeyPress={(e) => e.key === 'Enter' && handleFilter()}
+                          />
+                          <Button onClick={handleFilter} disabled={loading}>
+                            <Search className="h-4 w-4" />
+                          </Button>
+                          {filteredListings.length !== listings.length && (
+                            <Button variant="outline" onClick={clearFilter}>
+                              Effacer
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </Card>
+
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                      {listings.slice(0, 6).map((listing) => (
+                      {filteredListings.slice(0, 6).map((listing) => (
                         <Card key={listing.id} className="hover:shadow-lg transition-shadow">
                           <CardHeader className="pb-3">
                             <CardTitle className="text-base flex justify-between items-start">
@@ -341,20 +421,31 @@ const Dashboard = () => {
                         </Card>
                       ))}
                       
-                      {listings.length === 0 && (
+                      {filteredListings.length === 0 && (
                         <div className="col-span-full">
                           <Card className="border-dashed">
                             <CardContent className="text-center py-12">
                               <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                              <h4 className="font-medium mb-2">Aucune annonce disponible</h4>
+                              <h4 className="font-medium mb-2">
+                                {listings.length === 0 ? "Aucune annonce disponible" : "Aucun résultat trouvé"}
+                              </h4>
                               <p className="text-sm text-muted-foreground mb-4">
-                                Il n'y a actuellement aucune annonce disponible. Revenez plus tard !
+                                {listings.length === 0 
+                                  ? "Il n'y a actuellement aucune annonce disponible. Revenez plus tard !"
+                                  : "Essayez avec d'autres critères de recherche."
+                                }
                               </p>
-                              <Button variant="outline" asChild>
-                                <a href="/#catalog">
-                                  Voir le catalogue
-                                </a>
-                              </Button>
+                              {listings.length === 0 ? (
+                                <Button variant="outline" asChild>
+                                  <a href="/#catalog">
+                                    Voir le catalogue
+                                  </a>
+                                </Button>
+                              ) : (
+                                <Button variant="outline" onClick={clearFilter}>
+                                  Voir toutes les annonces
+                                </Button>
+                              )}
                             </CardContent>
                           </Card>
                         </div>

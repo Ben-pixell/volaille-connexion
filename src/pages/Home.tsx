@@ -11,8 +11,6 @@ import { useAuth } from '@/hooks/useAuth';
 const Home = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState<"breeder" | "buyer">("breeder");
-  const [searchTerm, setSearchTerm] = useState('');
-  const [searchType, setSearchType] = useState<'city' | 'product'>('city');
   
   const { results, loading, searchByCity, searchByProductType, clearResults } = useSearch();
   const { user, loading: authLoading } = useAuth();
@@ -23,16 +21,6 @@ const Home = () => {
       window.location.href = '/dashboard';
     }
   }, [user, authLoading]);
-
-  const handleSearch = () => {
-    if (!searchTerm.trim()) return;
-    
-    if (searchType === 'city') {
-      searchByCity(searchTerm);
-    } else {
-      searchByProductType(searchTerm);
-    }
-  };
 
   const handleOpenAuth = (tab: "breeder" | "buyer") => {
     setAuthModalTab(tab);
@@ -84,43 +72,6 @@ const Home = () => {
             Trouvez les meilleurs produits près de chez vous.
           </p>
           
-          {/* Search Bar */}
-          <div className="max-w-2xl mx-auto mb-8">
-            <Card className="p-4">
-              <div className="flex flex-col md:flex-row gap-4">
-                <div className="flex gap-2">
-                  <Button
-                    variant={searchType === 'city' ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSearchType('city')}
-                  >
-                    <MapPin className="h-4 w-4 mr-2" />
-                    Par ville
-                  </Button>
-                  <Button
-                    variant={searchType === 'product' ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSearchType('product')}
-                  >
-                    <Search className="h-4 w-4 mr-2" />
-                    Par produit
-                  </Button>
-                </div>
-                <div className="flex gap-2 flex-1">
-                  <Input
-                    placeholder={searchType === 'city' ? "Rechercher par ville (ex: Abidjan)" : "Rechercher un produit (ex: poulet de chair)"}
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                  />
-                  <Button onClick={handleSearch} disabled={loading}>
-                    <Search className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          </div>
-
           <div className="flex flex-col md:flex-row gap-4 justify-center">
             <Button size="lg" onClick={() => handleOpenAuth("breeder")} className="gradient-primary text-white">
               <Users className="h-5 w-5 mr-2" />
