@@ -280,13 +280,15 @@ export type Database = {
           delivered_at: string | null
           delivery_address: string | null
           id: string
-          inquiry_id: string
+          inquiry_id: string | null
           listing_id: string | null
           notes: string | null
+          quantity: number | null
           received_at: string | null
           seller_organization_id: string
           status: Database["public"]["Enums"]["order_status_enum"]
           total_amount: number
+          unit_price: number | null
           updated_at: string
         }
         Insert: {
@@ -295,13 +297,15 @@ export type Database = {
           delivered_at?: string | null
           delivery_address?: string | null
           id?: string
-          inquiry_id: string
+          inquiry_id?: string | null
           listing_id?: string | null
           notes?: string | null
+          quantity?: number | null
           received_at?: string | null
           seller_organization_id: string
           status?: Database["public"]["Enums"]["order_status_enum"]
           total_amount: number
+          unit_price?: number | null
           updated_at?: string
         }
         Update: {
@@ -310,13 +314,15 @@ export type Database = {
           delivered_at?: string | null
           delivery_address?: string | null
           id?: string
-          inquiry_id?: string
+          inquiry_id?: string | null
           listing_id?: string | null
           notes?: string | null
+          quantity?: number | null
           received_at?: string | null
           seller_organization_id?: string
           status?: Database["public"]["Enums"]["order_status_enum"]
           total_amount?: number
+          unit_price?: number | null
           updated_at?: string
         }
         Relationships: [

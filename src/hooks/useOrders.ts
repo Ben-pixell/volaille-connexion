@@ -84,12 +84,20 @@ export const useOrders = () => {
     if (!user) return { error: 'No user logged in' };
 
     try {
+      // Préparer les données pour Supabase en filtrant les propriétés non reconnues
+      const supabaseData = {
+        buyer_id: user.id,
+        seller_organization_id: orderData.seller_organization_id,
+        total_amount: orderData.total_amount,
+        ...(orderData.inquiry_id && { inquiry_id: orderData.inquiry_id }),
+        ...(orderData.listing_id && { listing_id: orderData.listing_id }),
+        ...(orderData.delivery_address && { delivery_address: orderData.delivery_address }),
+        ...(orderData.notes && { notes: orderData.notes })
+      };
+
       const { data, error } = await supabase
         .from('orders')
-        .insert({
-          ...orderData,
-          buyer_id: user.id
-        })
+        .insert(supabaseData)
         .select()
         .single();
 
