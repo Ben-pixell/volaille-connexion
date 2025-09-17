@@ -354,22 +354,26 @@ const CatalogSection = () => {
                       </Badge>
                     </div>
                     
-                    <div className="grid grid-cols-2 gap-4 text-sm">
+                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
                         <span className="text-muted-foreground">Quantité:</span>
                         <div className="font-medium">{listing.quantity} {listing.unit}</div>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Stock disponible:</span>
+                        <div className={`font-medium ${(listing.stock_available || 0) > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                          {listing.stock_available || 0} {listing.unit}
+                        </div>
                       </div>
                       <div>
                         <span className="text-muted-foreground">Prix:</span>
                         <div className="font-medium text-primary">{listing.price} FCFA/{listing.unit}</div>
                       </div>
                       {listing.sale_date && (
-                        <>
-                          <div className="col-span-2">
-                            <span className="text-muted-foreground">Vente prévue:</span>
-                            <div className="font-medium">{new Date(listing.sale_date).toLocaleDateString('fr-FR')}</div>
-                          </div>
-                        </>
+                        <div>
+                          <span className="text-muted-foreground">Vente prévue:</span>
+                          <div className="font-medium">{new Date(listing.sale_date).toLocaleDateString('fr-FR')}</div>
+                        </div>
                       )}
                     </div>
 
@@ -384,15 +388,15 @@ const CatalogSection = () => {
                   <Button 
                     onClick={() => handleOrder(listing)}
                     className="flex-1 gradient-primary text-white"
-                    disabled={!listing.availability}
+                    disabled={!listing.availability || (listing.stock_available || 0) <= 0}
                   >
                     <ShoppingCart className="mr-2 h-4 w-4" />
-                    Commander
+                    {(listing.stock_available || 0) > 0 ? 'Commander' : 'Stock épuisé'}
                   </Button>
                   <Button 
                     variant="outline" 
                     className="flex-1"
-                    disabled={!listing.availability}
+                    disabled={!listing.availability || (listing.stock_available || 0) <= 0}
                   >
                     <MessageCircle className="mr-2 h-4 w-4" />
                     Contacter

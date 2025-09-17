@@ -90,6 +90,7 @@ export const useListings = () => {
     quantity: number;
     price: number;
     unit: string;
+    stock_initial: number;
     sale_date?: string;
     images?: string[];
   }) => {
@@ -102,6 +103,7 @@ export const useListings = () => {
         .from('listings')
         .insert({
           ...listingData,
+          stock_available: listingData.stock_initial,
           created_by: user.id
         })
         .select()

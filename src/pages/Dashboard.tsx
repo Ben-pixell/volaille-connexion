@@ -75,6 +75,7 @@ const Dashboard = () => {
     description: "",
     product_type: "",
     quantity: "",
+    stock_initial: "",
     unit: "",
     price: "",
     organization_id: "",
@@ -166,12 +167,9 @@ const Dashboard = () => {
         unit: formData.unit,
         price: parseFloat(formData.price),
         organization_id: formData.organization_id,
-        availability: formData.availability,
-        harvest_date: formData.harvest_date || null,
-        sale_date: formData.sale_date || null,
-        certification: formData.certification || null,
-        location: formData.location || null,
-        photos: formData.photos
+        stock_initial: parseInt(formData.stock_initial),
+        sale_date: formData.sale_date || undefined,
+        images: formData.photos
       };
 
       await createListing(listingData);
@@ -182,6 +180,7 @@ const Dashboard = () => {
         description: "",
         product_type: "",
         quantity: "",
+        stock_initial: "",
         unit: "",
         price: "",
         organization_id: "",
@@ -311,6 +310,10 @@ const Dashboard = () => {
                               <div className="flex justify-between">
                                 <span>Quantité:</span>
                                 <span className="font-medium">{listing.quantity} {listing.unit}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span>Stock disponible:</span>
+                                <span className="font-medium text-green-600">{listing.stock_available || 0} {listing.unit}</span>
                               </div>
                               <div className="flex justify-between">
                                 <span>Prix:</span>
@@ -979,10 +982,10 @@ const Dashboard = () => {
                             </Select>
                           </div>
 
-                          {/* Quantity and Unit */}
-                          <div className="grid grid-cols-2 gap-4">
+                          {/* Quantity, Stock Initial and Unit */}
+                          <div className="grid grid-cols-3 gap-4">
                             <div className="space-y-2">
-                              <Label htmlFor="quantity">Quantité *</Label>
+                              <Label htmlFor="quantity">Quantité totale *</Label>
                               <Input
                                 id="quantity"
                                 type="number"
@@ -990,6 +993,18 @@ const Dashboard = () => {
                                 placeholder="150"
                                 value={formData.quantity}
                                 onChange={(e) => handleInputChange("quantity", e.target.value)}
+                                required
+                              />
+                            </div>
+                            <div className="space-y-2">
+                              <Label htmlFor="stock_initial">Stock initial *</Label>
+                              <Input
+                                id="stock_initial"
+                                type="number"
+                                min="1"
+                                placeholder="150"
+                                value={formData.stock_initial}
+                                onChange={(e) => handleInputChange("stock_initial", e.target.value)}
                                 required
                               />
                             </div>
