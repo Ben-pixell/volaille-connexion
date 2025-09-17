@@ -20,10 +20,13 @@ export const useListings = () => {
   }) => {
     try {
       setLoading(true);
+      console.log('Fetching listings with filters:', filters);
+      
       let query = supabase
         .from('listings')
         .select('*')
-        .eq('availability', true);
+        .eq('availability', true)
+        .order('created_at', { ascending: false });
 
       if (filters?.organization_id) {
         query = query.eq('organization_id', filters.organization_id);
@@ -34,15 +37,27 @@ export const useListings = () => {
       }
 
       const { data, error } = await query;
+      
+      console.log('Listings query result:', { data, error, count: data?.length });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Listings query error:', error);
+        throw error;
+      }
 
       setListings(data || []);
+      
+      if (data && data.length > 0) {
+        console.log('Successfully loaded', data.length, 'listings');
+      } else {
+        console.warn('No listings found or empty result');
+      }
     } catch (error: any) {
       console.error('Error fetching listings:', error);
+      setListings([]); // Ensure we clear listings on error
       toast({
         title: "Erreur",
-        description: "Impossible de charger les annonces",
+        description: `Impossible de charger les annonces: ${error.message}`,
         variant: "destructive"
       });
     } finally {
