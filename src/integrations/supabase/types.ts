@@ -571,6 +571,36 @@ export type Database = {
           },
         ]
       }
+      review_reminders: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          id: string
+          order_id: string
+          organization_id: string
+          reminder_type: string
+          sent_at: string
+        }
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          id?: string
+          order_id: string
+          organization_id: string
+          reminder_type?: string
+          sent_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          order_id?: string
+          organization_id?: string
+          reminder_type?: string
+          sent_at?: string
+        }
+        Relationships: []
+      }
       reviews: {
         Row: {
           comment: string | null
