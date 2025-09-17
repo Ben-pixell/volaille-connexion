@@ -1,4 +1,5 @@
 import { ReviewsSection } from "@/components/ReviewsSection";
+import { ReviewReminderTester } from "@/components/ReviewReminderTester";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
@@ -45,16 +46,25 @@ export default function ReviewsDemo() {
                   <li>✅ Votes utiles sur les avis</li>
                   <li>✅ Protection contre l'auto-évaluation</li>
                   <li>✅ Interface responsive et intuitive</li>
+                  <li>✅ Relances automatiques par notification et email</li>
                 </ul>
               </div>
             </CardContent>
           </Card>
 
-          {/* Section principale des avis */}
-          <ReviewsSection
-            organizationId={testOrganizationId}
-            organizationName={testOrganizationName}
-          />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2">
+              {/* Section principale des avis */}
+              <ReviewsSection
+                organizationId={testOrganizationId}
+                organizationName={testOrganizationName}
+              />
+            </div>
+
+            <div className="space-y-6">
+              <ReviewReminderTester />
+            </div>
+          </div>
         </div>
       </div>
     </div>
