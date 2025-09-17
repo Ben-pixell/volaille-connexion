@@ -113,25 +113,52 @@ export const useAuth = () => {
     try {
       setLoading(true);
       
+      // Vérifier d'abord si on a une session active
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError) {
+        console.log('Session error:', sessionError);
+      }
+      
+      // Si pas de session, nettoyage local et redirection
+      if (!session) {
+        setSession(null);
+        setUser(null);
+        toast({
+          title: "Déconnexion réussie",
+          description: "À bientôt !"
+        });
+        navigate('/');
+        return;
+      }
+      
+      // Tentative de déconnexion côté serveur
       const { error } = await supabase.auth.signOut();
       
-      // Si l'erreur est "Auth session missing", on considère que l'utilisateur est déjà déconnecté
-      if (error && !error.message.includes('Auth session missing')) {
+      // Ignorer les erreurs de session manquante car l'utilisateur est déjà déconnecté
+      if (error && !error.message.toLowerCase().includes('session')) {
         throw error;
       }
       
-      // L'état sera nettoyé par onAuthStateChange
+      // L'état sera nettoyé par onAuthStateChange ou manuellement si besoin
       toast({
         title: "Déconnexion réussie",
         description: "À bientôt !"
       });
       
     } catch (error: any) {
+      console.error('Signout error:', error);
+      
+      // Même en cas d'erreur, on nettoie localement
+      setSession(null);
+      setUser(null);
+      
       toast({
-        title: "Erreur de déconnexion",
-        description: error.message,
-        variant: "destructive"
+        title: "Déconnexion effectuée",
+        description: "Vous avez été déconnecté."
       });
+      
+      navigate('/');
     } finally {
       setLoading(false);
     }
