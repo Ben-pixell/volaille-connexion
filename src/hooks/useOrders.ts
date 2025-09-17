@@ -10,6 +10,17 @@ export const useOrders = () => {
   const [buyerOrders, setBuyerOrders] = useState<Order[]>([]);
   const [sellerOrders, setSellerOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reviewRequestModal, setReviewRequestModal] = useState<{
+    isOpen: boolean;
+    orderId: string;
+    organizationId: string;
+    organizationName: string;
+  }>({
+    isOpen: false,
+    orderId: '',
+    organizationId: '',
+    organizationName: ''
+  });
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -137,10 +148,32 @@ export const useOrders = () => {
     try {
       const { error } = await supabase
         .from('orders')
-        .update({ status })
+        .update({ 
+          status,
+          ...(status === 'received' ? { received_at: new Date().toISOString() } : {}),
+          ...(status === 'delivered' ? { delivered_at: new Date().toISOString() } : {})
+        })
         .eq('id', id);
 
       if (error) throw error;
+
+      // Si c'est une confirmation de réception, récupérer les infos pour la modal d'avis
+      if (status === 'received') {
+        const { data: orderData } = await supabase
+          .from('orders_detailed')
+          .select('seller_organization_id, seller_name')
+          .eq('id', id)
+          .single();
+
+        if (orderData) {
+          setReviewRequestModal({
+            isOpen: true,
+            orderId: id,
+            organizationId: orderData.seller_organization_id,
+            organizationName: orderData.seller_name || 'Organisation'
+          });
+        }
+      }
 
       toast({
         title: "Commande mise à jour",
@@ -173,10 +206,16 @@ export const useOrders = () => {
     }
   }, [user]);
 
+  const closeReviewRequestModal = () => {
+    setReviewRequestModal(prev => ({ ...prev, isOpen: false }));
+  };
+
   return {
     buyerOrders,
     sellerOrders,
     loading,
+    reviewRequestModal,
+    closeReviewRequestModal,
     fetchAllOrders,
     createOrder,
     updateOrderStatus,

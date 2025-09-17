@@ -22,6 +22,7 @@ import SubscriptionPlans from "@/components/SubscriptionPlans";
 import PaymentHistory from "@/components/PaymentHistory";
 import MessagingCenter from "@/components/MessagingCenter";
 import { OrderModal } from "@/components/OrderModal";
+import { ReviewRequestModal } from "@/components/ReviewRequestModal";
 import type { Tables } from "@/integrations/supabase/types";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
@@ -34,7 +35,7 @@ const Dashboard = () => {
   const { profile } = useProfile();
   const { organizations, currentOrganization, createOrganization } = useOrganizations();
   const { listings, userListings, createListing } = useListings();
-  const { buyerOrders, sellerOrders, loading: ordersLoading, fetchAllOrders, confirmOrder, cancelOrder, updateOrderStatus } = useOrders();
+  const { buyerOrders, sellerOrders, loading: ordersLoading, reviewRequestModal, closeReviewRequestModal, fetchAllOrders, confirmOrder, cancelOrder, updateOrderStatus } = useOrders();
   const { subscription, hasActiveSubscription } = useBilling();
   const { isBreeder, isAdmin } = useUserRoles();
   
@@ -1276,6 +1277,15 @@ const Dashboard = () => {
           </main>
         </div>
       </div>
+
+      {/* Modal de demande d'avis après confirmation de livraison */}
+      <ReviewRequestModal
+        isOpen={reviewRequestModal.isOpen}
+        onClose={closeReviewRequestModal}
+        orderId={reviewRequestModal.orderId}
+        organizationId={reviewRequestModal.organizationId}
+        organizationName={reviewRequestModal.organizationName}
+      />
     </SidebarProvider>
   );
 };
