@@ -15,7 +15,7 @@ import { useListings } from "@/hooks/useListings";
 import { useOrders } from "@/hooks/useOrders";
 import { useBilling } from "@/hooks/useBilling";
 import { useUserRoles } from "@/hooks/useUserRoles";
-import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare, MessageCircle, ArrowLeft, MapPin, Search, RotateCcw, CheckCircle, XCircle, Truck, Clock } from "lucide-react";
+import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare, MessageCircle, ArrowLeft, MapPin, Search, RotateCcw, CheckCircle, XCircle, Truck, Clock, Check } from "lucide-react";
 import { toast } from "sonner";
 import NotificationCenter from "@/components/NotificationCenter";
 import SubscriptionPlans from "@/components/SubscriptionPlans";
@@ -767,20 +767,101 @@ const Dashboard = () => {
                 </div>
                 <div className="grid gap-4">
                   {buyerOrders.map((order) => (
-                    <Card key={order.id}>
+                    <Card key={order.id} className="hover:shadow-lg transition-shadow">
                       <CardHeader>
                         <CardTitle className="flex justify-between items-center">
                           Commande #{order.id.slice(-8)}
-                          <Badge variant="outline">
-                            {order.status}
+                          <Badge 
+                            variant={
+                              order.status === 'pending' ? 'default' :
+                              order.status === 'accepted' ? 'secondary' :
+                              order.status === 'delivered' ? 'destructive' :
+                              order.status === 'received' ? 'default' :
+                              'outline'
+                            }
+                            className={
+                              order.status === 'pending' ? 'bg-yellow-500/10 text-yellow-700 border-yellow-200 hover:bg-yellow-500/20' :
+                              order.status === 'accepted' ? 'bg-blue-500/10 text-blue-700 border-blue-200 hover:bg-blue-500/20' :
+                              order.status === 'delivered' ? 'bg-orange-500/10 text-orange-700 border-orange-200 hover:bg-orange-500/20' :
+                              order.status === 'received' ? 'bg-green-500/10 text-green-700 border-green-200 hover:bg-green-500/20' :
+                              order.status === 'cancelled' ? 'bg-red-500/10 text-red-700 border-red-200 hover:bg-red-500/20' :
+                              ''
+                            }
+                          >
+                            {order.status === 'pending' ? 'En attente' :
+                             order.status === 'accepted' ? 'Acceptée' :
+                             order.status === 'delivered' ? 'Livrée' :
+                             order.status === 'received' ? 'Reçue' :
+                             order.status === 'cancelled' ? 'Annulée' :
+                             order.status}
                           </Badge>
                         </CardTitle>
                       </CardHeader>
-                      <CardContent>
-                        <p>Montant: {order.total_amount} FCFA</p>
-                        <p className="text-sm text-muted-foreground">
-                          Créée le: {new Date(order.created_at).toLocaleDateString()}
-                        </p>
+                      <CardContent className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <p className="font-semibold text-lg">{order.total_amount} FCFA</p>
+                            <p className="text-sm text-muted-foreground">Montant total</p>
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium">
+                              {new Date(order.created_at).toLocaleDateString('fr-FR')}
+                            </p>
+                            <p className="text-sm text-muted-foreground">Date de commande</p>
+                          </div>
+                        </div>
+                        
+                        {order.delivery_address && (
+                          <div>
+                            <p className="text-sm font-medium">Adresse de livraison:</p>
+                            <p className="text-sm text-muted-foreground">{order.delivery_address}</p>
+                          </div>
+                        )}
+                        
+                        {order.notes && (
+                          <div>
+                            <p className="text-sm font-medium">Notes:</p>
+                            <p className="text-sm text-muted-foreground">{order.notes}</p>
+                          </div>
+                        )}
+
+                        {order.delivered_at && (
+                          <div>
+                            <p className="text-sm font-medium">Livrée le:</p>
+                            <p className="text-sm text-muted-foreground">
+                              {new Date(order.delivered_at).toLocaleDateString('fr-FR')} à {new Date(order.delivered_at).toLocaleTimeString('fr-FR')}
+                            </p>
+                          </div>
+                        )}
+
+                        {order.received_at && (
+                          <div>
+                            <p className="text-sm font-medium">Reçue le:</p>
+                            <p className="text-sm text-muted-foreground">
+                              {new Date(order.received_at).toLocaleDateString('fr-FR')} à {new Date(order.received_at).toLocaleTimeString('fr-FR')}
+                            </p>
+                          </div>
+                        )}
+                        
+                        {order.status === 'delivered' && (
+                          <div className="flex gap-2 pt-2 border-t">
+                            <Button 
+                              onClick={() => updateOrderStatus(order.id, 'received')}
+                              className="bg-green-600 hover:bg-green-700 text-white"
+                              size="sm"
+                            >
+                              <Check className="h-4 w-4 mr-2" />
+                              Confirmer la réception
+                            </Button>
+                          </div>
+                        )}
+                        
+                        {order.status === 'received' && (
+                          <div className="flex items-center gap-2 pt-2 border-t text-green-600">
+                            <Check className="h-4 w-4" />
+                            <span className="text-sm font-medium">Commande confirmée reçue</span>
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   ))}
