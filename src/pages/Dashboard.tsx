@@ -15,7 +15,7 @@ import { useListings } from "@/hooks/useListings";
 import { useOrders } from "@/hooks/useOrders";
 import { useBilling } from "@/hooks/useBilling";
 import { useUserRoles } from "@/hooks/useUserRoles";
-import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare, MessageCircle, ArrowLeft, MapPin, Search } from "lucide-react";
+import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare, MessageCircle, ArrowLeft, MapPin, Search, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import NotificationCenter from "@/components/NotificationCenter";
 import SubscriptionPlans from "@/components/SubscriptionPlans";
@@ -34,7 +34,7 @@ const Dashboard = () => {
   const { profile } = useProfile();
   const { organizations, currentOrganization, createOrganization } = useOrganizations();
   const { listings, userListings, createListing } = useListings();
-  const { buyerOrders, sellerOrders } = useOrders();
+  const { buyerOrders, sellerOrders, loading: ordersLoading, fetchAllOrders } = useOrders();
   const { subscription, hasActiveSubscription } = useBilling();
   const { isBreeder, isAdmin } = useUserRoles();
   
@@ -590,7 +590,18 @@ const Dashboard = () => {
 
               {/* Commandes acheteur */}
               <TabsContent value="buyer-orders" className="space-y-6">
-                <h2 className="text-2xl font-bold">Mes Commandes</h2>
+                <div className="flex justify-between items-center">
+                  <h2 className="text-2xl font-bold">Mes Commandes</h2>
+                  <Button
+                    onClick={fetchAllOrders}
+                    disabled={ordersLoading}
+                    variant="outline"
+                    size="sm"
+                  >
+                    <RotateCcw className="h-4 w-4 mr-2" />
+                    {ordersLoading ? "Actualisation..." : "Actualiser"}
+                  </Button>
+                </div>
                 <div className="grid gap-4">
                   {buyerOrders.map((order) => (
                     <Card key={order.id}>

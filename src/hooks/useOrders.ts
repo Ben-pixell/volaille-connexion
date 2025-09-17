@@ -14,19 +14,32 @@ export const useOrders = () => {
   const { toast } = useToast();
 
   const fetchBuyerOrders = async () => {
-    if (!user) return;
+    if (!user) {
+      console.log('No user in fetchBuyerOrders');
+      return;
+    }
 
     try {
+      console.log('Fetching buyer orders for user:', user.id);
       const { data, error } = await supabase
         .from('orders')
         .select('*')
         .eq('buyer_id', user.id);
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error in buyer orders query:', error);
+        throw error;
+      }
 
+      console.log('Buyer orders fetched:', data);
       setBuyerOrders(data || []);
     } catch (error: any) {
       console.error('Error fetching buyer orders:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible de récupérer vos commandes",
+        variant: "destructive"
+      });
     }
   };
 
@@ -151,7 +164,12 @@ export const useOrders = () => {
 
   useEffect(() => {
     if (user) {
+      console.log('User changed, fetching orders for user:', user.id);
       fetchAllOrders();
+    } else {
+      console.log('No user, clearing orders');
+      setBuyerOrders([]);
+      setSellerOrders([]);
     }
   }, [user]);
 
