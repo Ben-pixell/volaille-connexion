@@ -15,7 +15,7 @@ import { useListings } from "@/hooks/useListings";
 import { useOrders } from "@/hooks/useOrders";
 import { useBilling } from "@/hooks/useBilling";
 import { useUserRoles } from "@/hooks/useUserRoles";
-import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare, MessageCircle, ArrowLeft, MapPin, Search, RotateCcw } from "lucide-react";
+import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare, MessageCircle, ArrowLeft, MapPin, Search, RotateCcw, CheckCircle, XCircle, Truck, Clock } from "lucide-react";
 import { toast } from "sonner";
 import NotificationCenter from "@/components/NotificationCenter";
 import SubscriptionPlans from "@/components/SubscriptionPlans";
@@ -34,7 +34,7 @@ const Dashboard = () => {
   const { profile } = useProfile();
   const { organizations, currentOrganization, createOrganization } = useOrganizations();
   const { listings, userListings, createListing } = useListings();
-  const { buyerOrders, sellerOrders, loading: ordersLoading, fetchAllOrders } = useOrders();
+  const { buyerOrders, sellerOrders, loading: ordersLoading, fetchAllOrders, confirmOrder, cancelOrder, updateOrderStatus } = useOrders();
   const { subscription, hasActiveSubscription } = useBilling();
   const { isBreeder, isAdmin } = useUserRoles();
   
@@ -557,31 +557,194 @@ const Dashboard = () => {
 
               {/* Commandes */}
               <TabsContent value="orders" className="space-y-6">
-                <h2 className="text-2xl font-bold">Commandes reçues</h2>
+                <div className="flex justify-between items-center">
+                  <h2 className="text-2xl font-bold">Commandes reçues</h2>
+                  <Button
+                    onClick={fetchAllOrders}
+                    disabled={ordersLoading}
+                    variant="outline"
+                    size="sm"
+                  >
+                    <RotateCcw className="h-4 w-4 mr-2" />
+                    {ordersLoading ? "Actualisation..." : "Actualiser"}
+                  </Button>
+                </div>
+                
                 <div className="grid gap-4">
-                  {sellerOrders.map((order) => (
-                    <Card key={order.id}>
-                      <CardHeader>
-                        <CardTitle className="flex justify-between items-center">
-                          Commande #{order.id.slice(-8)}
-                          <Badge variant="outline">
-                            {order.status}
-                          </Badge>
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <p>Montant: {order.total_amount} FCFA</p>
-                        <p className="text-sm text-muted-foreground">
-                          Créée le: {new Date(order.created_at).toLocaleDateString()}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  ))}
+                  {sellerOrders.map((order) => {
+                    const getStatusColor = (status: string) => {
+                      switch (status) {
+                        case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+                        case 'accepted': return 'bg-blue-100 text-blue-800 border-blue-200';
+                        case 'delivered': return 'bg-purple-100 text-purple-800 border-purple-200';
+                        case 'received': return 'bg-green-100 text-green-800 border-green-200';
+                        case 'cancelled': return 'bg-red-100 text-red-800 border-red-200';
+                        default: return 'bg-gray-100 text-gray-800 border-gray-200';
+                      }
+                    };
+
+                    const getStatusLabel = (status: string) => {
+                      switch (status) {
+                        case 'pending': return 'En attente';
+                        case 'accepted': return 'Acceptée';
+                        case 'delivered': return 'Livrée';
+                        case 'received': return 'Réceptionnée';
+                        case 'cancelled': return 'Annulée';
+                        default: return status;
+                      }
+                    };
+
+                    return (
+                      <Card key={order.id} className="hover:shadow-md transition-shadow">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="flex justify-between items-start gap-4">
+                            <div>
+                              <span className="text-lg">Commande #{order.id.slice(-8)}</span>
+                              <p className="text-sm font-normal text-muted-foreground mt-1">
+                                {new Date(order.created_at).toLocaleDateString('fr-FR', {
+                                  year: 'numeric',
+                                  month: 'long',
+                                  day: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                              </p>
+                            </div>
+                            <Badge className={`${getStatusColor(order.status)} border`}>
+                              {getStatusLabel(order.status)}
+                            </Badge>
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          {/* Détails de la commande */}
+                          <div className="grid gap-3 text-sm">
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">Montant total:</span>
+                              <span className="font-semibold text-lg text-primary">{order.total_amount} FCFA</span>
+                            </div>
+                            {order.quantity && (
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">Quantité:</span>
+                                <span className="font-medium">{order.quantity} unités</span>
+                              </div>
+                            )}
+                            {order.unit_price && (
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">Prix unitaire:</span>
+                                <span className="font-medium">{order.unit_price} FCFA</span>
+                              </div>
+                            )}
+                            {order.delivery_address && (
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">Livraison:</span>
+                                <span className="font-medium max-w-[200px] text-right">{order.delivery_address}</span>
+                              </div>
+                            )}
+                            {order.notes && (
+                              <div>
+                                <span className="text-muted-foreground">Notes:</span>
+                                <p className="mt-1 text-sm bg-muted p-2 rounded">{order.notes}</p>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Dates importantes */}
+                          {(order.delivered_at || order.received_at) && (
+                            <div className="border-t pt-3 space-y-2 text-xs text-muted-foreground">
+                              {order.delivered_at && (
+                                <div className="flex justify-between">
+                                  <span>Livré le:</span>
+                                  <span>{new Date(order.delivered_at).toLocaleDateString('fr-FR')}</span>
+                                </div>
+                              )}
+                              {order.received_at && (
+                                <div className="flex justify-between">
+                                  <span>Reçu le:</span>
+                                  <span>{new Date(order.received_at).toLocaleDateString('fr-FR')}</span>
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Actions selon le statut */}
+                          <div className="border-t pt-4 flex gap-2 flex-wrap">
+                            {order.status === 'pending' && (
+                              <>
+                                <Button 
+                                  size="sm" 
+                                  onClick={() => confirmOrder(order.id)}
+                                  className="gradient-primary text-white"
+                                  disabled={ordersLoading}
+                                >
+                                  <CheckCircle className="h-4 w-4 mr-2" />
+                                  Accepter
+                                </Button>
+                                <Button 
+                                  size="sm" 
+                                  variant="destructive"
+                                  onClick={() => cancelOrder(order.id)}
+                                  disabled={ordersLoading}
+                                >
+                                  <XCircle className="h-4 w-4 mr-2" />
+                                  Refuser
+                                </Button>
+                              </>
+                            )}
+                            
+                            {order.status === 'accepted' && (
+                              <Button 
+                                size="sm" 
+                                onClick={() => updateOrderStatus(order.id, 'delivered')}
+                                className="gradient-primary text-white"
+                                disabled={ordersLoading}
+                              >
+                                <Truck className="h-4 w-4 mr-2" />
+                                Marquer comme livré
+                              </Button>
+                            )}
+
+                            {order.status === 'delivered' && (
+                              <div className="flex items-center text-sm text-muted-foreground">
+                                <Clock className="h-4 w-4 mr-2" />
+                                En attente de confirmation de réception par le client
+                              </div>
+                            )}
+
+                            {order.status === 'received' && (
+                              <div className="flex items-center text-sm text-green-600">
+                                <CheckCircle className="h-4 w-4 mr-2" />
+                                Commande terminée avec succès
+                              </div>
+                            )}
+
+                            {order.status === 'cancelled' && (
+                              <div className="flex items-center text-sm text-red-600">
+                                <XCircle className="h-4 w-4 mr-2" />
+                                Commande annulée
+                              </div>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                  
                   {sellerOrders.length === 0 && (
-                    <Card>
-                      <CardContent className="text-center py-8">
+                    <Card className="border-dashed">
+                      <CardContent className="text-center py-12">
                         <ShoppingCart className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                        <p className="text-muted-foreground">Aucune commande reçue</p>
+                        <h4 className="font-medium mb-2">Aucune commande reçue</h4>
+                        <p className="text-sm text-muted-foreground mb-4">
+                          Les commandes que vous recevrez apparaîtront ici. Assurez-vous d'avoir des annonces actives pour recevoir des commandes.
+                        </p>
+                        <Button variant="outline" onClick={() => {
+                          const params = new URLSearchParams(window.location.search);
+                          params.set('tab', 'listings');
+                          window.history.pushState({}, '', `/dashboard?${params.toString()}`);
+                          window.dispatchEvent(new PopStateEvent('popstate'));
+                        }}>
+                          Voir mes annonces
+                        </Button>
                       </CardContent>
                     </Card>
                   )}
