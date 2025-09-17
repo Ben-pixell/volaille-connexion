@@ -21,6 +21,8 @@ import NotificationCenter from "@/components/NotificationCenter";
 import SubscriptionPlans from "@/components/SubscriptionPlans";
 import PaymentHistory from "@/components/PaymentHistory";
 import MessagingCenter from "@/components/MessagingCenter";
+import { OrderModal } from "@/components/OrderModal";
+import type { Tables } from "@/integrations/supabase/types";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import AppHeader from "@/components/AppHeader";
@@ -50,6 +52,20 @@ const Dashboard = () => {
   const [filterType, setFilterType] = useState<'city' | 'product'>('product');
   const [filterTerm, setFilterTerm] = useState('');
   const [filteredListings, setFilteredListings] = useState(listings);
+  
+  // État pour la commande
+  const [selectedListing, setSelectedListing] = useState<Tables<'listings'> | null>(null);
+  const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+
+  const handleOrder = (listing: Tables<'listings'>) => {
+    setSelectedListing(listing);
+    setIsOrderModalOpen(true);
+  };
+
+  const closeOrderModal = () => {
+    setIsOrderModalOpen(false);
+    setSelectedListing(null);
+  };
 
   // Form state for listing creation
   const [loading, setLoading] = useState(false);
@@ -427,12 +443,21 @@ const Dashboard = () => {
                                 </div>
                               )}
                             </div>
-                            <div className="mt-3 pt-3 border-t">
-                              <Button size="sm" className="w-full" disabled={!listing.availability}>
-                                <MessageCircle className="h-3 w-3 mr-1" />
-                                Contacter
-                              </Button>
-                            </div>
+                              <div className="mt-3 pt-3 border-t flex gap-2">
+                                <Button 
+                                  size="sm" 
+                                  className="flex-1 gradient-primary text-white" 
+                                  disabled={!listing.availability}
+                                  onClick={() => handleOrder(listing)}
+                                >
+                                  <ShoppingCart className="h-3 w-3 mr-1" />
+                                  Commander
+                                </Button>
+                                <Button size="sm" variant="outline" className="flex-1" disabled={!listing.availability}>
+                                  <MessageCircle className="h-3 w-3 mr-1" />
+                                  Contacter
+                                </Button>
+                              </div>
                           </CardContent>
                         </Card>
                       ))}
@@ -987,6 +1012,11 @@ const Dashboard = () => {
                   </CardContent>
                 </Card>
               </TabsContent>
+              <OrderModal
+                listing={selectedListing}
+                isOpen={isOrderModalOpen}
+                onClose={closeOrderModal}
+              />
             </Tabs>
           </main>
         </div>
