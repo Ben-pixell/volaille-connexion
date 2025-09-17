@@ -41,7 +41,7 @@ export const useReviews = () => {
         .from('reviews')
         .select(`
           *,
-          profiles!reviewer_id(username, full_name)
+          profiles!reviews_reviewer_id_fkey(username, full_name)
         `)
         .eq('organization_id', organizationId)
         .eq('is_published', true)
