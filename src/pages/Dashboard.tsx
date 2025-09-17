@@ -68,6 +68,15 @@ const Dashboard = () => {
     photos: [] as string[]
   });
 
+  // Mettre à jour les annonces filtrées quand les annonces changent
+  useEffect(() => {
+    if (filterTerm.trim()) {
+      handleFilter();
+    } else {
+      setFilteredListings(listings);
+    }
+  }, [listings, filterTerm, filterType]);
+
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -115,14 +124,6 @@ const Dashboard = () => {
     setFilteredListings(listings);
   };
 
-  // Mettre à jour les annonces filtrées quand les annonces changent
-  useEffect(() => {
-    if (filterTerm.trim()) {
-      handleFilter();
-    } else {
-      setFilteredListings(listings);
-    }
-  }, [listings, filterTerm, filterType]);
 
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
