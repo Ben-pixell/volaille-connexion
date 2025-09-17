@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Sprout, Users, ShoppingCart, Search, Star, MapPin, Phone } from 'lucide-react';
 import AuthModal from '@/components/AuthModal';
-import { useListings } from '@/hooks/useListings';
 import { useSearch } from '@/hooks/useSearch';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -15,7 +14,6 @@ const Home = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchType, setSearchType] = useState<'city' | 'product'>('city');
   
-  const { listings } = useListings();
   const { results, loading, searchByCity, searchByProductType, clearResults } = useSearch();
   const { user, loading: authLoading } = useAuth();
 
@@ -182,40 +180,6 @@ const Home = () => {
         </section>
       )}
 
-      {/* Featured Listings */}
-      <section className="py-12 px-4 bg-muted/30">
-        <div className="container mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-12">Annonces récentes</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {listings.slice(0, 6).map((listing) => (
-              <Card key={listing.id} className="hover:shadow-lg transition-shadow">
-                <CardHeader>
-                  <CardTitle>{listing.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <Badge variant="outline">{listing.product_type}</Badge>
-                    <p className="text-sm text-muted-foreground line-clamp-2">
-                      {listing.description}
-                    </p>
-                    <div className="flex justify-between items-center">
-                      <span className="font-bold text-lg">
-                        {listing.price} FCFA/{listing.unit}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {listing.quantity} {listing.unit}
-                      </span>
-                    </div>
-                    <Button className="w-full" variant="outline">
-                      Contacter l'éleveur
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Features Section */}
       <section className="py-20 px-4">
