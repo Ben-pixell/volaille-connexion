@@ -115,6 +115,8 @@ export const useOrders = () => {
         total_amount: orderData.total_amount,
         ...(orderData.inquiry_id && { inquiry_id: orderData.inquiry_id }),
         ...(orderData.listing_id && { listing_id: orderData.listing_id }),
+        ...(orderData.quantity && { quantity: orderData.quantity }),
+        ...(orderData.unit_price && { unit_price: orderData.unit_price }),
         ...(orderData.delivery_address && { delivery_address: orderData.delivery_address }),
         ...(orderData.notes && { notes: orderData.notes })
       };
