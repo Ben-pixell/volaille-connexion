@@ -349,6 +349,14 @@ const CatalogSection = () => {
                         <span className="text-muted-foreground">Prix:</span>
                         <div className="font-medium text-primary">{listing.price} FCFA/{listing.unit}</div>
                       </div>
+                      {listing.sale_date && (
+                        <>
+                          <div className="col-span-2">
+                            <span className="text-muted-foreground">Vente prévue:</span>
+                            <div className="font-medium">{new Date(listing.sale_date).toLocaleDateString('fr-FR')}</div>
+                          </div>
+                        </>
+                      )}
                     </div>
 
                     <div>

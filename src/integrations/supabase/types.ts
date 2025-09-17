@@ -144,6 +144,7 @@ export type Database = {
           price: number
           product_type: string
           quantity: number
+          sale_date: string | null
           title: string
           unit: string
           updated_at: string
@@ -159,6 +160,7 @@ export type Database = {
           price: number
           product_type: string
           quantity: number
+          sale_date?: string | null
           title: string
           unit: string
           updated_at?: string
@@ -174,6 +176,7 @@ export type Database = {
           price?: number
           product_type?: string
           quantity?: number
+          sale_date?: string | null
           title?: string
           unit?: string
           updated_at?: string

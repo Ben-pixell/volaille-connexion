@@ -63,6 +63,7 @@ const Dashboard = () => {
     organization_id: "",
     availability: true,
     harvest_date: "",
+    sale_date: "",
     certification: "",
     location: "",
     photos: [] as string[]
@@ -150,6 +151,7 @@ const Dashboard = () => {
         organization_id: formData.organization_id,
         availability: formData.availability,
         harvest_date: formData.harvest_date || null,
+        sale_date: formData.sale_date || null,
         certification: formData.certification || null,
         location: formData.location || null,
         photos: formData.photos
@@ -168,6 +170,7 @@ const Dashboard = () => {
         organization_id: "",
         availability: true,
         harvest_date: "",
+        sale_date: "",
         certification: "",
         location: "",
         photos: []
@@ -296,6 +299,12 @@ const Dashboard = () => {
                                 <span>Prix:</span>
                                 <span className="font-medium text-primary">{listing.price} FCFA/{listing.unit}</span>
                               </div>
+                              {listing.sale_date && (
+                                <div className="flex justify-between">
+                                  <span>Vente prévue:</span>
+                                  <span className="font-medium">{new Date(listing.sale_date).toLocaleDateString('fr-FR')}</span>
+                                </div>
+                              )}
                             </div>
                           </CardContent>
                         </Card>
@@ -411,6 +420,12 @@ const Dashboard = () => {
                                 <span>Prix:</span>
                                 <span className="font-medium text-primary">{listing.price} FCFA/{listing.unit}</span>
                               </div>
+                              {listing.sale_date && (
+                                <div className="flex justify-between">
+                                  <span>Vente prévue:</span>
+                                  <span className="font-medium">{new Date(listing.sale_date).toLocaleDateString('fr-FR')}</span>
+                                </div>
+                              )}
                             </div>
                             <div className="mt-3 pt-3 border-t">
                               <Button size="sm" className="w-full" disabled={!listing.availability}>
@@ -764,6 +779,18 @@ const Dashboard = () => {
                               type="date"
                               value={formData.harvest_date}
                               onChange={(e) => handleInputChange("harvest_date", e.target.value)}
+                            />
+                          </div>
+
+                          {/* Sale Date */}
+                          <div className="space-y-2">
+                            <Label htmlFor="sale_date">Date prévue de vente</Label>
+                            <Input
+                              id="sale_date"
+                              type="date"
+                              value={formData.sale_date}
+                              onChange={(e) => handleInputChange("sale_date", e.target.value)}
+                              placeholder="Date prévue pour la vente de ce lot"
                             />
                           </div>
 

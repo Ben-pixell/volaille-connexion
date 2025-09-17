@@ -75,6 +75,7 @@ export const useListings = () => {
     quantity: number;
     price: number;
     unit: string;
+    sale_date?: string;
     images?: string[];
   }) => {
     if (!user) return { error: 'No user logged in' };
