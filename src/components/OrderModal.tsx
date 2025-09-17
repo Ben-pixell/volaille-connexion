@@ -81,6 +81,24 @@ export const OrderModal = ({ listing, isOpen, onClose }: OrderModalProps) => {
     }
   };
 
+  const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = Number(e.target.value);
+    const maxQuantity = listing?.quantity || 1;
+    
+    if (value > maxQuantity) {
+      setQuantity(maxQuantity);
+      toast({
+        title: "Quantité ajustée",
+        description: `La quantité a été ajustée à ${maxQuantity} ${listing?.unit || ''} (maximum disponible)`,
+        variant: "default"
+      });
+    } else if (value < 1) {
+      setQuantity(1);
+    } else {
+      setQuantity(value);
+    }
+  };
+
   const totalAmount = listing ? quantity * Number(listing.price) : 0;
 
   return (
@@ -114,7 +132,7 @@ export const OrderModal = ({ listing, isOpen, onClose }: OrderModalProps) => {
                   min="1"
                   max={listing.quantity}
                   value={quantity}
-                  onChange={(e) => setQuantity(Number(e.target.value))}
+                  onChange={handleQuantityChange}
                   className="flex-1"
                 />
                 <span className="text-sm text-muted-foreground">
