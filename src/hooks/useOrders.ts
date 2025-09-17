@@ -72,9 +72,12 @@ export const useOrders = () => {
   };
 
   const createOrder = async (orderData: {
-    inquiry_id: string;
+    inquiry_id?: string;
+    listing_id?: string;
     seller_organization_id: string;
     total_amount: number;
+    quantity?: number;
+    unit_price?: number;
     delivery_address?: string;
     notes?: string;
   }) => {

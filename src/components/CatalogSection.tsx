@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Phone, MessageCircle, Heart, Lock } from "lucide-react";
+import { MapPin, Phone, MessageCircle, Heart, Lock, ShoppingCart } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useListings } from "@/hooks/useListings";
+import { OrderModal } from "@/components/OrderModal";
 import type { User } from "@supabase/supabase-js";
+import type { Tables } from "@/integrations/supabase/types";
 
 interface PoultryLot {
   id: string;
@@ -206,7 +208,19 @@ const mockLots: PoultryLot[] = [
 const CatalogSection = () => {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [selectedListing, setSelectedListing] = useState<Tables<'listings'> | null>(null);
+  const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
   const { listings, loading: listingsLoading } = useListings();
+
+  const handleOrder = (listing: Tables<'listings'>) => {
+    setSelectedListing(listing);
+    setIsOrderModalOpen(true);
+  };
+
+  const closeOrderModal = () => {
+    setIsOrderModalOpen(false);
+    setSelectedListing(null);
+  };
 
   useEffect(() => {
     // Check current user
@@ -368,19 +382,20 @@ const CatalogSection = () => {
 
                 <CardFooter className="p-6 pt-0 flex gap-2">
                   <Button 
-                    className="flex-1 gradient-secondary text-white"
+                    onClick={() => handleOrder(listing)}
+                    className="flex-1 gradient-primary text-white"
                     disabled={!listing.availability}
                   >
-                    <MessageCircle className="mr-2 h-4 w-4" />
-                    Contacter
+                    <ShoppingCart className="mr-2 h-4 w-4" />
+                    Commander
                   </Button>
                   <Button 
                     variant="outline" 
                     className="flex-1"
                     disabled={!listing.availability}
                   >
-                    <Phone className="mr-2 h-4 w-4" />
-                    Demander
+                    <MessageCircle className="mr-2 h-4 w-4" />
+                    Contacter
                   </Button>
                 </CardFooter>
               </Card>
@@ -394,6 +409,12 @@ const CatalogSection = () => {
           </Button>
         </div>
       </div>
+
+      <OrderModal
+        listing={selectedListing}
+        isOpen={isOrderModalOpen}
+        onClose={closeOrderModal}
+      />
     </section>
   );
 };
