@@ -114,7 +114,11 @@ export const useAuth = () => {
       setLoading(true);
       
       const { error } = await supabase.auth.signOut();
-      if (error) throw error;
+      
+      // Si l'erreur est "Auth session missing", on considère que l'utilisateur est déjà déconnecté
+      if (error && !error.message.includes('Auth session missing')) {
+        throw error;
+      }
       
       // L'état sera nettoyé par onAuthStateChange
       toast({
