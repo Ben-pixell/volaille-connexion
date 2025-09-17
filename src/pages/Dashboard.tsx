@@ -209,6 +209,82 @@ const Dashboard = () => {
                     </Card>
                   )}
                 </div>
+
+                {/* Section des annonces récentes */}
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <h3 className="text-xl font-semibold">Mes Annonces Récentes</h3>
+                    {isBreeder() && currentOrganization && userListings.length > 0 && (
+                      <Button variant="outline" onClick={() => {
+                        const params = new URLSearchParams(window.location.search);
+                        params.set('tab', 'listings');
+                        window.history.pushState({}, '', `/dashboard?${params.toString()}`);
+                        window.dispatchEvent(new PopStateEvent('popstate'));
+                      }}>
+                        Voir toutes
+                      </Button>
+                    )}
+                  </div>
+
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {userListings.slice(0, 6).map((listing) => (
+                      <Card key={listing.id} className="hover:shadow-lg transition-shadow">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-base flex justify-between items-start">
+                            <span className="line-clamp-1">{listing.title}</span>
+                            <Badge variant={listing.availability ? "default" : "secondary"} className="ml-2 shrink-0">
+                              {listing.availability ? "Active" : "Inactive"}
+                            </Badge>
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="pt-0">
+                          <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                            {listing.description}
+                          </p>
+                          <div className="space-y-1 text-xs">
+                            <div className="flex justify-between">
+                              <span>Type:</span>
+                              <span className="font-medium">{listing.product_type}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>Quantité:</span>
+                              <span className="font-medium">{listing.quantity} {listing.unit}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>Prix:</span>
+                              <span className="font-medium text-primary">{listing.price} FCFA/{listing.unit}</span>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                    
+                    {userListings.length === 0 && (
+                      <div className="col-span-full">
+                        <Card className="border-dashed">
+                          <CardContent className="text-center py-12">
+                            <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                            <h4 className="font-medium mb-2">Aucune annonce créée</h4>
+                            <p className="text-sm text-muted-foreground mb-4">
+                              Commencez par créer votre première annonce pour attirer des acheteurs
+                            </p>
+                            {isBreeder() && currentOrganization && (
+                              <Button onClick={() => {
+                                const params = new URLSearchParams(window.location.search);
+                                params.set('tab', 'create-listing');
+                                window.history.pushState({}, '', `/dashboard?${params.toString()}`);
+                                window.dispatchEvent(new PopStateEvent('popstate'));
+                              }}>
+                                <Plus className="h-4 w-4 mr-2" />
+                                Créer ma première annonce
+                              </Button>
+                            )}
+                          </CardContent>
+                        </Card>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </TabsContent>
 
               {/* Mes Annonces */}
