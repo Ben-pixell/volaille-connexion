@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -6,6 +6,7 @@ import { Sprout, Users, ShoppingCart, Star, MapPin, Phone } from 'lucide-react';
 import AuthModal from '@/components/AuthModal';
 import { useSearch } from '@/hooks/useSearch';
 import { useAuth } from '@/hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 
 const Home = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -13,17 +14,15 @@ const Home = () => {
   
   const { results, loading, searchByCity, searchByProductType, clearResults } = useSearch();
   const { user, loading: authLoading } = useAuth();
-
-  // Redirection automatique vers le dashboard si l'utilisateur est connecté
-  useEffect(() => {
-    if (!authLoading && user) {
-      window.location.href = '/dashboard';
-    }
-  }, [user, authLoading]);
+  const navigate = useNavigate();
 
   const handleOpenAuth = (tab: "breeder" | "buyer") => {
     setAuthModalTab(tab);
     setIsAuthModalOpen(true);
+  };
+
+  const handleDashboard = () => {
+    navigate('/dashboard');
   };
 
   return (
@@ -49,7 +48,7 @@ const Home = () => {
               </>
             )}
             {user && (
-              <Button onClick={() => window.location.href = '/dashboard'}>
+              <Button onClick={handleDashboard}>
                 Dashboard
               </Button>
             )}
