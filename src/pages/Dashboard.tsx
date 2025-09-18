@@ -437,6 +437,12 @@ const Dashboard = () => {
                                 <span className="font-medium">{listing.quantity} {listing.unit}</span>
                               </div>
                               <div className="flex justify-between">
+                                <span>Stock disponible:</span>
+                                <span className={`font-medium ${(listing.stock_available || 0) > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                  {listing.stock_available || 0} {listing.unit}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
                                 <span>Prix:</span>
                                 <span className="font-medium text-primary">{listing.price} FCFA/{listing.unit}</span>
                               </div>
@@ -451,13 +457,13 @@ const Dashboard = () => {
                                 <Button 
                                   size="sm" 
                                   className="flex-1 gradient-primary text-white" 
-                                  disabled={!listing.availability}
+                                  disabled={!listing.availability || (listing.stock_available || 0) <= 0}
                                   onClick={() => handleOrder(listing)}
                                 >
                                   <ShoppingCart className="h-3 w-3 mr-1" />
-                                  Commander
+                                  {(listing.stock_available || 0) > 0 ? 'Commander' : 'Stock épuisé'}
                                 </Button>
-                                <Button size="sm" variant="outline" className="flex-1" disabled={!listing.availability}>
+                                <Button size="sm" variant="outline" className="flex-1" disabled={!listing.availability || (listing.stock_available || 0) <= 0}>
                                   <MessageCircle className="h-3 w-3 mr-1" />
                                   Contacter
                                 </Button>
