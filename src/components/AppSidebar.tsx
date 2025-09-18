@@ -37,7 +37,7 @@ const breederItems = [
 
 const buyerItems = [
   { title: "Mes Commandes", url: "/dashboard?tab=buyer-orders", icon: ShoppingCart },
-  { title: "Avis & Notes", url: "/reviews-demo", icon: Star },
+  { title: "Avis & Notes", url: "/reviews", icon: Star },
 ];
 
 const settingsItems = [

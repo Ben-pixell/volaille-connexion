@@ -9,7 +9,7 @@ import Dashboard from "./pages/Dashboard";
 import Home from "./pages/Home";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import Messages from "./pages/Messages";
-import ReviewsDemo from "./pages/ReviewsDemo";
+import Reviews from "./pages/Reviews";
 import Profile from "./pages/Profile";
 
 const queryClient = new QueryClient();
@@ -25,7 +25,7 @@ const App = () => (
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/messages" element={<Messages />} />
           <Route path="/payment-success" element={<PaymentSuccess />} />
-          <Route path="/reviews-demo" element={<ReviewsDemo />} />
+          <Route path="/reviews" element={<Reviews />} />
           <Route path="/profile" element={<Profile />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
