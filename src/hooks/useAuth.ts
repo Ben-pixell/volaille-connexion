@@ -123,7 +123,7 @@ export const useAuth = () => {
         setSession(null);
         setUser(null);
         toast({ title: 'Déconnexion réussie', description: 'À bientôt !' });
-        navigate('/');
+        // La redirection sera gérée par onAuthStateChange
         return;
       }
 
@@ -139,7 +139,7 @@ export const useAuth = () => {
         }
       }
 
-      // L'état sera aussi mis à jour par onAuthStateChange
+      // L'état et la redirection seront gérés par onAuthStateChange
       toast({ title: 'Déconnexion réussie', description: 'À bientôt !' });
     } catch (error: any) {
       console.error('Signout error:', error);
@@ -148,7 +148,7 @@ export const useAuth = () => {
       setSession(null);
       setUser(null);
       toast({ title: 'Déconnexion effectuée', description: 'Vous avez été déconnecté.' });
-      navigate('/');
+      // La redirection sera gérée par onAuthStateChange
     } finally {
       setLoading(false);
     }
