@@ -1008,6 +1008,10 @@ export type Database = {
         Args: { org_id: string }
         Returns: boolean
       }
+      promote_to_admin: {
+        Args: { user_email: string }
+        Returns: Json
+      }
       promote_to_breeder: {
         Args: { user_email: string }
         Returns: Json
