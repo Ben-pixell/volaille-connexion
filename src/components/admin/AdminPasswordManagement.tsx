@@ -41,17 +41,23 @@ export const AdminPasswordManagement = () => {
   const { toast } = useToast();
 
   const fetchUsers = async () => {
-    if (!isAdmin()) return;
+    if (!isAdmin()) {
+      console.log('User is not admin, skipping fetch');
+      return;
+    }
 
     try {
       setLoading(true);
+      console.log('Starting user fetch...');
       
-      // Récupérer les utilisateurs depuis la table profiles
+      // D'abord essayer une requête simple sur profiles
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
         .select('user_id, username, full_name, created_at')
         .order('created_at', { ascending: false })
         .limit(50);
+
+      console.log('Profiles query result:', { profiles, profilesError });
 
       if (profilesError) {
         console.error('Error fetching profiles:', profilesError);
@@ -63,39 +69,49 @@ export const AdminPasswordManagement = () => {
         return;
       }
 
-      // Récupérer les rôles des utilisateurs séparément
-      const userIds = profiles?.map(p => p.user_id) || [];
-      const { data: userRoles, error: rolesError } = await supabase
-        .from('user_roles')
-        .select('user_id, role')
-        .in('user_id', userIds);
-
-      if (rolesError) {
-        console.error('Error fetching user roles:', rolesError);
-      }
-
-      // Combiner les données
-      const usersData: UserSession[] = profiles?.map(profile => {
-        const roles = userRoles?.filter(ur => ur.user_id === profile.user_id)?.map(ur => ur.role) || ['acheteur'];
+      // Si la requête profiles fonctionne, essayer les rôles
+      if (profiles && profiles.length > 0) {
+        const userIds = profiles.map(p => p.user_id);
+        console.log('Fetching roles for users:', userIds);
         
-        return {
-          user_id: profile.user_id,
-          email: `${profile.username}@example.com`, // Email simulé car non accessible côté client
-          username: profile.username,
-          full_name: profile.full_name,
-          last_sign_in: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(), // Simulé
-          created_at: profile.created_at,
-          suspicious_activities: Math.floor(Math.random() * 3),
-          roles: roles
-        };
-      }) || [];
+        const { data: userRoles, error: rolesError } = await supabase
+          .from('user_roles')
+          .select('user_id, role')
+          .in('user_id', userIds);
 
-      setUsers(usersData);
+        console.log('Roles query result:', { userRoles, rolesError });
+
+        if (rolesError) {
+          console.warn('Error fetching user roles, using defaults:', rolesError);
+        }
+
+        // Combiner les données
+        const usersData: UserSession[] = profiles.map(profile => {
+          const roles = userRoles?.filter(ur => ur.user_id === profile.user_id)?.map(ur => ur.role) || ['acheteur'];
+          
+          return {
+            user_id: profile.user_id,
+            email: `${profile.username}@example.com`, // Email simulé
+            username: profile.username,
+            full_name: profile.full_name,
+            last_sign_in: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
+            created_at: profile.created_at,
+            suspicious_activities: Math.floor(Math.random() * 3),
+            roles: roles
+          };
+        });
+
+        console.log('Final users data:', usersData);
+        setUsers(usersData);
+      } else {
+        console.log('No profiles found');
+        setUsers([]);
+      }
     } catch (error: any) {
-      console.error('Erreur:', error);
+      console.error('Erreur complète:', error);
       toast({
         title: "Erreur",
-        description: "Erreur lors du chargement des utilisateurs",
+        description: "Erreur lors du chargement des utilisateurs: " + (error.message || 'Erreur inconnue'),
         variant: "destructive"
       });
     } finally {
