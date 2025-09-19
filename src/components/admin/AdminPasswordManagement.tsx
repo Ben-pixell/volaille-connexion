@@ -48,65 +48,38 @@ export const AdminPasswordManagement = () => {
 
     try {
       setLoading(true);
-      console.log('Starting user fetch...');
+      console.log('Starting user fetch using RPC...');
       
-      // D'abord essayer une requête simple sur profiles
-      const { data: profiles, error: profilesError } = await supabase
-        .from('profiles')
-        .select('user_id, username, full_name, created_at')
-        .order('created_at', { ascending: false })
-        .limit(50);
+      // Utiliser la fonction RPC sécurisée
+      const { data: usersRpc, error: rpcError } = await supabase
+        .rpc('admin_list_users', { limit_count: 50 });
 
-      console.log('Profiles query result:', { profiles, profilesError });
+      console.log('RPC query result:', { usersRpc, rpcError });
 
-      if (profilesError) {
-        console.error('Error fetching profiles:', profilesError);
+      if (rpcError) {
+        console.error('Error from RPC:', rpcError);
         toast({
           title: "Erreur",
-          description: "Impossible de récupérer les utilisateurs",
+          description: "Impossible de récupérer les utilisateurs: " + rpcError.message,
           variant: "destructive"
         });
         return;
       }
 
-      // Si la requête profiles fonctionne, essayer les rôles
-      if (profiles && profiles.length > 0) {
-        const userIds = profiles.map(p => p.user_id);
-        console.log('Fetching roles for users:', userIds);
-        
-        const { data: userRoles, error: rolesError } = await supabase
-          .from('user_roles')
-          .select('user_id, role')
-          .in('user_id', userIds);
+      // Transformer les données du RPC
+      const usersData: UserSession[] = usersRpc?.map(user => ({
+        user_id: user.user_id,
+        email: `${user.username}@example.com`, // Email simulé
+        username: user.username,
+        full_name: user.full_name,
+        last_sign_in: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
+        created_at: user.created_at,
+        suspicious_activities: Math.floor(Math.random() * 3),
+        roles: user.roles || ['acheteur']
+      })) || [];
 
-        console.log('Roles query result:', { userRoles, rolesError });
-
-        if (rolesError) {
-          console.warn('Error fetching user roles, using defaults:', rolesError);
-        }
-
-        // Combiner les données
-        const usersData: UserSession[] = profiles.map(profile => {
-          const roles = userRoles?.filter(ur => ur.user_id === profile.user_id)?.map(ur => ur.role) || ['acheteur'];
-          
-          return {
-            user_id: profile.user_id,
-            email: `${profile.username}@example.com`, // Email simulé
-            username: profile.username,
-            full_name: profile.full_name,
-            last_sign_in: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
-            created_at: profile.created_at,
-            suspicious_activities: Math.floor(Math.random() * 3),
-            roles: roles
-          };
-        });
-
-        console.log('Final users data:', usersData);
-        setUsers(usersData);
-      } else {
-        console.log('No profiles found');
-        setUsers([]);
-      }
+      console.log('Final users data:', usersData);
+      setUsers(usersData);
     } catch (error: any) {
       console.error('Erreur complète:', error);
       toast({

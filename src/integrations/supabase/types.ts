@@ -969,6 +969,16 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_list_users: {
+        Args: { limit_count?: number }
+        Returns: {
+          created_at: string
+          full_name: string
+          roles: Database["public"]["Enums"]["app_role"][]
+          user_id: string
+          username: string
+        }[]
+      }
       create_organization_with_member: {
         Args: { org_description?: string; org_name: string; org_slug: string }
         Returns: Json
