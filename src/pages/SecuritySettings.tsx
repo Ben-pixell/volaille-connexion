@@ -40,11 +40,11 @@ export const SecuritySettings = () => {
         {/* Bouton de retour */}
         <Button
           variant="ghost"
-          onClick={() => navigate(-1)}
+          onClick={() => navigate('/profile')}
           className="mb-6 flex items-center space-x-2 p-2"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Retour</span>
+          <span>Retour au profil</span>
         </Button>
         
         <div className="mb-8">
