@@ -1,0 +1,162 @@
+import { useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
+import { useUserRoles } from '@/hooks/useUserRoles';
+import { useAdmin } from '@/hooks/useAdmin';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { AlertTriangle, Eye, Settings, FileText, ShieldCheck } from 'lucide-react';
+import { AdminOrdersTable } from '@/components/admin/AdminOrdersTable';
+import { AdminStockSupervision } from '@/components/admin/AdminStockSupervision';
+import { AdminCorrectionsLog } from '@/components/admin/AdminCorrectionsLog';
+import { OrderCorrectionModal } from '@/components/admin/OrderCorrectionModal';
+
+const Admin = () => {
+  const { user } = useAuth();
+  const { isAdmin, loading: roleLoading } = useUserRoles();
+  const { orders, corrections, loading } = useAdmin();
+  const [selectedOrder, setSelectedOrder] = useState<any>(null);
+  const [correctionModalOpen, setCorrectionModalOpen] = useState(false);
+
+  if (roleLoading || loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!user || !isAdmin()) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Card className="w-96">
+          <CardHeader className="text-center">
+            <ShieldCheck className="w-16 h-16 mx-auto text-destructive mb-4" />
+            <CardTitle>Accès Restreint</CardTitle>
+            <CardDescription>
+              Cette page est réservée aux administrateurs.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
+
+  const problemOrders = orders.filter(order => order.potential_issue);
+  const totalCorrections = corrections.length;
+
+  const handleCorrectOrder = (order: any) => {
+    setSelectedOrder(order);
+    setCorrectionModalOpen(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto p-6 space-y-6">
+        <header className="space-y-2">
+          <h1 className="text-3xl font-bold text-foreground">Administration</h1>
+          <p className="text-muted-foreground">
+            Supervision des commandes, stocks et corrections système
+          </p>
+        </header>
+
+        {/* Alertes de problèmes */}
+        {problemOrders.length > 0 && (
+          <Alert className="border-orange-200 bg-orange-50">
+            <AlertTriangle className="h-4 w-4 text-orange-600" />
+            <AlertDescription className="text-orange-800">
+              <strong>{problemOrders.length} commande(s)</strong> nécessitent votre attention.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* Statistiques rapides */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Commandes Totales</CardTitle>
+              <Eye className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{orders.length}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Problèmes Détectés</CardTitle>
+              <AlertTriangle className="h-4 w-4 text-orange-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-orange-600">{problemOrders.length}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Corrections Effectuées</CardTitle>
+              <Settings className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{totalCorrections}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Stocks Négatifs</CardTitle>
+              <FileText className="h-4 w-4 text-red-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-red-600">
+                {orders.filter(o => o.stock_available && o.stock_available < 0).length}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Contenu principal avec onglets */}
+        <Tabs defaultValue="orders" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="orders" className="relative">
+              Commandes
+              {problemOrders.length > 0 && (
+                <Badge variant="destructive" className="ml-2 h-5 w-5 p-0 text-xs">
+                  {problemOrders.length}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="stocks">Supervision Stocks</TabsTrigger>
+            <TabsTrigger value="corrections">Log des Corrections</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="orders" className="space-y-4">
+            <AdminOrdersTable 
+              orders={orders} 
+              onCorrectOrder={handleCorrectOrder}
+            />
+          </TabsContent>
+
+          <TabsContent value="stocks" className="space-y-4">
+            <AdminStockSupervision orders={orders} />
+          </TabsContent>
+
+          <TabsContent value="corrections" className="space-y-4">
+            <AdminCorrectionsLog corrections={corrections} />
+          </TabsContent>
+        </Tabs>
+
+        {/* Modal de correction */}
+        <OrderCorrectionModal
+          order={selectedOrder}
+          open={correctionModalOpen}
+          onOpenChange={setCorrectionModalOpen}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default Admin;

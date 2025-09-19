@@ -7,7 +7,8 @@ import {
   CreditCard, 
   User, 
   Plus,
-  Star
+  Star,
+  Shield
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useUserRoles } from "@/hooks/useUserRoles";
@@ -40,6 +41,10 @@ const buyerItems = [
   { title: "Avis & Notes", url: "/reviews", icon: Star },
 ];
 
+const adminItems = [
+  { title: "Administration", url: "/admin", icon: Shield },
+];
+
 const settingsItems = [
   { title: "Organisation", url: "/dashboard?tab=organization", icon: Building2 },
   { title: "Abonnement", url: "/dashboard?tab=billing", icon: CreditCard },
@@ -49,7 +54,7 @@ const settingsItems = [
 export function AppSidebar() {
   const { state } = useSidebar();
   const location = useLocation();
-  const { isBreeder } = useUserRoles();
+  const { isBreeder, isAdmin } = useUserRoles();
   const currentPath = location.pathname + location.search;
   const collapsed = state === "collapsed";
 
@@ -126,6 +131,27 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {/* Section Administration */}
+        {isAdmin() && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Administration</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {adminItems.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton asChild>
+                      <NavLink to={item.url} className={getNavCls(item.url)}>
+                        <item.icon className="h-4 w-4" />
+                        {!collapsed && <span>{item.title}</span>}
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
 
         {/* Section Paramètres */}
         <SidebarGroup>

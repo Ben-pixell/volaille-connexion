@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_corrections: {
+        Row: {
+          admin_id: string
+          correction_type: string
+          created_at: string
+          id: string
+          internal_comment: string | null
+          new_values: Json | null
+          order_id: string
+          previous_values: Json | null
+          reason: string
+        }
+        Insert: {
+          admin_id: string
+          correction_type: string
+          created_at?: string
+          id?: string
+          internal_comment?: string | null
+          new_values?: Json | null
+          order_id: string
+          previous_values?: Json | null
+          reason: string
+        }
+        Update: {
+          admin_id?: string
+          correction_type?: string
+          created_at?: string
+          id?: string
+          internal_comment?: string | null
+          new_values?: Json | null
+          order_id?: string
+          previous_values?: Json | null
+          reason?: string
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           created_at: string
@@ -922,6 +958,17 @@ export type Database = {
       }
     }
     Functions: {
+      admin_correct_order: {
+        Args: {
+          p_correction_type: string
+          p_internal_comment?: string
+          p_new_status?: Database["public"]["Enums"]["order_status_enum"]
+          p_order_id: string
+          p_reason: string
+          p_stock_adjustment?: number
+        }
+        Returns: Json
+      }
       create_organization_with_member: {
         Args: { org_description?: string; org_name: string; org_slug: string }
         Returns: Json
