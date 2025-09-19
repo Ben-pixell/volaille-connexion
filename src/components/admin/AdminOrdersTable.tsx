@@ -19,7 +19,9 @@ import {
 import { AlertTriangle, Settings, Eye, MoreHorizontal, RefreshCw, X, CheckCircle, Clock, Truck, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { useState } from 'react';
 import type { AdminOrder } from '@/hooks/useAdmin';
+import { OrderDetailsModal } from './OrderDetailsModal';
 
 interface AdminOrdersTableProps {
   orders: AdminOrder[];
@@ -66,6 +68,19 @@ const getIssueBadge = (issue: string | null) => {
 };
 
 export const AdminOrdersTable = ({ orders, onCorrectOrder }: AdminOrdersTableProps) => {
+  const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleViewDetails = (order: AdminOrder) => {
+    setSelectedOrder(order);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedOrder(null);
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -165,7 +180,7 @@ export const AdminOrdersTable = ({ orders, onCorrectOrder }: AdminOrdersTablePro
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
-                          <DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleViewDetails(order)}>
                             <Eye className="h-4 w-4 mr-2" />
                             Voir détails
                           </DropdownMenuItem>
@@ -215,6 +230,12 @@ export const AdminOrdersTable = ({ orders, onCorrectOrder }: AdminOrdersTablePro
           </div>
         )}
       </CardContent>
+
+      <OrderDetailsModal 
+        order={selectedOrder}
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+      />
     </Card>
   );
 };
