@@ -1,14 +1,16 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Users, ShoppingCart, Sprout, AlertCircle } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+import { useState, useEffect } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
+import { PasswordStrengthIndicator } from './auth/PasswordStrengthIndicator';
+import { PasswordResetRequest } from './auth/PasswordResetRequest';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -16,342 +18,500 @@ interface AuthModalProps {
   defaultTab?: "breeder" | "buyer";
 }
 
-const AuthModal = ({ isOpen, onClose, defaultTab = "breeder" }: AuthModalProps) => {
+export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalProps) => {
   const [isLogin, setIsLogin] = useState(true);
-  const [isLoading, setIsLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [rateLimited, setRateLimited] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showResetForm, setShowResetForm] = useState(false);
+  const [passwordStrength, setPasswordStrength] = useState(0);
+  const { signIn, signUp } = useAuth();
+  const { toast } = useToast();
+
   const [formData, setFormData] = useState({
     email: "",
     password: "",
-    fullName: "",
-    farmName: "",
-    phone: "",
-    location: "",
-    poultryType: "",
-    buyerType: ""
+    confirmPassword: "",
+    username: "",
+    full_name: "",
+    city: "",
+    farm_name: "",
+    buyer_type: ""
   });
 
-  const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
   };
 
-  const handleAuth = async (e: React.FormEvent, userType: "breeder" | "buyer") => {
-    e.preventDefault();
-    
-    // Validation côté client pour l'inscription
+  const validateForm = () => {
+    if (!formData.email || !formData.password) {
+      toast({
+        title: "Champs requis",
+        description: "Veuillez remplir tous les champs obligatoires",
+        variant: "destructive"
+      });
+      return false;
+    }
+
     if (!isLogin) {
-      if (formData.password.length < 6) {
-        toast.error("Le mot de passe doit contenir au moins 6 caractères.");
-        return;
+      if (!formData.full_name || !formData.city) {
+        toast({
+          title: "Champs requis",
+          description: "Veuillez remplir tous les champs obligatoires",
+          variant: "destructive"
+        });
+        return false;
+      }
+
+      // Validation de la force du mot de passe
+      if (formData.password.length < 8) {
+        toast({
+          title: "Mot de passe trop court",
+          description: "Le mot de passe doit contenir au moins 8 caractères",
+          variant: "destructive"
+        });
+        return false;
+      }
+
+      if (passwordStrength < 60) {
+        toast({
+          title: "Mot de passe trop faible",
+          description: "Veuillez choisir un mot de passe plus robuste",
+          variant: "destructive"
+        });
+        return false;
+      }
+
+      // Validation de la confirmation du mot de passe
+      if (formData.password !== formData.confirmPassword) {
+        toast({
+          title: "Mots de passe différents",
+          description: "La confirmation ne correspond pas au mot de passe",
+          variant: "destructive"
+        });
+        return false;
       }
     }
-    
-    setIsLoading(true);
+
+    return true;
+  };
+
+  const handleAuth = async (userType: "breeder" | "buyer") => {
+    if (!validateForm()) return;
+
+    setLoading(true);
     setRateLimited(false);
 
     try {
       if (isLogin) {
-        // Connexion
-        const { error } = await supabase.auth.signInWithPassword({
-          email: formData.email,
-          password: formData.password,
-        });
-
-        if (error) throw error;
-        
-        toast.success("Connexion réussie !");
-        
-        // Redirection vers le dashboard après connexion réussie
-        window.location.href = '/dashboard';
-        onClose();
+        const result = await signIn(formData.email, formData.password);
+        if (!result.error) {
+          onClose();
+          resetForm();
+        }
       } else {
-        // Inscription
-        const redirectUrl = `${window.location.origin}/`;
-        const { data, error } = await supabase.auth.signUp({
-          email: formData.email,
-          password: formData.password,
-          options: {
-            emailRedirectTo: redirectUrl,
-            data: {
-              full_name: formData.fullName,
-              user_type: userType,
-              farm_name: userType === "breeder" ? formData.farmName : null,
-              buyer_type: userType === "buyer" ? formData.buyerType : null,
-              phone: formData.phone,
-              location: formData.location,
-              poultry_specialization: userType === "breeder" ? [formData.poultryType] : null,
-            }
-          }
-        });
+        const userData = {
+          username: formData.full_name,
+          full_name: formData.full_name,
+          city: formData.city,
+          user_type: userType,
+          farm_name: userType === "breeder" ? formData.farm_name : undefined,
+          buyer_type: userType === "buyer" ? formData.buyer_type : undefined,
+        };
 
-        if (error) throw error;
-
-        // Le profil sera créé automatiquement par le trigger
-
-        toast.success("Inscription réussie ! Vérifiez votre email pour confirmer votre compte.");
-        onClose();
+        const result = await signUp(formData.email, formData.password, userData);
+        if (!result.error) {
+          onClose();
+          resetForm();
+        }
       }
     } catch (error: any) {
-      console.error("Erreur d'authentification:", error);
-      
-      if (error.message.includes("over_email_send_rate_limit") || 
-          error.message.includes("For security purposes, you can only request this after")) {
+      if (error.message.includes("rate_limit")) {
         setRateLimited(true);
-        toast.error("Trop de tentatives d'inscription. Veuillez attendre avant de réessayer ou utilisez un email différent.");
-      } else if (error.message.includes("User already registered")) {
-        toast.error("Un compte existe déjà avec cet email. Essayez de vous connecter ou utilisez un autre email.");
-      } else if (error.message.includes("Invalid login credentials")) {
-        toast.error("Email ou mot de passe incorrect.");
-      } else if (error.message.includes("Password should be at least")) {
-        toast.error("Le mot de passe doit contenir au moins 6 caractères.");
-      } else if (error.message.includes("weak_password")) {
-        toast.error("Le mot de passe est trop faible. Utilisez au moins 6 caractères.");
-      } else {
-        toast.error("Erreur: " + error.message);
       }
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
+  const resetForm = () => {
+    setFormData({
+      email: "",
+      password: "",
+      confirmPassword: "",
+      username: "",
+      full_name: "",
+      city: "",
+      farm_name: "",
+      buyer_type: ""
+    });
+    setPasswordStrength(0);
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+  };
+
+  useEffect(() => {
+    if (!isOpen) {
+      resetForm();
+      setIsLogin(true);
+      setShowResetForm(false);
+    }
+  }, [isOpen]);
+
+  if (showResetForm) {
+    return (
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className="sm:max-w-md">
+          <PasswordResetRequest 
+            onBack={() => setShowResetForm(false)}
+          />
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-center justify-center">
-            <Sprout className="h-6 w-6 text-primary" />
-            <span className="gradient-primary bg-clip-text text-transparent">
-              {isLogin ? 'Connexion' : 'Inscription'}
-            </span>
+          <DialogTitle>
+            {isLogin ? "Connexion" : "Inscription"}
           </DialogTitle>
-          <DialogDescription>
-            {isLogin ? 'Connectez-vous à votre compte' : 'Créez votre compte pour commencer'}
-          </DialogDescription>
         </DialogHeader>
-
-        {rateLimited && (
-          <div className="flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-md">
-            <AlertCircle className="h-4 w-4 text-destructive" />
-            <p className="text-sm text-destructive">
-              Trop de tentatives. Attendez quelques minutes ou utilisez un email différent.
-            </p>
-          </div>
-        )}
 
         <Tabs defaultValue={defaultTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="breeder" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Éleveur
-            </TabsTrigger>
-            <TabsTrigger value="buyer" className="flex items-center gap-2">
-              <ShoppingCart className="h-4 w-4" />
-              Acheteur
-            </TabsTrigger>
+            <TabsTrigger value="breeder">Éleveur</TabsTrigger>
+            <TabsTrigger value="buyer">Acheteur</TabsTrigger>
           </TabsList>
 
           {/* Onglet Éleveur */}
           <TabsContent value="breeder">
-            <Card className="gradient-card border-0 shadow-medium">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-center">
-                  {isLogin ? 'Connexion Éleveur' : 'Inscription Éleveur'}
+                <CardTitle>
+                  {isLogin ? "Connexion Éleveur" : "Inscription Éleveur"}
                 </CardTitle>
+                {!isLogin && (
+                  <CardDescription>
+                    Créez votre compte d'éleveur pour vendre vos volailles
+                  </CardDescription>
+                )}
               </CardHeader>
-              <CardContent>
-                <form onSubmit={(e) => handleAuth(e, 'breeder')} className="space-y-4">
-                  {!isLogin && (
-                    <>
-                      <div className="space-y-2">
-                        <Label htmlFor="breeder-name">Nom de l'élevage</Label>
-                        <Input 
-                          id="breeder-name" 
-                          placeholder="Élevage Akwaba" 
-                          value={formData.farmName}
-                          onChange={(e) => handleInputChange('farmName', e.target.value)}
-                          required 
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="full-name">Nom complet</Label>
-                        <Input 
-                          id="full-name" 
-                          placeholder="Jean Kouadio" 
-                          value={formData.fullName}
-                          onChange={(e) => handleInputChange('fullName', e.target.value)}
-                          required 
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="poultry-type">Type de volaille</Label>
-                        <Select value={formData.poultryType} onValueChange={(value) => handleInputChange('poultryType', value)}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Sélectionner le type" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="chicken">Poulet de chair</SelectItem>
-                            <SelectItem value="layers">Pondeuses</SelectItem>
-                            <SelectItem value="guinea">Pintades</SelectItem>
-                            <SelectItem value="ducks">Canards</SelectItem>
-                            <SelectItem value="turkeys">Dindes</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="location">Localisation</Label>
-                        <Input 
-                          id="location" 
-                          placeholder="Abidjan, Plateau" 
-                          value={formData.location}
-                          onChange={(e) => handleInputChange('location', e.target.value)}
-                          required 
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="phone">Numéro de téléphone</Label>
-                        <Input 
-                          id="phone" 
-                          type="tel" 
-                          placeholder="+225 05 123 4567" 
-                          value={formData.phone}
-                          onChange={(e) => handleInputChange('phone', e.target.value)}
-                          required 
-                        />
-                      </div>
-                    </>
-                  )}
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="breeder-email">Email</Label>
-                    <Input 
-                      id="breeder-email" 
-                      type="email" 
-                      placeholder="contact@elevageakwaba.ci" 
-                      value={formData.email}
-                      onChange={(e) => handleInputChange('email', e.target.value)}
-                      required 
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="breeder-password">Mot de passe</Label>
-                    <Input 
-                      id="breeder-password" 
-                      type="password" 
-                      value={formData.password}
-                      onChange={(e) => handleInputChange('password', e.target.value)}
-                      required 
-                    />
-                  </div>
+              <CardContent className="space-y-4">
+                {!isLogin && (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="farm_name">Nom de l'élevage</Label>
+                      <Input
+                        id="farm_name"
+                        name="farm_name"
+                        placeholder="Élevage Akwaba"
+                        value={formData.farm_name}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="full_name">Nom complet</Label>
+                      <Input
+                        id="full_name"
+                        name="full_name"
+                        placeholder="Jean Kouadio"
+                        value={formData.full_name}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="city">Ville</Label>
+                      <Input
+                        id="city"
+                        name="city"
+                        placeholder="Abidjan"
+                        value={formData.city}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+                  </>
+                )}
 
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    name="email"
+                    placeholder="contact@elevage.com"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="password">Mot de passe</Label>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Votre mot de passe"
+                      value={formData.password}
+                      onChange={handleInputChange}
+                      name="password"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                  {!isLogin && formData.password && (
+                    <PasswordStrengthIndicator 
+                      password={formData.password} 
+                      onStrengthChange={setPasswordStrength}
+                    />
+                  )}
+                </div>
+
+                {!isLogin && (
+                  <div className="space-y-2">
+                    <Label htmlFor="confirmPassword">Confirmer le mot de passe</Label>
+                    <div className="relative">
+                      <Input
+                        id="confirmPassword"
+                        type={showConfirmPassword ? "text" : "password"}
+                        placeholder="Confirmez votre mot de passe"
+                        value={formData.confirmPassword}
+                        onChange={handleInputChange}
+                        name="confirmPassword"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      >
+                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </Button>
+                    </div>
+                    {formData.confirmPassword && formData.password !== formData.confirmPassword && (
+                      <p className="text-sm text-destructive">Les mots de passe ne correspondent pas</p>
+                    )}
+                  </div>
+                )}
+
+                <Button 
+                  onClick={() => handleAuth("breeder")}
+                  disabled={loading}
+                  className="w-full"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      {isLogin ? "Connexion..." : "Inscription..."}
+                    </>
+                  ) : (
+                    isLogin ? "Se connecter" : "S'inscrire"
+                  )}
+                </Button>
+
+                <div className="space-y-2">
                   <Button 
-                    type="submit" 
-                    className="w-full gradient-primary text-white" 
-                    disabled={isLoading}
+                    type="button" 
+                    variant="ghost" 
+                    onClick={() => setIsLogin(!isLogin)}
+                    className="w-full"
                   >
-                    {isLoading ? "..." : (isLogin ? 'Se connecter' : 'Créer mon compte')}
+                    {isLogin ? "Pas encore de compte ? S'inscrire" : "Déjà un compte ? Se connecter"}
                   </Button>
-                </form>
+                  
+                  {isLogin && (
+                    <Button 
+                      type="button" 
+                      variant="ghost" 
+                      onClick={() => setShowResetForm(true)}
+                      className="w-full text-sm"
+                    >
+                      Mot de passe oublié ?
+                    </Button>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* Onglet Acheteur */}
           <TabsContent value="buyer">
-            <Card className="gradient-card border-0 shadow-medium">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-center">
-                  {isLogin ? 'Connexion Acheteur' : 'Inscription Acheteur'}
+                <CardTitle>
+                  {isLogin ? "Connexion Acheteur" : "Inscription Acheteur"}
                 </CardTitle>
+                {!isLogin && (
+                  <CardDescription>
+                    Créez votre compte d'acheteur pour commander des volailles
+                  </CardDescription>
+                )}
               </CardHeader>
-              <CardContent>
-                <form onSubmit={(e) => handleAuth(e, 'buyer')} className="space-y-4">
-                  {!isLogin && (
-                    <>
-                      <div className="space-y-2">
-                        <Label htmlFor="buyer-name">Nom complet</Label>
-                        <Input 
-                          id="buyer-name" 
-                          placeholder="Jean Kouadio" 
-                          value={formData.fullName}
-                          onChange={(e) => handleInputChange('fullName', e.target.value)}
-                          required 
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="buyer-type">Type d'acheteur</Label>
-                        <Select value={formData.buyerType} onValueChange={(value) => handleInputChange('buyerType', value)}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Sélectionner le type" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="restaurant">Restaurant</SelectItem>
-                            <SelectItem value="wholesaler">Grossiste</SelectItem>
-                            <SelectItem value="individual">Particulier</SelectItem>
-                            <SelectItem value="supermarket">Supermarché</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="buyer-phone">Numéro de téléphone</Label>
-                        <Input 
-                          id="buyer-phone" 
-                          type="tel" 
-                          placeholder="+225 01 987 6543" 
-                          value={formData.phone}
-                          onChange={(e) => handleInputChange('phone', e.target.value)}
-                          required 
-                        />
-                      </div>
-                    </>
-                  )}
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="buyer-email">Email</Label>
-                    <Input 
-                      id="buyer-email" 
-                      type="email" 
-                      placeholder="contact@restaurant.com" 
-                      value={formData.email}
-                      onChange={(e) => handleInputChange('email', e.target.value)}
-                      required 
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="buyer-password">Mot de passe</Label>
-                    <Input 
-                      id="buyer-password" 
-                      type="password" 
-                      value={formData.password}
-                      onChange={(e) => handleInputChange('password', e.target.value)}
-                      required 
-                    />
-                  </div>
+              <CardContent className="space-y-4">
+                {!isLogin && (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="full_name_buyer">Nom complet</Label>
+                      <Input
+                        id="full_name_buyer"
+                        name="full_name"
+                        placeholder="Marie Diallo"
+                        value={formData.full_name}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="buyer_type">Type d'acheteur</Label>
+                      <Select 
+                        value={formData.buyer_type} 
+                        onValueChange={(value) => setFormData({...formData, buyer_type: value})}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Sélectionner le type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="restaurant">Restaurant</SelectItem>
+                          <SelectItem value="individual">Particulier</SelectItem>
+                          <SelectItem value="wholesaler">Grossiste</SelectItem>
+                          <SelectItem value="supermarket">Supermarché</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="city_buyer">Ville</Label>
+                      <Input
+                        id="city_buyer"
+                        name="city"
+                        placeholder="Abidjan"
+                        value={formData.city}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+                  </>
+                )}
 
+                <div className="space-y-2">
+                  <Label htmlFor="email_buyer">Email</Label>
+                  <Input
+                    id="email_buyer"
+                    type="email"
+                    name="email"
+                    placeholder="contact@restaurant.com"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="password-buyer">Mot de passe</Label>
+                  <div className="relative">
+                    <Input
+                      id="password-buyer"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Votre mot de passe"
+                      value={formData.password}
+                      onChange={handleInputChange}
+                      name="password"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                  {!isLogin && formData.password && (
+                    <PasswordStrengthIndicator 
+                      password={formData.password} 
+                      onStrengthChange={setPasswordStrength}
+                    />
+                  )}
+                </div>
+
+                {!isLogin && (
+                  <div className="space-y-2">
+                    <Label htmlFor="confirmPassword-buyer">Confirmer le mot de passe</Label>
+                    <div className="relative">
+                      <Input
+                        id="confirmPassword-buyer"
+                        type={showConfirmPassword ? "text" : "password"}
+                        placeholder="Confirmez votre mot de passe"
+                        value={formData.confirmPassword}
+                        onChange={handleInputChange}
+                        name="confirmPassword"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      >
+                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </Button>
+                    </div>
+                    {formData.confirmPassword && formData.password !== formData.confirmPassword && (
+                      <p className="text-sm text-destructive">Les mots de passe ne correspondent pas</p>
+                    )}
+                  </div>
+                )}
+
+                <Button 
+                  onClick={() => handleAuth("buyer")}
+                  disabled={loading}
+                  className="w-full"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      {isLogin ? "Connexion..." : "Inscription..."}
+                    </>
+                  ) : (
+                    isLogin ? "Se connecter" : "S'inscrire"
+                  )}
+                </Button>
+
+                <div className="space-y-2">
                   <Button 
-                    type="submit" 
-                    className="w-full gradient-secondary text-white"
-                    disabled={isLoading}
+                    type="button" 
+                    variant="ghost" 
+                    onClick={() => setIsLogin(!isLogin)}
+                    className="w-full"
                   >
-                    {isLoading ? "..." : (isLogin ? 'Se connecter' : 'Créer mon compte')}
+                    {isLogin ? "Pas encore de compte ? S'inscrire" : "Déjà un compte ? Se connecter"}
                   </Button>
-                </form>
+                  
+                  {isLogin && (
+                    <Button 
+                      type="button" 
+                      variant="ghost" 
+                      onClick={() => setShowResetForm(true)}
+                      className="w-full text-sm"
+                    >
+                      Mot de passe oublié ?
+                    </Button>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
-
-        <div className="text-center text-sm text-muted-foreground">
-          {isLogin ? "Pas encore de compte ?" : "Déjà inscrit ?"}{" "}
-          <Button 
-            variant="link" 
-            className="p-0 h-auto font-semibold text-primary"
-            onClick={() => setIsLogin(!isLogin)}
-          >
-            {isLogin ? "S'inscrire" : "Se connecter"}
-          </Button>
-        </div>
       </DialogContent>
     </Dialog>
   );
