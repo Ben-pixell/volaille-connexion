@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Loader2, Save, User, Shield } from 'lucide-react';
+import { Loader2, Save, User, Shield, ArrowLeft } from 'lucide-react';
 import AppHeader from '@/components/AppHeader';
 import { useNavigate } from 'react-router-dom';
 
@@ -89,6 +89,16 @@ const Profile = () => {
       <AppHeader />
       
       <div className="container mx-auto px-4 py-8 max-w-2xl">
+        {/* Bouton de retour */}
+        <Button
+          variant="ghost"
+          onClick={() => navigate('/dashboard')}
+          className="mb-6 flex items-center space-x-2 p-2"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Retour au tableau de bord</span>
+        </Button>
+        
         <Card className="gradient-card shadow-soft">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
