@@ -7,12 +7,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Loader2, Save, User } from 'lucide-react';
+import { Loader2, Save, User, Shield } from 'lucide-react';
 import AppHeader from '@/components/AppHeader';
+import { useNavigate } from 'react-router-dom';
 
 const Profile = () => {
   const { user } = useAuth();
   const { profile, updateProfile, loading } = useProfile();
+  const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
     username: '',
@@ -162,6 +164,25 @@ const Profile = () => {
                   L'email ne peut pas être modifié depuis cette page
                 </p>
               </div>
+            </div>
+
+            {/* Section Sécurité */}
+            <div className="p-4 rounded-lg border bg-muted/50 space-y-3">
+              <div className="flex items-center space-x-2">
+                <Shield className="h-5 w-5 text-primary" />
+                <h3 className="font-semibold">Sécurité du compte</h3>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Gérez votre mot de passe et les paramètres de sécurité
+              </p>
+              <Button
+                variant="outline"
+                onClick={() => navigate('/security-settings')}
+                className="w-full"
+              >
+                <Shield className="h-4 w-4 mr-2" />
+                Paramètres de sécurité
+              </Button>
             </div>
 
             <div className="flex justify-end gap-3 pt-6 border-t">

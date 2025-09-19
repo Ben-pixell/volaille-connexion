@@ -12,6 +12,7 @@ import Messages from "./pages/Messages";
 import Reviews from "./pages/Reviews";
 import Profile from "./pages/Profile";
 import Admin from "./pages/Admin";
+import { SecuritySettings } from "./pages/SecuritySettings";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ const App = () => (
           <Route path="/payment-success" element={<PaymentSuccess />} />
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/security-settings" element={<SecuritySettings />} />
           <Route path="/admin" element={<Admin />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
