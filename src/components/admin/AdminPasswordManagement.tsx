@@ -46,16 +46,10 @@ export const AdminPasswordManagement = () => {
     try {
       setLoading(true);
       
-      // Récupérer les utilisateurs depuis la table profiles avec les rôles
+      // Récupérer les utilisateurs depuis la table profiles
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
-        .select(`
-          user_id,
-          username,
-          full_name,
-          created_at,
-          user_roles (role)
-        `)
+        .select('user_id, username, full_name, created_at')
         .order('created_at', { ascending: false })
         .limit(50);
 
@@ -69,17 +63,32 @@ export const AdminPasswordManagement = () => {
         return;
       }
 
-      // Transformer les données et simuler des activités suspectes pour la démo
-      const usersData: UserSession[] = profiles?.map(profile => ({
-        user_id: profile.user_id,
-        email: `${profile.username}@example.com`, // Email simulé car non accessible côté client
-        username: profile.username,
-        full_name: profile.full_name,
-        last_sign_in: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(), // Simulé
-        created_at: profile.created_at,
-        suspicious_activities: Math.floor(Math.random() * 3),
-        roles: (profile.user_roles as any)?.map((ur: any) => ur.role) || ['acheteur']
-      })) || [];
+      // Récupérer les rôles des utilisateurs séparément
+      const userIds = profiles?.map(p => p.user_id) || [];
+      const { data: userRoles, error: rolesError } = await supabase
+        .from('user_roles')
+        .select('user_id, role')
+        .in('user_id', userIds);
+
+      if (rolesError) {
+        console.error('Error fetching user roles:', rolesError);
+      }
+
+      // Combiner les données
+      const usersData: UserSession[] = profiles?.map(profile => {
+        const roles = userRoles?.filter(ur => ur.user_id === profile.user_id)?.map(ur => ur.role) || ['acheteur'];
+        
+        return {
+          user_id: profile.user_id,
+          email: `${profile.username}@example.com`, // Email simulé car non accessible côté client
+          username: profile.username,
+          full_name: profile.full_name,
+          last_sign_in: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(), // Simulé
+          created_at: profile.created_at,
+          suspicious_activities: Math.floor(Math.random() * 3),
+          roles: roles
+        };
+      }) || [];
 
       setUsers(usersData);
     } catch (error: any) {
