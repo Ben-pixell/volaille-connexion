@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserRoles } from '@/hooks/useUserRoles';
 import { useAdmin } from '@/hooks/useAdmin';
@@ -7,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { AlertTriangle, Eye, Settings, FileText, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Eye, Settings, FileText, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { AdminOrdersTable } from '@/components/admin/AdminOrdersTable';
 import { AdminStockSupervision } from '@/components/admin/AdminStockSupervision';
 import { AdminCorrectionsLog } from '@/components/admin/AdminCorrectionsLog';
@@ -16,6 +17,7 @@ import { AdminActions } from '@/components/admin/AdminActions';
 import { AdminUserManagement } from '@/components/admin/AdminUserManagement';
 
 const Admin = () => {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { isAdmin, loading: roleLoading } = useUserRoles();
   const { orders, corrections, loading, refetch } = useAdmin();
@@ -61,11 +63,21 @@ const Admin = () => {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto p-6 space-y-6">
-        <header className="space-y-2">
-          <h1 className="text-3xl font-bold text-foreground">Administration</h1>
-          <p className="text-muted-foreground">
-            Supervision des commandes, stocks et corrections système
-          </p>
+        <header className="flex items-center justify-between">
+          <div className="space-y-2">
+            <h1 className="text-3xl font-bold text-foreground">Administration</h1>
+            <p className="text-muted-foreground">
+              Supervision des commandes, stocks et corrections système
+            </p>
+          </div>
+          <Button 
+            variant="outline" 
+            onClick={() => navigate('/dashboard')}
+            className="flex items-center gap-2"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Retour au Dashboard
+          </Button>
         </header>
 
         {/* Alertes de problèmes */}
