@@ -1,5 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -8,7 +9,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Package, AlertTriangle, TrendingDown } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Package, AlertTriangle, TrendingDown, MoreHorizontal, Plus, Minus, RefreshCw, History, Settings } from 'lucide-react';
 import type { AdminOrder } from '@/hooks/useAdmin';
 
 interface AdminStockSupervisionProps {
@@ -110,6 +118,7 @@ export const AdminStockSupervision = ({ orders }: AdminStockSupervisionProps) =>
                 <TableHead>Commandes Totales</TableHead>
                 <TableHead>Commandes (7j)</TableHead>
                 <TableHead>Statut</TableHead>
+                <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -149,6 +158,51 @@ export const AdminStockSupervision = ({ orders }: AdminStockSupervisionProps) =>
                         <Badge variant={status.variant}>
                           {status.label}
                         </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {item.stock_available < 0 && (
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                            >
+                              <Plus className="h-4 w-4 mr-1" />
+                              Corriger
+                            </Button>
+                          )}
+                          
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="outline" size="sm">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48">
+                              <DropdownMenuItem>
+                                <Plus className="h-4 w-4 mr-2" />
+                                Augmenter stock
+                              </DropdownMenuItem>
+                              <DropdownMenuItem>
+                                <Minus className="h-4 w-4 mr-2" />
+                                Réduire stock
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem>
+                                <RefreshCw className="h-4 w-4 mr-2" />
+                                Réinitialiser stock
+                              </DropdownMenuItem>
+                              <DropdownMenuItem>
+                                <Settings className="h-4 w-4 mr-2" />
+                                Modifier stock initial
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem>
+                                <History className="h-4 w-4 mr-2" />
+                                Historique des mouvements
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );

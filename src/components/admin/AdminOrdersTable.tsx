@@ -9,7 +9,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { AlertTriangle, Settings } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { AlertTriangle, Settings, Eye, MoreHorizontal, RefreshCw, X, CheckCircle, Clock, Truck, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import type { AdminOrder } from '@/hooks/useAdmin';
@@ -139,23 +146,62 @@ export const AdminOrdersTable = ({ orders, onCorrectOrder }: AdminOrdersTablePro
                     {issueBadge || <span className="text-muted-foreground text-sm">Aucun</span>}
                   </TableCell>
                   <TableCell>
-                    <Button
-                      variant={hasIssue ? "destructive" : "outline"}
-                      size="sm"
-                      onClick={() => onCorrectOrder(order)}
-                    >
-                      {hasIssue ? (
-                        <>
+                    <div className="flex items-center gap-2">
+                      {hasIssue && (
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => onCorrectOrder(order)}
+                        >
                           <AlertTriangle className="h-4 w-4 mr-1" />
                           Corriger
-                        </>
-                      ) : (
-                        <>
-                          <Settings className="h-4 w-4 mr-1" />
-                          Modifier
-                        </>
+                        </Button>
                       )}
-                    </Button>
+                      
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="outline" size="sm">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-48">
+                          <DropdownMenuItem>
+                            <Eye className="h-4 w-4 mr-2" />
+                            Voir détails
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => onCorrectOrder(order)}>
+                            <Settings className="h-4 w-4 mr-2" />
+                            Modifier statut
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem>
+                            <Clock className="h-4 w-4 mr-2" />
+                            Marquer en attente
+                          </DropdownMenuItem>
+                          <DropdownMenuItem>
+                            <CheckCircle className="h-4 w-4 mr-2" />
+                            Marquer acceptée
+                          </DropdownMenuItem>
+                          <DropdownMenuItem>
+                            <Truck className="h-4 w-4 mr-2" />
+                            Marquer livrée
+                          </DropdownMenuItem>
+                          <DropdownMenuItem>
+                            <RefreshCw className="h-4 w-4 mr-2" />
+                            Marquer reçue
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem className="text-red-600">
+                            <X className="h-4 w-4 mr-2" />
+                            Annuler commande
+                          </DropdownMenuItem>
+                          <DropdownMenuItem>
+                            <Calendar className="h-4 w-4 mr-2" />
+                            Voir historique
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
                   </TableCell>
                 </TableRow>
               );
