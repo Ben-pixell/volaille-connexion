@@ -4,18 +4,20 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Shield, Lock, Eye, Clock, AlertTriangle, LogOut } from 'lucide-react';
+import { Shield, Lock, Eye, Clock, AlertTriangle, LogOut, ArrowLeft } from 'lucide-react';
 import AppHeader from '@/components/AppHeader';
 import { PasswordChangeForm } from '@/components/auth/PasswordChangeForm';
 import { useSecuritySession } from '@/hooks/useSecuritySession';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { useNavigate } from 'react-router-dom';
 
 export const SecuritySettings = () => {
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const { sessionInfo, sessionExpiry, suspiciousActivities, forceLogoutAllDevices } = useSecuritySession();
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   if (!user) {
     return (
@@ -35,6 +37,16 @@ export const SecuritySettings = () => {
       <AppHeader />
       
       <div className="container mx-auto px-4 py-8 max-w-4xl">
+        {/* Bouton de retour */}
+        <Button
+          variant="ghost"
+          onClick={() => navigate(-1)}
+          className="mb-6 flex items-center space-x-2 p-2"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Retour</span>
+        </Button>
+        
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Paramètres de sécurité</h1>
           <p className="text-muted-foreground">
