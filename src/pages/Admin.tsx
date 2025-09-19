@@ -12,11 +12,13 @@ import { AdminOrdersTable } from '@/components/admin/AdminOrdersTable';
 import { AdminStockSupervision } from '@/components/admin/AdminStockSupervision';
 import { AdminCorrectionsLog } from '@/components/admin/AdminCorrectionsLog';
 import { OrderCorrectionModal } from '@/components/admin/OrderCorrectionModal';
+import { AdminActions } from '@/components/admin/AdminActions';
+import { AdminUserManagement } from '@/components/admin/AdminUserManagement';
 
 const Admin = () => {
   const { user } = useAuth();
   const { isAdmin, loading: roleLoading } = useUserRoles();
-  const { orders, corrections, loading } = useAdmin();
+  const { orders, corrections, loading, refetch } = useAdmin();
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [correctionModalOpen, setCorrectionModalOpen] = useState(false);
 
@@ -50,6 +52,10 @@ const Admin = () => {
   const handleCorrectOrder = (order: any) => {
     setSelectedOrder(order);
     setCorrectionModalOpen(true);
+  };
+
+  const handleRefresh = async () => {
+    await refetch();
   };
 
   return (
@@ -117,9 +123,17 @@ const Admin = () => {
           </Card>
         </div>
 
+        {/* Actions d'administration */}
+        <AdminActions
+          onRefresh={handleRefresh}
+          totalOrders={orders.length}
+          problemOrders={problemOrders.length}
+          totalCorrections={totalCorrections}
+        />
+
         {/* Contenu principal avec onglets */}
         <Tabs defaultValue="orders" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="orders" className="relative">
               Commandes
               {problemOrders.length > 0 && (
@@ -130,6 +144,7 @@ const Admin = () => {
             </TabsTrigger>
             <TabsTrigger value="stocks">Supervision Stocks</TabsTrigger>
             <TabsTrigger value="corrections">Log des Corrections</TabsTrigger>
+            <TabsTrigger value="users">Gestion Utilisateurs</TabsTrigger>
           </TabsList>
 
           <TabsContent value="orders" className="space-y-4">
@@ -145,6 +160,10 @@ const Admin = () => {
 
           <TabsContent value="corrections" className="space-y-4">
             <AdminCorrectionsLog corrections={corrections} />
+          </TabsContent>
+
+          <TabsContent value="users" className="space-y-4">
+            <AdminUserManagement />
           </TabsContent>
         </Tabs>
 
