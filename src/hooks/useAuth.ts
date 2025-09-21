@@ -19,6 +19,13 @@ export const useAuth = () => {
         setUser(session?.user ?? null);
         setLoading(false);
         
+        // Rediriger vers la page d'accueil après déconnexion
+        if (event === 'SIGNED_OUT') {
+          // Utiliser setTimeout pour éviter les conflits de state
+          setTimeout(() => {
+            navigate('/');
+          }, 100);
+        }
       }
     );
 
