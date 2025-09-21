@@ -22,7 +22,11 @@ interface UserSearchResult {
   avatar_url?: string;
 }
 
-const MessagingCenter: React.FC = () => {
+interface MessagingCenterProps {
+  contactUserId?: string | null;
+}
+
+const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
   const { user } = useAuth();
   const {
     loading,
@@ -59,6 +63,32 @@ const MessagingCenter: React.FC = () => {
         });
     }
   }, [user, fetchConversations]);
+
+  // Auto-open conversation when contactUserId is provided
+  useEffect(() => {
+    const autoOpenConversation = async () => {
+      if (contactUserId && user && conversations.length > 0) {
+        // Check if conversation already exists
+        const existingConversation = conversations.find(conv => 
+          conv.other_participant?.id === contactUserId
+        );
+
+        if (existingConversation) {
+          // Open existing conversation
+          setCurrentConversation(existingConversation.id);
+          await fetchMessages(existingConversation.id);
+        } else {
+          // Create new conversation
+          const conversationId = await startConversation(contactUserId);
+          if (conversationId) {
+            await fetchMessages(conversationId);
+          }
+        }
+      }
+    };
+
+    autoOpenConversation();
+  }, [contactUserId, user, conversations, startConversation, fetchMessages, setCurrentConversation]);
 
   const handleConversationClick = async (conversationId: string) => {
     setCurrentConversation(conversationId);

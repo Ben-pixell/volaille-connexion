@@ -247,7 +247,7 @@ const CatalogSection = () => {
       const conversationId = await startConversation(listing.created_by);
       if (conversationId) {
         toast.success("Redirection vers la messagerie...");
-        navigate('/messages');
+        navigate(`/messages?contact=${listing.created_by}`);
       }
     } catch (error) {
       console.error('Error starting conversation:', error);

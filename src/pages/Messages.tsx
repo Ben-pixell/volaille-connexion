@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import MessagingCenter from '@/components/MessagingCenter';
 import AppHeader from '@/components/AppHeader';
 import { Button } from '@/components/ui/button';
@@ -7,6 +8,8 @@ import { useNavigate } from 'react-router-dom';
 
 const Messages: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const contactUserId = searchParams.get('contact');
 
   return (
     <div className="min-h-screen bg-background">
@@ -33,7 +36,7 @@ const Messages: React.FC = () => {
             </p>
           </div>
           
-          <MessagingCenter />
+          <MessagingCenter contactUserId={contactUserId} />
         </div>
       </div>
     </div>
