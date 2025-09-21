@@ -16,12 +16,7 @@ const Home = () => {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
-  // Redirect logged in users to dashboard
-  useEffect(() => {
-    if (!authLoading && user) {
-      navigate('/dashboard');
-    }
-  }, [user, authLoading, navigate]);
+  // Allow all users to access home page
 
   const handleOpenAuth = (tab: "breeder" | "buyer") => {
     setAuthModalTab(tab);
