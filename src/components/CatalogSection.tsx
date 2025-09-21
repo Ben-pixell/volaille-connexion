@@ -5,7 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { MapPin, Phone, MessageCircle, Heart, Lock, ShoppingCart } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useListings } from "@/hooks/useListings";
+import { useMessaging } from "@/hooks/useMessaging";
 import { OrderModal } from "@/components/OrderModal";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import type { User } from "@supabase/supabase-js";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -206,11 +209,13 @@ const mockLots: PoultryLot[] = [
 ];
 
 const CatalogSection = () => {
+  const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [selectedListing, setSelectedListing] = useState<Tables<'listings'> | null>(null);
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
   const { listings, loading: listingsLoading } = useListings();
+  const { startConversation } = useMessaging();
 
   const handleOrder = (listing: Tables<'listings'>) => {
     setSelectedListing(listing);
@@ -220,6 +225,34 @@ const CatalogSection = () => {
   const closeOrderModal = () => {
     setIsOrderModalOpen(false);
     setSelectedListing(null);
+  };
+
+  const handleContact = async (listing: Tables<'listings'>) => {
+    if (!user) {
+      toast.error("Vous devez être connecté pour contacter un éleveur");
+      return;
+    }
+
+    if (!listing.created_by) {
+      toast.error("Impossible de contacter cet éleveur");
+      return;
+    }
+
+    if (listing.created_by === user.id) {
+      toast.error("Vous ne pouvez pas vous contacter vous-même");
+      return;
+    }
+
+    try {
+      const conversationId = await startConversation(listing.created_by);
+      if (conversationId) {
+        toast.success("Redirection vers la messagerie...");
+        navigate('/messages');
+      }
+    } catch (error) {
+      console.error('Error starting conversation:', error);
+      toast.error("Erreur lors de l'ouverture de la conversation");
+    }
   };
 
   useEffect(() => {
@@ -396,7 +429,8 @@ const CatalogSection = () => {
                   <Button 
                     variant="outline" 
                     className="flex-1"
-                    disabled={!listing.availability || (listing.stock_available || 0) <= 0}
+                    onClick={() => handleContact(listing)}
+                    disabled={!user}
                   >
                     <MessageCircle className="mr-2 h-4 w-4" />
                     Contacter

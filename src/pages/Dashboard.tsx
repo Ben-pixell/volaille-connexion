@@ -13,6 +13,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useOrganizations } from "@/hooks/useOrganizations";
 import { useListings } from "@/hooks/useListings";
 import { useOrders } from "@/hooks/useOrders";
+import { useMessaging } from "@/hooks/useMessaging";
 import { useBilling } from "@/hooks/useBilling";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare, MessageCircle, ArrowLeft, MapPin, Search, RotateCcw, CheckCircle, XCircle, Truck, Clock, Check } from "lucide-react";
@@ -36,6 +37,7 @@ const Dashboard = () => {
   const { organizations, currentOrganization, createOrganization } = useOrganizations();
   const { listings, userListings, createListing } = useListings();
   const { buyerOrders, sellerOrders, loading: ordersLoading, reviewRequestModal, closeReviewRequestModal, fetchAllOrders, confirmOrder, cancelOrder, updateOrderStatus } = useOrders();
+  const { startConversation } = useMessaging();
   const { subscription, hasActiveSubscription } = useBilling();
   const { isBreeder, isAdmin } = useUserRoles();
   
@@ -66,6 +68,34 @@ const Dashboard = () => {
   const closeOrderModal = () => {
     setIsOrderModalOpen(false);
     setSelectedListing(null);
+  };
+
+  const handleContact = async (listing: Tables<'listings'>) => {
+    if (!user) {
+      toast.error("Vous devez être connecté pour contacter un éleveur");
+      return;
+    }
+
+    if (!listing.created_by) {
+      toast.error("Impossible de contacter cet éleveur");
+      return;
+    }
+
+    if (listing.created_by === user.id) {
+      toast.error("Vous ne pouvez pas vous contacter vous-même");
+      return;
+    }
+
+    try {
+      const conversationId = await startConversation(listing.created_by);
+      if (conversationId) {
+        toast.success("Redirection vers la messagerie...");
+        navigate('/messages');
+      }
+    } catch (error) {
+      console.error('Error starting conversation:', error);
+      toast.error("Erreur lors de l'ouverture de la conversation");
+    }
   };
 
   // Form state for listing creation
@@ -463,7 +493,7 @@ const Dashboard = () => {
                                   <ShoppingCart className="h-3 w-3 mr-1" />
                                   {(listing.stock_available || 0) > 0 ? 'Commander' : 'Stock épuisé'}
                                 </Button>
-                                <Button size="sm" variant="outline" className="flex-1" disabled={!listing.availability || (listing.stock_available || 0) <= 0}>
+                                <Button size="sm" variant="outline" className="flex-1" onClick={() => handleContact(listing)}>
                                   <MessageCircle className="h-3 w-3 mr-1" />
                                   Contacter
                                 </Button>
