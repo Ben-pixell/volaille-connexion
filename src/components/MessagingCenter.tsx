@@ -49,6 +49,7 @@ const MessagingCenter: React.FC = () => {
   }, [user]);
 
   const handleConversationClick = async (conversationId: string) => {
+    setCurrentConversation(conversationId);
     await fetchMessages(conversationId);
   };
 
