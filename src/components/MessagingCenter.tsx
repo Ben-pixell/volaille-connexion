@@ -46,7 +46,7 @@ const MessagingCenter: React.FC = () => {
     if (user) {
       fetchConversations();
     }
-  }, [user]);
+  }, [user, fetchConversations]);
 
   const handleConversationClick = async (conversationId: string) => {
     setCurrentConversation(conversationId);

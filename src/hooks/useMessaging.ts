@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
 import { toast } from "sonner";
@@ -54,7 +54,7 @@ export const useMessaging = () => {
   const [currentConversation, setCurrentConversation] = useState<string | null>(null);
 
   // Fetch user conversations
-  const fetchConversations = async () => {
+  const fetchConversations = useCallback(async () => {
     if (!user) return [];
 
     try {
@@ -151,7 +151,7 @@ export const useMessaging = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
 
   // Fetch messages for a conversation
   const fetchMessages = async (conversationId: string) => {
