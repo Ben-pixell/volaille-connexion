@@ -267,6 +267,7 @@ export type Database = {
           created_at: string
           id: string
           message: string
+          metadata: Json | null
           read: boolean
           related_listing_id: string | null
           related_order_id: string | null
@@ -279,6 +280,7 @@ export type Database = {
           created_at?: string
           id?: string
           message: string
+          metadata?: Json | null
           read?: boolean
           related_listing_id?: string | null
           related_order_id?: string | null
@@ -291,6 +293,7 @@ export type Database = {
           created_at?: string
           id?: string
           message?: string
+          metadata?: Json | null
           read?: boolean
           related_listing_id?: string | null
           related_order_id?: string | null
