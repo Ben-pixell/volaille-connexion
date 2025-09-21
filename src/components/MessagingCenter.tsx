@@ -55,8 +55,17 @@ const MessagingCenter: React.FC = () => {
   const handleSendMessage = async () => {
     if (!currentConversation || !newMessage.trim()) return;
 
-    await sendMessage(currentConversation, newMessage);
-    setNewMessage('');
+    const messageContent = newMessage.trim();
+    setNewMessage(''); // Clear immediately for better UX
+
+    const result = await sendMessage(currentConversation, messageContent);
+    if (result) {
+      // Refresh messages to show the new message
+      await fetchMessages(currentConversation);
+    } else {
+      // Restore message on failure
+      setNewMessage(messageContent);
+    }
   };
 
   const handleSearchUsers = async () => {
@@ -264,38 +273,46 @@ const MessagingCenter: React.FC = () => {
             <CardContent className="p-0">
               <ScrollArea className="h-96 p-4">
                 <div className="space-y-4">
-                  {messages.map((message) => (
-                    <div
-                      key={message.id}
-                      className={`flex ${
-                        message.sender_id === user.id ? 'justify-end' : 'justify-start'
-                      }`}
-                    >
-                      <div className="flex items-start gap-2 max-w-xs lg:max-w-md">
-                        {message.sender_id !== user.id && (
-                          <Avatar className="h-6 w-6 mt-1">
-                            <AvatarImage src={message.sender?.avatar_url} />
-                            <AvatarFallback>
-                              {message.sender?.full_name?.charAt(0) || 
-                               message.sender?.username?.charAt(0) || 'U'}
-                            </AvatarFallback>
-                          </Avatar>
-                        )}
-                        <div
-                          className={`rounded-lg px-3 py-2 ${
-                            message.sender_id === user.id
-                              ? 'bg-primary text-primary-foreground'
-                              : 'bg-muted'
-                          }`}
-                        >
-                          <p className="text-sm">{message.content}</p>
-                          <p className="text-xs opacity-70 mt-1">
-                            {formatMessageTime(message.created_at)}
-                          </p>
+                  {messages.length === 0 ? (
+                    <div className="text-center text-muted-foreground py-8">
+                      <MessageCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                      <p>Aucun message pour le moment</p>
+                      <p className="text-sm">Commencez la conversation !</p>
+                    </div>
+                  ) : (
+                    messages.map((message) => (
+                      <div
+                        key={message.id}
+                        className={`flex ${
+                          message.sender_id === user.id ? 'justify-end' : 'justify-start'
+                        }`}
+                      >
+                        <div className="flex items-start gap-2 max-w-xs lg:max-w-md">
+                          {message.sender_id !== user.id && (
+                            <Avatar className="h-6 w-6 mt-1">
+                              <AvatarImage src={message.sender?.avatar_url} />
+                              <AvatarFallback>
+                                {message.sender?.full_name?.charAt(0) || 
+                                 message.sender?.username?.charAt(0) || 'U'}
+                              </AvatarFallback>
+                            </Avatar>
+                          )}
+                          <div
+                            className={`rounded-lg px-3 py-2 ${
+                              message.sender_id === user.id
+                                ? 'bg-primary text-primary-foreground'
+                                : 'bg-muted'
+                            }`}
+                          >
+                            <p className="text-sm">{message.content}</p>
+                            <p className="text-xs opacity-70 mt-1">
+                              {formatMessageTime(message.created_at)}
+                            </p>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </ScrollArea>
               <Separator />

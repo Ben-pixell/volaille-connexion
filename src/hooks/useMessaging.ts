@@ -98,7 +98,7 @@ export const useMessaging = () => {
           .eq('conversation_id', convId)
           .order('created_at', { ascending: false })
           .limit(1)
-          .single();
+          .maybeSingle();
         
         return error ? null : data;
       });
@@ -224,9 +224,9 @@ export const useMessaging = () => {
         .from('conversations')
         .select('id')
         .or(`and(participant_1_id.eq.${user.id},participant_2_id.eq.${otherUserId}),and(participant_1_id.eq.${otherUserId},participant_2_id.eq.${user.id})`)
-        .single();
+        .maybeSingle();
 
-      if (checkError && checkError.code !== 'PGRST116') {
+      if (checkError) {
         throw checkError;
       }
 
@@ -303,16 +303,27 @@ export const useMessaging = () => {
 
       if (error) throw error;
 
-      // Update last seen timestamp
-      const { error: updateError } = await supabase
+      // Update last seen timestamp - determine which participant field to update
+      const { data: conversation } = await supabase
         .from('conversations')
-        .update({
-          participant_1_last_seen: user.id === currentConversation ? new Date().toISOString() : undefined,
-          participant_2_last_seen: user.id !== currentConversation ? new Date().toISOString() : undefined
-        })
-        .eq('id', conversationId);
+        .select('participant_1_id, participant_2_id')
+        .eq('id', conversationId)
+        .single();
 
-      if (updateError) throw updateError;
+      if (conversation) {
+        const updateField = conversation.participant_1_id === user.id 
+          ? 'participant_1_last_seen' 
+          : 'participant_2_last_seen';
+
+        const { error: updateError } = await supabase
+          .from('conversations')
+          .update({
+            [updateField]: new Date().toISOString()
+          })
+          .eq('id', conversationId);
+
+        if (updateError) throw updateError;
+      }
     } catch (error) {
       console.error('Error marking messages as read:', error);
     }
