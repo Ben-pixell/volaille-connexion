@@ -87,8 +87,8 @@ const PaymentSuccess = () => {
               <Button onClick={() => navigate('/dashboard')} className="flex-1">
                 Retour au Dashboard
               </Button>
-              <Button variant="outline" onClick={() => navigate('/')} className="flex-1">
-                Accueil
+              <Button variant="outline" onClick={() => navigate('/dashboard')} className="flex-1">
+                Dashboard
               </Button>
             </div>
           </CardContent>
@@ -222,10 +222,10 @@ const PaymentSuccess = () => {
             </Button>
             <Button 
               variant="outline" 
-              onClick={() => navigate('/')} 
+              onClick={() => navigate('/dashboard')} 
               className="flex-1"
             >
-              Retour à l'accueil
+              Retour au dashboard
             </Button>
           </div>
         </CardContent>
