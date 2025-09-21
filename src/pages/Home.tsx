@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +15,13 @@ const Home = () => {
   const { results, loading, searchByCity, searchByProductType, clearResults } = useSearch();
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+
+  // Redirect logged in users to dashboard
+  useEffect(() => {
+    if (!authLoading && user) {
+      navigate('/dashboard');
+    }
+  }, [user, authLoading, navigate]);
 
   const handleOpenAuth = (tab: "breeder" | "buyer") => {
     setAuthModalTab(tab);

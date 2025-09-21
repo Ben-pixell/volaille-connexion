@@ -33,6 +33,13 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { profile } = useProfile();
+  
+  // Redirect non-authenticated users to home page
+  useEffect(() => {
+    if (!user) {
+      navigate('/');
+    }
+  }, [user, navigate]);
   const { organizations, currentOrganization, createOrganization } = useOrganizations();
   const { listings, userListings, createListing } = useListings();
   const { buyerOrders, sellerOrders, loading: ordersLoading, reviewRequestModal, closeReviewRequestModal, fetchAllOrders, confirmOrder, cancelOrder, updateOrderStatus } = useOrders();
