@@ -51,6 +51,7 @@ const MessagingCenter: React.FC = () => {
   const handleConversationClick = async (conversationId: string) => {
     setCurrentConversation(conversationId);
     await fetchMessages(conversationId);
+    // Messages will be marked as read automatically in fetchMessages
   };
 
   const handleSendMessage = async () => {

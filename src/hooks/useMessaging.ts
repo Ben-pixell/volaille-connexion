@@ -324,6 +324,9 @@ export const useMessaging = () => {
 
         if (updateError) throw updateError;
       }
+
+      // Refresh conversations to update unread counts
+      await fetchConversations();
     } catch (error) {
       console.error('Error marking messages as read:', error);
     }
