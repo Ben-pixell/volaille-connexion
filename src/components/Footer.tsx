@@ -64,10 +64,10 @@ const Footer = () => {
                 <Phone className="h-4 w-4" />
                 <span className="text-sm">+2250759934543</span>
               </div>
-              <div className="flex items-center gap-2">
+              {/* <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4" />
                 <span className="text-sm">contact@easy-volaille.com</span>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
