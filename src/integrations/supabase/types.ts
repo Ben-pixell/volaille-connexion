@@ -877,6 +877,16 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
       }
+      get_admin_user_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          city: string
+          created_at: string
+          full_name: string
+          user_id: string
+          username: string
+        }[]
+      }
       get_orders_detailed: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -924,6 +934,14 @@ export type Database = {
           total_reviews: number
           two_stars: number
           verified_reviews: number
+        }[]
+      }
+      get_user_minimal_info: {
+        Args: { search_term?: string }
+        Returns: {
+          avatar_url: string
+          user_id: string
+          username: string
         }[]
       }
       has_org_role: {
