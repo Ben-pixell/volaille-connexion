@@ -290,7 +290,7 @@ export const useMessaging = () => {
   };
 
   // Mark messages as read
-  const markMessagesAsRead = async (conversationId: string) => {
+  const markMessagesAsRead = useCallback(async (conversationId: string) => {
     if (!user) return;
 
     try {
@@ -325,12 +325,22 @@ export const useMessaging = () => {
         if (updateError) throw updateError;
       }
 
-      // Refresh conversations to update unread counts
-      await fetchConversations();
+      // Update local state to reset unread count immediately
+      setConversations(prev => prev.map(conv => 
+        conv.id === conversationId 
+          ? { ...conv, unread_count: 0 }
+          : conv
+      ));
+
+      // Refresh conversations to ensure data consistency
+      setTimeout(() => {
+        fetchConversations();
+      }, 500);
+      
     } catch (error) {
       console.error('Error marking messages as read:', error);
     }
-  };
+  }, [user, fetchConversations]);
 
   // Set up real-time subscriptions
   useEffect(() => {
