@@ -69,10 +69,13 @@ export function AppSidebar() {
     isActive(url) ? "bg-primary/10 text-primary font-medium border-r-2 border-primary" : "hover:bg-muted/50";
 
   return (
-    <Sidebar className={collapsed ? "w-14" : "w-64"}>
-      <SidebarTrigger className="m-2 self-end" />
+    <Sidebar
+      className={collapsed ? "w-14" : "w-48 sm:w-56 lg:w-64"}
+      collapsible="icon"
+    >
+      <SidebarTrigger className="m-1 sm:m-2 self-end" />
 
-      <SidebarContent className="pt-4">
+      <SidebarContent className="pt-2 sm:pt-4">
         {/* Navigation principale */}
         <SidebarGroup>
           <SidebarGroupLabel>Navigation</SidebarGroupLabel>

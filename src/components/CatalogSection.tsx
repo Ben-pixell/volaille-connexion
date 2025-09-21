@@ -326,17 +326,17 @@ const CatalogSection = () => {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap gap-4 justify-center mb-8">
-          <Button variant="outline" size="sm">Tous les types</Button>
-          <Button variant="outline" size="sm">Poulets de chair</Button>
-          <Button variant="outline" size="sm">Pondeuses</Button>
-          <Button variant="outline" size="sm">Pintades</Button>
-          <Button variant="outline" size="sm">Canards</Button>
+        <div className="flex flex-wrap gap-2 sm:gap-4 justify-center mb-6 sm:mb-8">
+          <Button variant="outline" size="sm" className="text-xs sm:text-sm">Tous les types</Button>
+          <Button variant="outline" size="sm" className="text-xs sm:text-sm">Poulets de chair</Button>
+          <Button variant="outline" size="sm" className="text-xs sm:text-sm">Pondeuses</Button>
+          <Button variant="outline" size="sm" className="text-xs sm:text-sm">Pintades</Button>
+          <Button variant="outline" size="sm" className="text-xs sm:text-sm">Canards</Button>
         </div>
 
         {/* Lots Grid */}
         {listingsLoading ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {[...Array(6)].map((_, i) => (
               <Card key={i} className="animate-pulse">
                 <CardContent className="p-6">
@@ -360,16 +360,16 @@ const CatalogSection = () => {
             </p>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {listings.map((listing) => (
               <Card key={listing.id} className="gradient-card shadow-medium transition-spring hover:scale-[1.02] hover:shadow-strong">
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <h3 className="font-semibold text-lg">{listing.title}</h3>
+                <CardContent className="p-4 sm:p-6">
+                  <div className="flex items-start justify-between mb-3 sm:mb-4">
+                    <div className="min-w-0 flex-1 mr-2">
+                      <h3 className="font-semibold text-base sm:text-lg truncate">{listing.title}</h3>
                       <div className="flex items-center gap-1 text-muted-foreground">
-                        <MapPin className="h-4 w-4" />
-                        <span className="text-sm">Côte d'Ivoire</span>
+                        <MapPin className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <span className="text-xs sm:text-sm">Côte d'Ivoire</span>
                       </div>
                     </div>
                     <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
@@ -377,7 +377,7 @@ const CatalogSection = () => {
                     </Button>
                   </div>
 
-                  <div className="space-y-3 mb-4">
+                  <div className="space-y-2 sm:space-y-3 mb-3 sm:mb-4">
                     <div className="flex items-center justify-between">
                       <Badge variant={listing.availability ? "default" : "secondary"}>
                         {listing.product_type}
@@ -387,7 +387,7 @@ const CatalogSection = () => {
                       </Badge>
                     </div>
                     
-                     <div className="grid grid-cols-2 gap-4 text-sm">
+                     <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 sm:gap-4 text-xs sm:text-sm">
                       <div>
                         <span className="text-muted-foreground">Quantité:</span>
                         <div className="font-medium">{listing.quantity} {listing.unit}</div>
@@ -417,22 +417,22 @@ const CatalogSection = () => {
                   </div>
                 </CardContent>
 
-                <CardFooter className="p-6 pt-0 flex gap-2">
+                <CardFooter className="p-4 sm:p-6 pt-0 flex flex-col xs:flex-row gap-2">
                   <Button 
                     onClick={() => handleOrder(listing)}
-                    className="flex-1 gradient-primary text-white"
+                    className="flex-1 gradient-primary text-white text-xs sm:text-sm"
                     disabled={!listing.availability || (listing.stock_available || 0) <= 0}
                   >
-                    <ShoppingCart className="mr-2 h-4 w-4" />
+                    <ShoppingCart className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
                     {(listing.stock_available || 0) > 0 ? 'Commander' : 'Stock épuisé'}
                   </Button>
                   <Button 
                     variant="outline" 
-                    className="flex-1"
+                    className="flex-1 text-xs sm:text-sm"
                     onClick={() => handleContact(listing)}
                     disabled={!user}
                   >
-                    <MessageCircle className="mr-2 h-4 w-4" />
+                    <MessageCircle className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
                     Contacter
                   </Button>
                 </CardFooter>

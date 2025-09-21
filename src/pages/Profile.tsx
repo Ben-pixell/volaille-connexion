@@ -88,35 +88,35 @@ const Profile = () => {
     <div className="min-h-screen bg-muted/30">
       <AppHeader />
       
-      <div className="container mx-auto px-4 py-8 max-w-2xl">
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 max-w-2xl">
         {/* Bouton de retour */}
         <Button
           variant="ghost"
           onClick={() => navigate('/dashboard')}
-          className="mb-6 flex items-center space-x-2 p-2"
+          className="mb-4 sm:mb-6 flex items-center space-x-1 sm:space-x-2 p-2"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Retour au tableau de bord</span>
+          <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4" />
+          <span className="text-sm sm:text-base">Retour au tableau de bord</span>
         </Button>
         
         <Card className="gradient-card shadow-soft">
-          <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <Avatar className="h-20 w-20">
+          <CardHeader className="text-center p-4 sm:p-6">
+            <div className="flex justify-center mb-3 sm:mb-4">
+              <Avatar className="h-16 w-16 sm:h-20 sm:w-20">
                 <AvatarImage src={formData.avatar_url} alt="Profile" />
-                <AvatarFallback className="bg-primary text-primary-foreground text-xl">
-                  <User className="h-10 w-10" />
+                <AvatarFallback className="bg-primary text-primary-foreground text-lg sm:text-xl">
+                  <User className="h-8 w-8 sm:h-10 sm:w-10" />
                 </AvatarFallback>
               </Avatar>
             </div>
-            <CardTitle className="text-2xl text-primary">Mon Profil</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-xl sm:text-2xl text-primary">Mon Profil</CardTitle>
+            <CardDescription className="text-sm sm:text-base">
               Gérez vos informations personnelles
             </CardDescription>
           </CardHeader>
           
-          <CardContent className="space-y-6">
-            <div className="space-y-4">
+          <CardContent className="space-y-4 sm:space-y-6 p-4 sm:p-6">
+            <div className="space-y-3 sm:space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="username">Nom d'utilisateur</Label>
                 <Input
@@ -177,29 +177,29 @@ const Profile = () => {
             </div>
 
             {/* Section Sécurité */}
-            <div className="p-4 rounded-lg border bg-muted/50 space-y-3">
+            <div className="p-3 sm:p-4 rounded-lg border bg-muted/50 space-y-2 sm:space-y-3">
               <div className="flex items-center space-x-2">
-                <Shield className="h-5 w-5 text-primary" />
-                <h3 className="font-semibold">Sécurité du compte</h3>
+                <Shield className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+                <h3 className="font-semibold text-sm sm:text-base">Sécurité du compte</h3>
               </div>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Gérez votre mot de passe et les paramètres de sécurité
               </p>
               <Button
                 variant="outline"
                 onClick={() => navigate('/security-settings')}
-                className="w-full"
+                className="w-full text-sm"
               >
                 <Shield className="h-4 w-4 mr-2" />
                 Paramètres de sécurité
               </Button>
             </div>
 
-            <div className="flex justify-end gap-3 pt-6 border-t">
+            <div className="flex flex-col xs:flex-row justify-end gap-2 sm:gap-3 pt-4 sm:pt-6 border-t">
               {!isEditing ? (
                 <Button
                   onClick={() => setIsEditing(true)}
-                  className="gradient-primary"
+                  className="gradient-primary w-full xs:w-auto text-sm"
                 >
                   Modifier le profil
                 </Button>
@@ -209,13 +209,14 @@ const Profile = () => {
                     variant="outline"
                     onClick={handleCancel}
                     disabled={isSaving}
+                    className="flex-1 xs:flex-none text-sm"
                   >
                     Annuler
                   </Button>
                   <Button
                     onClick={handleSave}
                     disabled={isSaving}
-                    className="gradient-primary"
+                    className="gradient-primary flex-1 xs:flex-none text-sm"
                   >
                     {isSaving ? (
                       <>

@@ -14,24 +14,24 @@ const Messages: React.FC = () => {
   return (
     <div className="min-h-screen bg-background">
       <AppHeader />
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
         <div className="max-w-6xl mx-auto">
-          <div className="mb-8">
-            <div className="flex items-center gap-4 mb-4">
+          <div className="mb-4 sm:mb-8">
+            <div className="flex items-center gap-2 sm:gap-4 mb-3 sm:mb-4">
               <Button 
                 variant="ghost" 
                 size="sm"
                 onClick={() => navigate('/dashboard')}
-                className="flex items-center gap-2"
+                className="flex items-center gap-1 sm:gap-2"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Retour
+                <span className="text-xs sm:text-sm">Retour</span>
               </Button>
             </div>
-            <h1 className="text-3xl font-bold text-foreground mb-2">
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-1 sm:mb-2">
               Messagerie
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground text-sm sm:text-base">
               Communiquez directement avec les autres utilisateurs de la plateforme
             </p>
           </div>

@@ -174,9 +174,9 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[600px]">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 h-[500px] sm:h-[600px]">
       {/* Conversations List */}
-      <Card className="lg:col-span-1">
+      <Card className="lg:col-span-1 order-2 lg:order-1">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="flex items-center gap-2">
             <MessageCircle className="h-5 w-5" />
@@ -231,7 +231,7 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
           </Dialog>
         </CardHeader>
         <CardContent className="p-0">
-          <ScrollArea className="h-80">
+          <ScrollArea className="h-48 sm:h-64 lg:h-80">
             {loading && conversations.length === 0 ? (
               <div className="p-4 text-center text-muted-foreground">
                 Chargement...
@@ -297,7 +297,7 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
       </Card>
 
       {/* Messages Area */}
-      <Card className="lg:col-span-2">
+      <Card className="lg:col-span-2 order-1 lg:order-2">
         {currentConversation ? (
           <>
             <CardHeader>
@@ -315,7 +315,7 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
             </CardHeader>
             <Separator />
             <CardContent className="p-0">
-              <ScrollArea className="h-96 p-4">
+              <ScrollArea className="h-64 sm:h-80 lg:h-96 p-2 sm:p-4">
                 <div className="space-y-4">
                   {messages.length === 0 ? (
                     <div className="text-center text-muted-foreground py-8">
@@ -327,11 +327,11 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
                     messages.map((message) => (
                       <div
                         key={message.id}
-                        className={`flex ${
-                          message.sender_id === user.id ? 'justify-end' : 'justify-start'
-                        }`}
-                      >
-                        <div className="flex items-start gap-2 max-w-xs lg:max-w-md">
+                         className={`flex ${
+                           message.sender_id === user.id ? 'justify-end' : 'justify-start'
+                         }`}
+                       >
+                         <div className="flex items-start gap-1 sm:gap-2 max-w-xs sm:max-w-sm lg:max-w-md">
                           {message.sender_id !== user.id && (
                             <Avatar className="h-6 w-6 mt-1">
                               <AvatarImage src={message.sender?.avatar_url} />
@@ -341,18 +341,18 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
                               </AvatarFallback>
                             </Avatar>
                           )}
-                          <div
-                            className={`rounded-lg px-3 py-2 ${
-                              message.sender_id === user.id
-                                ? 'bg-primary text-primary-foreground'
-                                : 'bg-muted'
-                            }`}
-                          >
-                            <p className="text-sm">{message.content}</p>
-                            <p className="text-xs opacity-70 mt-1">
-                              {formatMessageTime(message.created_at)}
-                            </p>
-                          </div>
+                           <div
+                             className={`rounded-lg px-2 sm:px-3 py-1 sm:py-2 ${
+                               message.sender_id === user.id
+                                 ? 'bg-primary text-primary-foreground'
+                                 : 'bg-muted'
+                             }`}
+                           >
+                             <p className="text-xs sm:text-sm">{message.content}</p>
+                             <p className="text-xs opacity-70 mt-1">
+                               {formatMessageTime(message.created_at)}
+                             </p>
+                           </div>
                         </div>
                       </div>
                     ))
@@ -360,8 +360,8 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
                 </div>
               </ScrollArea>
               <Separator />
-              <div className="p-4">
-                <div className="flex gap-2">
+              <div className="p-2 sm:p-4">
+                <div className="flex gap-1 sm:gap-2">
                   <Input
                     placeholder="Tapez votre message..."
                     value={newMessage}

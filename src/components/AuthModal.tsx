@@ -165,7 +165,7 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
   if (showResetForm) {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="w-[95vw] max-w-md mx-auto">
           <PasswordResetRequest 
             onBack={() => setShowResetForm(false)}
           />
@@ -176,33 +176,33 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>
+      <DialogContent className="w-[95vw] max-w-md mx-auto max-h-[90vh] overflow-y-auto">
+        <DialogHeader className="pb-3">
+          <DialogTitle className="text-lg sm:text-xl">
             {isLogin ? "Connexion" : "Inscription"}
           </DialogTitle>
         </DialogHeader>
 
         <Tabs defaultValue={defaultTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="breeder">Éleveur</TabsTrigger>
-            <TabsTrigger value="buyer">Acheteur</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 mb-4">
+            <TabsTrigger value="breeder" className="text-xs sm:text-sm">Éleveur</TabsTrigger>
+            <TabsTrigger value="buyer" className="text-xs sm:text-sm">Acheteur</TabsTrigger>
           </TabsList>
 
           {/* Onglet Éleveur */}
-          <TabsContent value="breeder">
+          <TabsContent value="breeder" className="space-y-4">
             <Card>
-              <CardHeader>
-                <CardTitle>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base sm:text-lg">
                   {isLogin ? "Connexion Éleveur" : "Inscription Éleveur"}
                 </CardTitle>
                 {!isLogin && (
-                  <CardDescription>
+                  <CardDescription className="text-xs sm:text-sm">
                     Créez votre compte d'éleveur pour vendre vos volailles
                   </CardDescription>
                 )}
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-3 sm:space-y-4 p-4 sm:p-6">
                 {!isLogin && (
                   <>
                     <div className="space-y-2">
@@ -310,7 +310,7 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
                 <Button 
                   onClick={() => handleAuth("breeder")}
                   disabled={loading}
-                  className="w-full"
+                  className="w-full text-sm sm:text-base"
                 >
                   {loading ? (
                     <>
@@ -322,12 +322,12 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
                   )}
                 </Button>
 
-                <div className="space-y-2">
+                <div className="space-y-1 sm:space-y-2">
                   <Button 
                     type="button" 
                     variant="ghost" 
                     onClick={() => setIsLogin(!isLogin)}
-                    className="w-full"
+                    className="w-full text-xs sm:text-sm"
                   >
                     {isLogin ? "Pas encore de compte ? S'inscrire" : "Déjà un compte ? Se connecter"}
                   </Button>
@@ -337,7 +337,7 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
                       type="button" 
                       variant="ghost" 
                       onClick={() => setShowResetForm(true)}
-                      className="w-full text-sm"
+                      className="w-full text-xs sm:text-sm"
                     >
                       Mot de passe oublié ?
                     </Button>
@@ -348,19 +348,19 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
           </TabsContent>
 
           {/* Onglet Acheteur */}
-          <TabsContent value="buyer">
+          <TabsContent value="buyer" className="space-y-4">
             <Card>
-              <CardHeader>
-                <CardTitle>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base sm:text-lg">
                   {isLogin ? "Connexion Acheteur" : "Inscription Acheteur"}
                 </CardTitle>
                 {!isLogin && (
-                  <CardDescription>
+                  <CardDescription className="text-xs sm:text-sm">
                     Créez votre compte d'acheteur pour commander des volailles
                   </CardDescription>
                 )}
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-3 sm:space-y-4 p-4 sm:p-6">
                 {!isLogin && (
                   <>
                     <div className="space-y-2">
@@ -475,7 +475,7 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
                 <Button 
                   onClick={() => handleAuth("buyer")}
                   disabled={loading}
-                  className="w-full"
+                  className="w-full text-sm sm:text-base"
                 >
                   {loading ? (
                     <>
@@ -487,12 +487,12 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
                   )}
                 </Button>
 
-                <div className="space-y-2">
+                <div className="space-y-1 sm:space-y-2">
                   <Button 
                     type="button" 
                     variant="ghost" 
                     onClick={() => setIsLogin(!isLogin)}
-                    className="w-full"
+                    className="w-full text-xs sm:text-sm"
                   >
                     {isLogin ? "Pas encore de compte ? S'inscrire" : "Déjà un compte ? Se connecter"}
                   </Button>
@@ -502,7 +502,7 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
                       type="button" 
                       variant="ghost" 
                       onClick={() => setShowResetForm(true)}
-                      className="w-full text-sm"
+                      className="w-full text-xs sm:text-sm"
                     >
                       Mot de passe oublié ?
                     </Button>

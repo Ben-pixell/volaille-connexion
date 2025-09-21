@@ -242,12 +242,12 @@ const Dashboard = () => {
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
         <AppSidebar />
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col min-w-0">
           <AppHeader showSidebarTrigger />
-          <main className="flex-1 p-6 bg-muted/5">
+          <main className="flex-1 p-3 sm:p-4 lg:p-6 bg-muted/5">
             <Tabs value={activeTab} className="space-y-6">
               <div className="flex justify-between items-center">
-                <h1 className="text-3xl font-bold">
+                <h1 className="text-2xl sm:text-3xl font-bold">
                   <span className="gradient-primary bg-clip-text text-transparent">
                     Dashboard
                   </span>
@@ -255,8 +255,8 @@ const Dashboard = () => {
               </div>
 
               {/* Vue d'ensemble */}
-              <TabsContent value="overview" className="space-y-6">
-                <div className={`grid grid-cols-1 gap-6 ${isBreeder() ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+              <TabsContent value="overview" className="space-y-4 sm:space-y-6">
+                <div className={`grid grid-cols-1 gap-4 sm:gap-6 ${isBreeder() ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}`}>
                   <Card className="gradient-card">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                       <CardTitle className="text-sm font-medium">Mes Annonces</CardTitle>
@@ -317,7 +317,7 @@ const Dashboard = () => {
                       )}
                     </div>
 
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {userListings.slice(0, 6).map((listing) => (
                         <Card key={listing.id} className="hover:shadow-lg transition-shadow">
                           <CardHeader className="pb-3">
@@ -403,24 +403,26 @@ const Dashboard = () => {
                     </div>
 
                     {/* Filtre de recherche */}
-                    <Card className="p-4">
-                      <div className="flex flex-col md:flex-row gap-4">
-                        <div className="flex gap-2">
+                    <Card className="p-3 sm:p-4">
+                      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                        <div className="flex flex-wrap gap-2">
                           <Button
                             variant={filterType === 'city' ? "default" : "outline"}
                             size="sm"
                             onClick={() => setFilterType('city')}
+                            className="flex-1 sm:flex-none"
                           >
-                            <MapPin className="h-4 w-4 mr-2" />
-                            Par ville
+                            <MapPin className="h-4 w-4 mr-1 sm:mr-2" />
+                            <span className="text-xs sm:text-sm">Par ville</span>
                           </Button>
                           <Button
                             variant={filterType === 'product' ? "default" : "outline"}
                             size="sm"
+                            className="flex-1 sm:flex-none"
                             onClick={() => setFilterType('product')}
                           >
-                            <Search className="h-4 w-4 mr-2" />
-                            Par produit
+                            <Search className="h-4 w-4 mr-1 sm:mr-2" />
+                            <span className="text-xs sm:text-sm">Par produit</span>
                           </Button>
                         </div>
                         <div className="flex gap-2 flex-1">
