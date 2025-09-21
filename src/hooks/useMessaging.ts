@@ -105,16 +105,21 @@ export const useMessaging = () => {
 
       const lastMessages = (await Promise.all(lastMessagesPromises)).filter(Boolean);
 
-      // Get unread counts for each conversation
-      const unreadCountsPromises = conversationIds.map(async (convId) => {
+      // Get unread counts for each conversation based on last_seen timestamps
+      const unreadCountsPromises = conversationData.map(async (conv) => {
+        const lastSeen = (conv.participant_1_id === user.id 
+          ? conv.participant_1_last_seen 
+          : conv.participant_2_last_seen) || '1970-01-01T00:00:00Z';
         const { count, error } = await supabase
           .from('messages')
           .select('*', { count: 'exact', head: true })
-          .eq('conversation_id', convId)
-          .eq('read', false)
-          .neq('sender_id', user.id);
+          .eq('conversation_id', conv.id)
+          .neq('sender_id', user.id)
+          .gt('created_at', lastSeen);
         
-        return error ? { conversation_id: convId, count: 0 } : { conversation_id: convId, count: count || 0 };
+        return error 
+          ? { conversation_id: conv.id, count: 0 } 
+          : { conversation_id: conv.id, count: count || 0 };
       });
 
       const unreadCounts = await Promise.all(unreadCountsPromises);
@@ -294,14 +299,6 @@ export const useMessaging = () => {
     if (!user) return;
 
     try {
-      const { error } = await supabase
-        .from('messages')
-        .update({ read: true })
-        .eq('conversation_id', conversationId)
-        .neq('sender_id', user.id)
-        .eq('read', false);
-
-      if (error) throw error;
 
       // Update last seen timestamp - determine which participant field to update
       const { data: conversation } = await supabase
