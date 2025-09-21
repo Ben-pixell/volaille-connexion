@@ -45,6 +45,18 @@ const MessagingCenter: React.FC = () => {
   useEffect(() => {
     if (user) {
       fetchConversations();
+      // Mark all message notifications as read when entering the messages page
+      supabase
+        .from('notifications')
+        .update({ read: true })
+        .eq('user_id', user.id)
+        .eq('type', 'new_message')
+        .eq('read', false)
+        .then(({ error }) => {
+          if (error) {
+            console.error('Error marking message notifications as read:', error);
+          }
+        });
     }
   }, [user, fetchConversations]);
 
