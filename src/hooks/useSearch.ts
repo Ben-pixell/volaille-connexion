@@ -3,9 +3,15 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import type { Tables } from '@/integrations/supabase/types';
 
+interface PublicProfile {
+  user_id: string;
+  username: string;
+  avatar_url: string | null;
+}
+
 interface SearchResult {
   organization: Tables<'organizations'>;
-  profile: Tables<'profiles'>;
+  profile: PublicProfile;
   listingsCount: number;
 }
 
@@ -26,7 +32,7 @@ export const useSearch = () => {
       // Search for profiles in the specified city
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
-        .select('*')
+        .select('user_id, username, avatar_url')
         .ilike('city', `%${city}%`);
 
       if (profilesError) throw profilesError;
@@ -63,7 +69,7 @@ export const useSearch = () => {
 
             searchResults.push({
               organization: member.organizations,
-              profile,
+              profile: profile as PublicProfile,
               listingsCount: count || 0
             });
           }
@@ -118,7 +124,7 @@ export const useSearch = () => {
         // Get profile info for the organization creator
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
-          .select('*')
+          .select('user_id, username, avatar_url')
           .eq('user_id', org.created_by)
           .single();
 
@@ -131,7 +137,7 @@ export const useSearch = () => {
         } else {
           orgMap.set(key, {
             organization: org,
-            profile: profile,
+            profile: profile as PublicProfile,
             listingsCount: 1
           });
         }

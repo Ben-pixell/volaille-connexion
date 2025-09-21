@@ -68,7 +68,7 @@ export const useAdmin = () => {
       const [listingsRes, orgsRes, profilesRes] = await Promise.all([
         listingIds.length > 0 ? supabase.from('listings').select('id, title, stock_available, stock_initial').in('id', listingIds) : { data: [] },
         orgIds.length > 0 ? supabase.from('organizations').select('id, name').in('id', orgIds) : { data: [] },
-        buyerIds.length > 0 ? supabase.from('profiles').select('user_id, full_name, username').in('user_id', buyerIds) : { data: [] }
+        buyerIds.length > 0 ? supabase.from('profiles').select('user_id, username').in('user_id', buyerIds) : { data: [] }
       ]);
 
       // Créer des maps pour un accès rapide
@@ -87,7 +87,7 @@ export const useAdmin = () => {
           stock_available: listing?.stock_available,
           stock_initial: listing?.stock_initial,
           seller_name: org?.name,
-          buyer_name: profile?.full_name,
+          buyer_name: profile?.username, // Utilise username au lieu de full_name
           buyer_username: profile?.username,
           potential_issue: getPotentialIssue({ ...order, listings: listing })
         };

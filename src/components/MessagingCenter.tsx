@@ -18,8 +18,7 @@ import { toast } from 'sonner';
 interface UserSearchResult {
   user_id: string;
   username: string;
-  full_name: string;
-  avatar_url?: string;
+  avatar_url: string | null;
 }
 
 interface MessagingCenterProps {
@@ -119,9 +118,9 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('user_id, username, full_name, avatar_url')
+        .select('user_id, username, avatar_url')
         .neq('user_id', user.id)
-        .or(`username.ilike.%${searchUsers}%,full_name.ilike.%${searchUsers}%`)
+        .ilike('username', `%${searchUsers}%`)
         .limit(10);
 
       if (error) throw error;
@@ -215,11 +214,11 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
                         <Avatar className="h-8 w-8">
                           <AvatarImage src={user.avatar_url} />
                           <AvatarFallback>
-                            {user.full_name?.charAt(0) || user.username?.charAt(0) || 'U'}
+                            {user.username?.charAt(0) || 'U'}
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-medium text-sm">{user.full_name || user.username}</p>
+                          <p className="font-medium text-sm">{user.username}</p>
                           <p className="text-xs text-muted-foreground">@{user.username}</p>
                         </div>
                       </div>
@@ -255,8 +254,7 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
                         <Avatar className="h-10 w-10">
                           <AvatarImage src={conversation.other_participant?.avatar_url} />
                           <AvatarFallback>
-                            {conversation.other_participant?.full_name?.charAt(0) || 
-                             conversation.other_participant?.username?.charAt(0) || 'U'}
+                            {conversation.other_participant?.username?.charAt(0) || 'U'}
                           </AvatarFallback>
                         </Avatar>
                         {(conversation.unread_count || 0) > 0 && (
@@ -270,8 +268,7 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-sm truncate">
-                          {conversation.other_participant?.full_name || 
-                           conversation.other_participant?.username || 'Utilisateur'}
+                          {conversation.other_participant?.username || 'Utilisateur'}
                         </p>
                         {conversation.last_message && (
                           <p className="text-xs text-muted-foreground truncate">
@@ -305,12 +302,10 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
                 <Avatar className="h-8 w-8">
                   <AvatarImage src={getCurrentConversation()?.other_participant?.avatar_url} />
                   <AvatarFallback>
-                    {getCurrentConversation()?.other_participant?.full_name?.charAt(0) || 
-                     getCurrentConversation()?.other_participant?.username?.charAt(0) || 'U'}
+                    {getCurrentConversation()?.other_participant?.username?.charAt(0) || 'U'}
                   </AvatarFallback>
                 </Avatar>
-                {getCurrentConversation()?.other_participant?.full_name || 
-                 getCurrentConversation()?.other_participant?.username || 'Utilisateur'}
+                {getCurrentConversation()?.other_participant?.username || 'Utilisateur'}
               </CardTitle>
             </CardHeader>
             <Separator />
@@ -336,8 +331,7 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
                             <Avatar className="h-6 w-6 mt-1">
                               <AvatarImage src={message.sender?.avatar_url} />
                               <AvatarFallback>
-                                {message.sender?.full_name?.charAt(0) || 
-                                 message.sender?.username?.charAt(0) || 'U'}
+                                {message.sender?.username?.charAt(0) || 'U'}
                               </AvatarFallback>
                             </Avatar>
                           )}

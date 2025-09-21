@@ -16,7 +16,6 @@ export interface Conversation {
   other_participant?: {
     id: string;
     username: string;
-    full_name: string;
     avatar_url?: string;
   };
   last_message?: {
@@ -41,7 +40,6 @@ export interface Message {
   sender?: {
     id: string;
     username: string;
-    full_name: string;
     avatar_url?: string;
   };
 }
@@ -84,7 +82,7 @@ export const useMessaging = () => {
 
       const { data: profiles, error: profileError } = await supabase
         .from('profiles')
-        .select('user_id, username, full_name, avatar_url')
+        .select('user_id, username, avatar_url')
         .in('user_id', participantIds);
 
       if (profileError) throw profileError;
@@ -139,7 +137,6 @@ export const useMessaging = () => {
           other_participant: otherParticipant ? {
             id: otherParticipant.user_id,
             username: otherParticipant.username,
-            full_name: otherParticipant.full_name,
             avatar_url: otherParticipant.avatar_url
           } : undefined,
           last_message: lastMessage,
@@ -184,7 +181,7 @@ export const useMessaging = () => {
       const senderIds = [...new Set(messageData.map(msg => msg.sender_id))];
       const { data: profiles, error: profileError } = await supabase
         .from('profiles')
-        .select('user_id, username, full_name, avatar_url')
+        .select('user_id, username, avatar_url')
         .in('user_id', senderIds);
 
       if (profileError) throw profileError;
@@ -195,7 +192,6 @@ export const useMessaging = () => {
         sender: profiles?.find(p => p.user_id === msg.sender_id) ? {
           id: profiles.find(p => p.user_id === msg.sender_id)!.user_id,
           username: profiles.find(p => p.user_id === msg.sender_id)!.username,
-          full_name: profiles.find(p => p.user_id === msg.sender_id)!.full_name,
           avatar_url: profiles.find(p => p.user_id === msg.sender_id)!.avatar_url
         } : undefined
       }));
