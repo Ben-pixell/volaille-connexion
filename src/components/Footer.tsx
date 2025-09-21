@@ -58,7 +58,7 @@ const Footer = () => {
             <div className="space-y-3 text-primary-foreground/80">
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
-                <span className="text-sm">Abidjan, Côte d'Ivoire</span>
+                <span className="text-sm">Ferké, Côte d'Ivoire</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="h-4 w-4" />
