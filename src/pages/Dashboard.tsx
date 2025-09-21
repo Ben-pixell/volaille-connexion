@@ -37,7 +37,7 @@ const Dashboard = () => {
   // Redirect non-authenticated users to home page
   useEffect(() => {
     if (!user) {
-      navigate('/');
+      navigate('/home');
     }
   }, [user, navigate]);
   const { organizations, currentOrganization, createOrganization } = useOrganizations();
