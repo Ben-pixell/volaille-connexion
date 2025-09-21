@@ -156,13 +156,6 @@ export type Database = {
             foreignKeyName: "inquiries_to_organization_id_fkey"
             columns: ["to_organization_id"]
             isOneToOne: false
-            referencedRelation: "organization_ratings"
-            referencedColumns: ["organization_id"]
-          },
-          {
-            foreignKeyName: "inquiries_to_organization_id_fkey"
-            columns: ["to_organization_id"]
-            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
@@ -224,13 +217,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "listings_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organization_ratings"
-            referencedColumns: ["organization_id"]
-          },
           {
             foreignKeyName: "listings_organization_id_fkey"
             columns: ["organization_id"]
@@ -386,13 +372,6 @@ export type Database = {
             foreignKeyName: "orders_seller_organization_id_fkey"
             columns: ["seller_organization_id"]
             isOneToOne: false
-            referencedRelation: "organization_ratings"
-            referencedColumns: ["organization_id"]
-          },
-          {
-            foreignKeyName: "orders_seller_organization_id_fkey"
-            columns: ["seller_organization_id"]
-            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
@@ -421,13 +400,6 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "organization_members_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organization_ratings"
-            referencedColumns: ["organization_id"]
-          },
           {
             foreignKeyName: "organization_members_organization_id_fkey"
             columns: ["organization_id"]
@@ -704,20 +676,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "reviews_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders_detailed"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "reviews_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organization_ratings"
-            referencedColumns: ["organization_id"]
-          },
-          {
             foreignKeyName: "reviews_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
@@ -843,13 +801,6 @@ export type Database = {
             foreignKeyName: "subscriptions_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
-            referencedRelation: "organization_ratings"
-            referencedColumns: ["organization_id"]
-          },
-          {
-            foreignKeyName: "subscriptions_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
@@ -878,84 +829,7 @@ export type Database = {
       }
     }
     Views: {
-      orders_detailed: {
-        Row: {
-          buyer_id: string | null
-          buyer_name: string | null
-          buyer_username: string | null
-          completion_hours: number | null
-          created_at: string | null
-          delivered_at: string | null
-          delivery_address: string | null
-          id: string | null
-          inquiry_id: string | null
-          listing_id: string | null
-          notes: string | null
-          product_description: string | null
-          product_title: string | null
-          product_type: string | null
-          received_at: string | null
-          seller_name: string | null
-          seller_organization_id: string | null
-          seller_slug: string | null
-          status: Database["public"]["Enums"]["order_status_enum"] | null
-          status_label: string | null
-          total_amount: number | null
-          unit_price: number | null
-          updated_at: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "orders_inquiry_id_fkey"
-            columns: ["inquiry_id"]
-            isOneToOne: false
-            referencedRelation: "inquiries"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "orders_listing_id_fkey"
-            columns: ["listing_id"]
-            isOneToOne: false
-            referencedRelation: "listings"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "orders_seller_organization_id_fkey"
-            columns: ["seller_organization_id"]
-            isOneToOne: false
-            referencedRelation: "organization_ratings"
-            referencedColumns: ["organization_id"]
-          },
-          {
-            foreignKeyName: "orders_seller_organization_id_fkey"
-            columns: ["seller_organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      organization_ratings: {
-        Row: {
-          average_communication: number | null
-          average_delivery: number | null
-          average_quality: number | null
-          average_rating: number | null
-          first_review_date: string | null
-          five_stars: number | null
-          four_stars: number | null
-          latest_review_date: string | null
-          one_star: number | null
-          organization_id: string | null
-          organization_name: string | null
-          organization_slug: string | null
-          three_stars: number | null
-          total_reviews: number | null
-          two_stars: number | null
-          verified_reviews: number | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       admin_correct_order: {
@@ -999,6 +873,55 @@ export type Database = {
       current_user_has_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
+      }
+      get_orders_detailed: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          buyer_id: string
+          buyer_name: string
+          buyer_username: string
+          completion_hours: number
+          created_at: string
+          delivered_at: string
+          delivery_address: string
+          id: string
+          inquiry_id: string
+          listing_id: string
+          notes: string
+          product_description: string
+          product_title: string
+          product_type: string
+          received_at: string
+          seller_name: string
+          seller_organization_id: string
+          seller_slug: string
+          status: Database["public"]["Enums"]["order_status_enum"]
+          status_label: string
+          total_amount: number
+          unit_price: number
+          updated_at: string
+        }[]
+      }
+      get_organization_ratings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          average_communication: number
+          average_delivery: number
+          average_quality: number
+          average_rating: number
+          first_review_date: string
+          five_stars: number
+          four_stars: number
+          latest_review_date: string
+          one_star: number
+          organization_id: string
+          organization_name: string
+          organization_slug: string
+          three_stars: number
+          total_reviews: number
+          two_stars: number
+          verified_reviews: number
+        }[]
       }
       has_org_role: {
         Args: {

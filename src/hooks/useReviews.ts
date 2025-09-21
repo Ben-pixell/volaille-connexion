@@ -52,17 +52,16 @@ export const useReviews = () => {
       setReviews(reviewsData || []);
 
       // Récupérer les statistiques de notation
-      const { data: ratingData, error: ratingError } = await supabase
-        .from('organization_ratings')
-        .select('*')
-        .eq('organization_id', organizationId)
-        .single();
-
-      if (ratingError && ratingError.code !== 'PGRST116') {
-        throw ratingError;
+      try {
+        const { data: allRatings } = await supabase.rpc('get_organization_ratings');
+        const ratingData = allRatings?.find(rating => rating.organization_id === organizationId) || null;
+        setOrganizationRating(ratingData);
+      } catch (ratingError: any) {
+        if (ratingError.code !== 'PGRST116') {
+          throw ratingError;
+        }
+        setOrganizationRating(null);
       }
-
-      setOrganizationRating(ratingData || null);
     } catch (error: any) {
       console.error('Error fetching reviews:', error);
       toast({

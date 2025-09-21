@@ -161,19 +161,20 @@ export const useOrders = () => {
 
       // Si c'est une confirmation de réception, récupérer les infos pour la modal d'avis
       if (status === 'received') {
-        const { data: orderData } = await supabase
-          .from('orders_detailed')
-          .select('seller_organization_id, seller_name')
-          .eq('id', id)
-          .single();
+        try {
+          const { data: allOrders } = await supabase.rpc('get_orders_detailed');
+          const orderData = allOrders?.find(order => order.id === id);
 
-        if (orderData) {
-          setReviewRequestModal({
-            isOpen: true,
-            orderId: id,
-            organizationId: orderData.seller_organization_id,
-            organizationName: orderData.seller_name || 'Organisation'
-          });
+          if (orderData) {
+            setReviewRequestModal({
+              isOpen: true,
+              orderId: id,
+              organizationId: orderData.seller_organization_id,
+              organizationName: orderData.seller_name
+            });
+          }
+        } catch (error) {
+          console.error('Error fetching order details:', error);
         }
       }
 
