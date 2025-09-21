@@ -62,7 +62,7 @@ const Footer = () => {
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="h-4 w-4" />
-                <span className="text-sm">+242 06 000 0000</span>
+                <span className="text-sm">+2250759934543</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4" />
