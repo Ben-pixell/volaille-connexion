@@ -23,7 +23,7 @@ export const useAuth = () => {
         if (event === 'SIGNED_OUT') {
           // Utiliser setTimeout pour éviter les conflits de state
           setTimeout(() => {
-            navigate('/');
+            navigate('/home');
           }, 100);
         }
       }
