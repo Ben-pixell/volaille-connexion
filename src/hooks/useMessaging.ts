@@ -325,6 +325,19 @@ export const useMessaging = () => {
         if (updateError) throw updateError;
       }
 
+      // Mark related notifications as read
+      const { error: notifError } = await supabase
+        .from('notifications')
+        .update({ read: true })
+        .eq('user_id', user.id)
+        .eq('type', 'new_message')
+        .eq('read', false)
+        .contains('metadata', { conversation_id: conversationId });
+
+      if (notifError) {
+        console.error('Error marking message notifications as read:', notifError);
+      }
+
       // Update local state to reset unread count immediately
       setConversations(prev => prev.map(conv => 
         conv.id === conversationId 
