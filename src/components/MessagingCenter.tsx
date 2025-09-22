@@ -117,11 +117,8 @@ const MessagingCenter: React.FC<MessagingCenterProps> = ({ contactUserId }) => {
     setSearchLoading(true);
     try {
       const { data, error } = await supabase
-        .from('profiles')
-        .select('user_id, username, avatar_url')
-        .neq('user_id', user.id)
-        .ilike('username', `%${searchUsers}%`)
-        .limit(10);
+        .rpc('get_user_minimal_info', { search_term: searchUsers })
+        .neq('user_id', user.id);
 
       if (error) throw error;
 

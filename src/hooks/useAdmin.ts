@@ -65,21 +65,18 @@ export const useAdmin = () => {
       const orgIds = ordersData.map(o => o.seller_organization_id).filter(Boolean);
       const buyerIds = ordersData.map(o => o.buyer_id).filter(Boolean);
 
-      const [listingsRes, orgsRes, profilesRes] = await Promise.all([
+      const [listingsRes, orgsRes] = await Promise.all([
         listingIds.length > 0 ? supabase.from('listings').select('id, title, stock_available, stock_initial').in('id', listingIds) : { data: [] },
-        orgIds.length > 0 ? supabase.from('organizations').select('id, name').in('id', orgIds) : { data: [] },
-        buyerIds.length > 0 ? supabase.from('profiles').select('user_id, username').in('user_id', buyerIds) : { data: [] }
+        orgIds.length > 0 ? supabase.from('organizations').select('id, name').in('id', orgIds) : { data: [] }
       ]);
 
       // Créer des maps pour un accès rapide
       const listingsMap = new Map((listingsRes.data || []).map(l => [l.id, l]));
       const orgsMap = new Map((orgsRes.data || []).map(o => [o.id, o]));
-      const profilesMap = new Map((profilesRes.data || []).map(p => [p.user_id, p]));
 
       const formattedOrders = ordersData.map(order => {
         const listing = order.listing_id ? listingsMap.get(order.listing_id) : null;
         const org = orgsMap.get(order.seller_organization_id);
-        const profile = profilesMap.get(order.buyer_id);
 
         return {
           ...order,
@@ -87,8 +84,8 @@ export const useAdmin = () => {
           stock_available: listing?.stock_available,
           stock_initial: listing?.stock_initial,
           seller_name: org?.name,
-          buyer_name: profile?.username, // Utilise username au lieu de full_name
-          buyer_username: profile?.username,
+          buyer_name: `Acheteur-${order.buyer_id.slice(0, 8)}`, // Anonymized for privacy
+          buyer_username: `user-${order.buyer_id.slice(0, 8)}`, // Anonymized for privacy
           potential_issue: getPotentialIssue({ ...order, listings: listing })
         };
       });

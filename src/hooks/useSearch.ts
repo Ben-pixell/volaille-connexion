@@ -26,65 +26,18 @@ export const useSearch = () => {
       return;
     }
 
+    setLoading(true);
     try {
-      setLoading(true);
-
-      // Search for profiles in the specified city
-      const { data: profiles, error: profilesError } = await supabase
-        .from('profiles')
-        .select('user_id, username, avatar_url')
-        .ilike('city', `%${city}%`);
-
-      if (profilesError) throw profilesError;
-
-      if (!profiles || profiles.length === 0) {
-        setResults([]);
-        return;
-      }
-
-      // For each profile, get their organizations and listing counts
-      const searchResults: SearchResult[] = [];
-
-      for (const profile of profiles) {
-        // Get organizations for this user
-        const { data: orgMembers, error: orgError } = await supabase
-          .from('organization_members')
-          .select(`
-            organizations (*)
-          `)
-          .eq('user_id', profile.user_id);
-
-        if (orgError) continue;
-
-        for (const member of orgMembers || []) {
-          if (member.organizations) {
-            // Get listings count for this organization
-            const { count, error: countError } = await supabase
-              .from('listings')
-              .select('*', { count: 'exact', head: true })
-              .eq('organization_id', member.organizations.id)
-              .eq('availability', true);
-
-            if (countError) continue;
-
-            searchResults.push({
-              organization: member.organizations,
-              profile: profile as PublicProfile,
-              listingsCount: count || 0
-            });
-          }
-        }
-      }
-
-      setResults(searchResults);
-
-    } catch (error: any) {
-      console.error('Error searching:', error);
+      // City-based search has been disabled for privacy protection
+      // Users can no longer search by location to prevent data harvesting
       toast({
-        title: "Erreur de recherche",
-        description: "Impossible d'effectuer la recherche",
+        title: "Recherche non disponible",
+        description: "La recherche par ville n'est plus disponible pour protéger la confidentialité des utilisateurs",
         variant: "destructive"
       });
+      setResults([]);
+    } catch (error: any) {
+      console.error('Search disabled for privacy:', error);
     } finally {
       setLoading(false);
     }
@@ -121,14 +74,15 @@ export const useSearch = () => {
 
         if (orgError) continue;
 
-        // Get profile info for the organization creator
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('user_id, username, avatar_url')
+        // Get profile info for the organization creator using secure function
+        const { data: profileData, error: profileError } = await supabase
+          .rpc('get_user_minimal_info')
           .eq('user_id', org.created_by)
           .single();
 
         if (profileError) continue;
+
+        const profile = profileData as PublicProfile;
 
         const key = org.id;
         
