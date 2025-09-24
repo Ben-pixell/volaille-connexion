@@ -20,22 +20,37 @@ const AdminPaymentValidation = () => {
   const fetchPendingTransactions = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      // First, get pending transactions
+      const { data: transactions, error: transactionError } = await supabase
         .from('payment_transactions')
-        .select(`
-          *,
-          profiles:user_id (
-            username,
-            full_name
-          )
-        `)
+        .select('*')
         .eq('status', 'pending')
         .order('created_at', { ascending: false })
         .limit(50);
 
-      if (error) throw error;
+      if (transactionError) throw transactionError;
 
-      setPendingTransactions(data || []);
+      // Then, get user profiles for these transactions
+      if (transactions && transactions.length > 0) {
+        const userIds = [...new Set(transactions.map(t => t.user_id))];
+        
+        const { data: profiles, error: profileError } = await supabase
+          .from('profiles')
+          .select('user_id, username, full_name')
+          .in('user_id', userIds);
+
+        if (profileError) throw profileError;
+
+        // Merge the data
+        const transactionsWithProfiles = transactions.map(transaction => ({
+          ...transaction,
+          profile: profiles?.find(p => p.user_id === transaction.user_id) || null
+        }));
+
+        setPendingTransactions(transactionsWithProfiles);
+      } else {
+        setPendingTransactions([]);
+      }
     } catch (error) {
       console.error('Error fetching pending transactions:', error);
       toast.error('Erreur lors du chargement des transactions');
@@ -183,10 +198,10 @@ const AdminPaymentValidation = () => {
                     <TableCell>
                       <div>
                         <div className="font-medium">
-                          {transaction.profiles?.full_name || transaction.profiles?.username || 'Utilisateur inconnu'}
+                          {transaction.profile?.full_name || transaction.profile?.username || 'Utilisateur inconnu'}
                         </div>
                         <div className="text-sm text-muted-foreground">
-                          {transaction.profiles?.username}
+                          {transaction.profile?.username}
                         </div>
                       </div>
                     </TableCell>
