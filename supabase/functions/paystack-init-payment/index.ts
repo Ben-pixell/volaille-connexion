@@ -119,7 +119,7 @@ serve(async (req) => {
     // Prepare Paystack initialization data
     const paystackData = {
       email: user.email,
-      amount: Math.round(finalAmount * 100), // Paystack expects amount in kobo (for XOF)
+      amount: Math.round((finalAmount || 0) * 100), // Paystack expects amount in kobo (for XOF)
       currency: 'XOF',
       reference: reference,
       callback_url: `${req.headers.get('origin')}/payment-success`,
@@ -181,11 +181,11 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in paystack-init-payment:', error);
     return new Response(JSON.stringify({ 
       success: false,
-      error: error.message 
+      error: error?.message || 'Une erreur est survenue'
     }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

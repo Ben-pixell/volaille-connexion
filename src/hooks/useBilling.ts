@@ -164,7 +164,7 @@ export const useBilling = () => {
     if (isTrialExpired()) {
       return { 
         canCreate: false, 
-        reason: 'Votre période d\'essai de 6 mois a expiré. Veuillez souscrire à un plan payant pour continuer à créer des annonces.',
+        reason: 'Votre période d\'essai de 3 mois a expiré. Veuillez souscrire à un plan payant pour continuer à créer des annonces.',
         isTrialExpired: true
       };
     }
@@ -220,7 +220,7 @@ export const useBilling = () => {
     if (isTrialExpired()) {
       return { 
         canCreate: false, 
-        reason: 'Votre période d\'essai de 6 mois a expiré. Veuillez souscrire à un plan payant pour continuer.',
+        reason: 'Votre période d\'essai de 3 mois a expiré. Veuillez souscrire à un plan payant pour continuer.',
         isTrialExpired: true
       };
     }

@@ -1,9 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0'
-import { Resend } from "npm:resend@4.0.0";
-import { renderAsync } from 'npm:@react-email/components@0.0.22'
-import React from 'npm:react@18.3.1'
-import { ReviewReminderEmail } from './_templates/review-reminder.tsx'
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,10 +8,8 @@ const corsHeaders = {
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-const resendApiKey = Deno.env.get('RESEND_API_KEY')!
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey)
-const resend = new Resend(resendApiKey)
 
 const handler = async (req: Request): Promise<Response> => {
   // Handle CORS preflight requests
@@ -122,44 +116,8 @@ const handler = async (req: Request): Promise<Response> => {
           }
         }
 
-        // Envoyer email si pas encore fait et email disponible
-        if (!hasEmailReminder && userData?.user?.email) {
-          const reviewUrl = `${supabaseUrl.replace('.supabase.co', '.lovable.app')}/reviews-demo`;
-          
-          const emailHtml = await renderAsync(
-            React.createElement(ReviewReminderEmail, {
-              customerName: order.buyer_name || 'Client',
-              organizationName: order.seller_name || 'Organisation',
-              orderDate: new Date(order.created_at).toLocaleDateString('fr-FR'),
-              orderAmount: order.total_amount?.toString() || '0',
-              reviewUrl: reviewUrl
-            })
-          );
-
-          const { error: emailError } = await resend.emails.send({
-            from: 'AgroConnect <noreply@resend.dev>',
-            to: [userData.user.email],
-            subject: `Votre avis sur ${order.seller_name} nous intéresse !`,
-            html: emailHtml,
-          });
-
-          if (!emailError) {
-            // Enregistrer la relance email
-            await supabase
-              .from('review_reminders')
-              .insert({
-                order_id: order.id,
-                buyer_id: order.buyer_id,
-                organization_id: order.seller_organization_id,
-                reminder_type: 'email'
-              });
-            
-            emailsSent++;
-            console.log(`Email sent for order ${order.id} to ${userData.user.email}`);
-          } else {
-            console.error(`Email error for order ${order.id}:`, emailError);
-          }
-        }
+        // Note: Email functionality temporarily disabled due to dependencies
+        // The email reminder feature can be re-enabled when Resend is properly configured
 
       } catch (orderError) {
         console.error(`Error processing order ${order.id}:`, orderError);

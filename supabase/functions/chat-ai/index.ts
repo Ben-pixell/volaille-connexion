@@ -110,10 +110,10 @@ INSTRUCTIONS:
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in chat-ai function:', error);
     return new Response(
-      JSON.stringify({ error: error.message || 'Erreur interne du serveur' }), 
+      JSON.stringify({ error: error?.message || 'Erreur interne du serveur' }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

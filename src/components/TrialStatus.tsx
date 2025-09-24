@@ -39,7 +39,7 @@ export const TrialStatus = () => {
         </div>
         <CardDescription>
           {expired 
-            ? 'Votre période d\'essai de 6 mois est terminée'
+            ? 'Votre période d\'essai de 3 mois est terminée'
             : `Il vous reste ${daysRemaining || 0} jour${(daysRemaining || 0) > 1 ? 's' : ''} d'essai gratuit`
           }
         </CardDescription>
