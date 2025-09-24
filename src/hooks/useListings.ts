@@ -44,6 +44,11 @@ export const useListings = () => {
 
       if (error) {
         console.error('Listings query error:', error);
+        // If it's a network error in development, try to continue with cached data
+        if (error.message?.includes('Failed to fetch')) {
+          console.warn('Network error detected, continuing with existing data');
+          return;
+        }
         throw error;
       }
 
@@ -56,12 +61,20 @@ export const useListings = () => {
       }
     } catch (error: any) {
       console.error('Error fetching listings:', error);
-      setListings([]); // Ensure we clear listings on error
-      toast({
-        title: "Erreur",
-        description: `Impossible de charger les annonces: ${error.message}`,
-        variant: "destructive"
-      });
+      
+      // Don't clear listings if it's just a network error (keep existing data)
+      if (!error.message?.includes('Failed to fetch')) {
+        setListings([]);
+      }
+      
+      // Only show toast for non-network errors
+      if (!error.message?.includes('Failed to fetch')) {
+        toast({
+          title: "Erreur",
+          description: `Impossible de charger les annonces: ${error.message}`,
+          variant: "destructive"
+        });
+      }
     } finally {
       setLoading(false);
     }
