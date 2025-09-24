@@ -128,12 +128,46 @@ export const useBilling = () => {
   };
 
   const hasActiveSubscription = () => {
-    return subscription && subscription.status === 'active';
+    return subscription && subscription.status === 'active' && !isTrialExpired();
+  };
+
+  const isTrialExpired = () => {
+    if (!subscription || subscription.plan !== 'trial_breeder') return false;
+    if (!subscription.current_period_end) return false;
+    
+    const endDate = new Date(subscription.current_period_end);
+    return new Date() > endDate;
+  };
+
+  const getTrialDaysRemaining = () => {
+    if (!subscription || subscription.plan !== 'trial_breeder' || !subscription.current_period_end) {
+      return null;
+    }
+    
+    const endDate = new Date(subscription.current_period_end);
+    const now = new Date();
+    const diffTime = endDate.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    return Math.max(0, diffDays);
+  };
+
+  const isOnTrialPlan = () => {
+    return subscription?.plan === 'trial_breeder';
   };
 
   // Check if user can create more listings
   const canCreateListings = async () => {
     if (!user) return { canCreate: false, reason: 'Utilisateur non connecté' };
+    
+    // Check if trial has expired
+    if (isTrialExpired()) {
+      return { 
+        canCreate: false, 
+        reason: 'Votre période d\'essai de 6 mois a expiré. Veuillez souscrire à un plan payant pour continuer à créer des annonces.',
+        isTrialExpired: true
+      };
+    }
     
     // If no active subscription, deny creation
     if (!hasActiveSubscription() || !currentPlan) {
@@ -181,6 +215,15 @@ export const useBilling = () => {
   // Check if user can create more orders 
   const canCreateOrders = async () => {
     if (!user) return { canCreate: false, reason: 'Utilisateur non connecté' };
+    
+    // Check if trial has expired for breeders
+    if (isTrialExpired()) {
+      return { 
+        canCreate: false, 
+        reason: 'Votre période d\'essai de 6 mois a expiré. Veuillez souscrire à un plan payant pour continuer.',
+        isTrialExpired: true
+      };
+    }
     
     // If no active subscription, allow basic usage (could be adjusted)
     if (!hasActiveSubscription() || !currentPlan) {
@@ -251,6 +294,9 @@ export const useBilling = () => {
     getPlanLimits,
     fetchSubscription,
     createSubscription,
-    cancelSubscription
+    cancelSubscription,
+    isTrialExpired,
+    getTrialDaysRemaining,
+    isOnTrialPlan
   };
 };
