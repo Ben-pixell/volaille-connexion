@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from './useAuth';
+import { useBilling } from './useBilling';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Order = Tables<'orders'>;
@@ -23,6 +24,7 @@ export const useOrders = () => {
   });
   const { user } = useAuth();
   const { toast } = useToast();
+  const { canCreateOrders } = useBilling();
 
   const fetchBuyerOrders = async () => {
     if (!user) {
@@ -106,6 +108,17 @@ export const useOrders = () => {
     notes?: string;
   }) => {
     if (!user) return { error: 'No user logged in' };
+
+    // Check if user can create more orders
+    const limitCheck = await canCreateOrders();
+    if (!limitCheck.canCreate) {
+      toast({
+        title: "Limite atteinte",
+        description: limitCheck.reason,
+        variant: "destructive"
+      });
+      return { error: limitCheck.reason };
+    }
 
     try {
       // Préparer les données pour Supabase en filtrant les propriétés non reconnues

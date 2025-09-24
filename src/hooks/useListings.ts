@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from './useAuth';
+import { useBilling } from './useBilling';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Listing = Tables<'listings'>;
@@ -12,6 +13,7 @@ export const useListings = () => {
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
   const { toast } = useToast();
+  const { canCreateListings } = useBilling();
 
   const fetchListings = async (filters?: { 
     city?: string; 
@@ -95,6 +97,17 @@ export const useListings = () => {
     images?: string[];
   }) => {
     if (!user) return { error: 'No user logged in' };
+
+    // Check if user can create more listings
+    const limitCheck = await canCreateListings();
+    if (!limitCheck.canCreate) {
+      toast({
+        title: "Limite atteinte",
+        description: limitCheck.reason,
+        variant: "destructive"
+      });
+      return { error: limitCheck.reason };
+    }
 
     try {
       console.log('Creating listing with data:', { ...listingData, created_by: user.id });

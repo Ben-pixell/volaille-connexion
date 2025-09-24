@@ -5,9 +5,11 @@ import { useAuth } from './useAuth';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Subscription = Tables<'subscriptions'>;
+type SubscriptionPlan = Tables<'subscription_plans'>;
 
 export const useBilling = () => {
   const [subscription, setSubscription] = useState<Subscription | null>(null);
+  const [currentPlan, setCurrentPlan] = useState<SubscriptionPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
   const { toast } = useToast();
@@ -15,13 +17,14 @@ export const useBilling = () => {
   const fetchSubscription = async () => {
     if (!user) {
       setSubscription(null);
+      setCurrentPlan(null);
       setLoading(false);
       return;
     }
 
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data: subscriptionData, error } = await supabase
         .from('subscriptions')
         .select('*')
         .eq('user_id', user.id)
@@ -32,7 +35,25 @@ export const useBilling = () => {
         throw error;
       }
 
-      setSubscription(data);
+      setSubscription(subscriptionData);
+
+      // Fetch current plan details if subscription exists
+      if (subscriptionData?.plan) {
+        const { data: planData, error: planError } = await supabase
+          .from('subscription_plans')
+          .select('*')
+          .eq('name', subscriptionData.plan)
+          .eq('active', true)
+          .maybeSingle();
+
+        if (planError) {
+          console.error('Error fetching plan:', planError);
+        } else {
+          setCurrentPlan(planData);
+        }
+      } else {
+        setCurrentPlan(null);
+      }
     } catch (error: any) {
       console.error('Error fetching subscription:', error);
     } finally {
@@ -110,9 +131,110 @@ export const useBilling = () => {
     return subscription && subscription.status === 'active';
   };
 
-  const canCreateListings = () => {
-    // Basic logic - could be expanded based on plan limits
-    return hasActiveSubscription() || subscription?.plan === 'basic';
+  // Check if user can create more listings
+  const canCreateListings = async () => {
+    if (!user) return { canCreate: false, reason: 'Utilisateur non connecté' };
+    
+    // If no active subscription, deny creation
+    if (!hasActiveSubscription() || !currentPlan) {
+      return { canCreate: false, reason: 'Aucun abonnement actif' };
+    }
+
+    // Check current listing count vs plan limit
+    try {
+      const { count, error } = await supabase
+        .from('listings')
+        .select('*', { count: 'exact', head: true })
+        .eq('created_by', user.id)
+        .eq('availability', true);
+
+      if (error) throw error;
+
+      const currentCount = count || 0;
+      const maxListings = currentPlan.max_listings || 0;
+
+      // -1 means unlimited
+      if (maxListings === -1) {
+        return { canCreate: true };
+      }
+
+      if (currentCount >= maxListings) {
+        return { 
+          canCreate: false, 
+          reason: `Limite atteinte (${currentCount}/${maxListings} annonces)`,
+          currentCount,
+          maxAllowed: maxListings
+        };
+      }
+
+      return { 
+        canCreate: true, 
+        currentCount, 
+        maxAllowed: maxListings 
+      };
+    } catch (error) {
+      console.error('Error checking listing limits:', error);
+      return { canCreate: false, reason: 'Erreur lors de la vérification' };
+    }
+  };
+
+  // Check if user can create more orders 
+  const canCreateOrders = async () => {
+    if (!user) return { canCreate: false, reason: 'Utilisateur non connecté' };
+    
+    // If no active subscription, allow basic usage (could be adjusted)
+    if (!hasActiveSubscription() || !currentPlan) {
+      return { canCreate: true }; // Allow orders even without subscription
+    }
+
+    try {
+      const { count, error } = await supabase
+        .from('orders')
+        .select('*', { count: 'exact', head: true })
+        .eq('buyer_id', user.id)
+        .gte('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()); // Last 30 days
+
+      if (error) throw error;
+
+      const currentCount = count || 0;
+      const maxOrders = currentPlan.max_orders || 0;
+
+      // -1 means unlimited
+      if (maxOrders === -1) {
+        return { canCreate: true };
+      }
+
+      if (currentCount >= maxOrders) {
+        return { 
+          canCreate: false, 
+          reason: `Limite mensuelle atteinte (${currentCount}/${maxOrders} commandes)`,
+          currentCount,
+          maxAllowed: maxOrders
+        };
+      }
+
+      return { 
+        canCreate: true, 
+        currentCount, 
+        maxAllowed: maxOrders 
+      };
+    } catch (error) {
+      console.error('Error checking order limits:', error);
+      return { canCreate: false, reason: 'Erreur lors de la vérification' };
+    }
+  };
+
+  // Get plan limits for display
+  const getPlanLimits = () => {
+    if (!currentPlan) return null;
+    
+    return {
+      maxListings: currentPlan.max_listings,
+      maxOrders: currentPlan.max_orders,
+      planName: currentPlan.name,
+      hasUnlimitedListings: currentPlan.max_listings === -1,
+      hasUnlimitedOrders: currentPlan.max_orders === -1
+    };
   };
 
   useEffect(() => {
@@ -121,9 +243,12 @@ export const useBilling = () => {
 
   return {
     subscription,
+    currentPlan,
     loading,
     hasActiveSubscription,
     canCreateListings,
+    canCreateOrders,
+    getPlanLimits,
     fetchSubscription,
     createSubscription,
     cancelSubscription
