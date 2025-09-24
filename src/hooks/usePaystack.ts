@@ -196,6 +196,29 @@ export const usePaystack = () => {
     }
   };
 
+  // Validate pending payment manually
+  const validatePendingPayment = async (transactionReference: string) => {
+    try {
+      const { data, error } = await supabase.functions.invoke('validate-pending-payment', {
+        body: { transactionReference }
+      });
+
+      if (error) throw error;
+
+      if (data.success) {
+        toast.success('Paiement validé avec succès');
+        await fetchTransactions(); // Refresh transactions
+        return data.transaction;
+      } else {
+        throw new Error(data.error || 'Erreur lors de la validation');
+      }
+    } catch (error) {
+      console.error('Error validating payment:', error);
+      toast.error('Erreur lors de la validation du paiement');
+      return null;
+    }
+  };
+
   return {
     loading,
     subscriptionPlans,
@@ -205,6 +228,7 @@ export const usePaystack = () => {
     initializeSubscriptionPayment,
     initializeOneTimePayment,
     verifyPayment,
-    checkTransactionStatus
+    checkTransactionStatus,
+    validatePendingPayment
   };
 };
