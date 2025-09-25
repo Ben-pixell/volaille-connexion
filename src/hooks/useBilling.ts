@@ -252,7 +252,6 @@ export const useBilling = () => {
           maxAllowed: maxListings,
           isAtLimit: true,
           suggestedActions: [
-            "Supprimer d'anciennes annonces inactives",
             "Passer au plan supérieur",
             "Optimiser vos annonces existantes"
           ]
