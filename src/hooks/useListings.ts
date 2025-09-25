@@ -113,13 +113,45 @@ export const useListings = () => {
 
     // Check if user can create more listings
     const limitCheck = await canCreateListings();
-    if (!limitCheck.canCreate) {
-      toast({
-        title: "Limite atteinte",
-        description: limitCheck.reason,
-        variant: "destructive"
-      });
+    
+    // Handle different scenarios
+    if (!limitCheck.canCreate && !limitCheck.isGracePeriod) {
+      // Show suggestions if available
+      if (limitCheck.suggestedActions) {
+        toast({
+          title: "❌ Limite atteinte",
+          description: `${limitCheck.reason}\n\n💡 Suggestions :\n• ${limitCheck.suggestedActions.join('\n• ')}`,
+          variant: "destructive",
+          duration: 10000
+        });
+      } else {
+        toast({
+          title: "❌ Limite atteinte",
+          description: limitCheck.reason,
+          variant: "destructive"
+        });
+      }
       return { error: limitCheck.reason };
+    }
+
+    // Show grace period warning
+    if (limitCheck.isGracePeriod) {
+      toast({
+        title: "⚠️ Période de grâce",
+        description: `${limitCheck.reason}\n\n💡 ${limitCheck.suggestedActions?.[0] || 'Souscrivez rapidement à un plan'}`,
+        variant: "destructive",
+        duration: 8000
+      });
+    }
+
+    // Show warning if near limit
+    if (limitCheck.isNearLimit && limitCheck.warningMessage) {
+      toast({
+        title: "⚠️ Approche de la limite",
+        description: `${limitCheck.warningMessage}\n\n💡 ${limitCheck.suggestedActions?.[0] || 'Considérez une mise à niveau'}`,
+        variant: "default",
+        duration: 6000
+      });
     }
 
     try {

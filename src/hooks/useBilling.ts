@@ -139,6 +139,31 @@ export const useBilling = () => {
     return new Date() > endDate;
   };
 
+  const isWithinGracePeriod = () => {
+    if (!isTrialExpired()) return false;
+    if (!subscription || !subscription.current_period_end) return false;
+    
+    const endDate = new Date(subscription.current_period_end);
+    const gracePeriod = 7 * 24 * 60 * 60 * 1000; // 7 jours
+    const graceEndDate = new Date(endDate.getTime() + gracePeriod);
+    
+    return new Date() <= graceEndDate;
+  };
+
+  const getGraceDaysRemaining = () => {
+    if (!isWithinGracePeriod()) return 0;
+    if (!subscription || !subscription.current_period_end) return 0;
+    
+    const endDate = new Date(subscription.current_period_end);
+    const gracePeriod = 7 * 24 * 60 * 60 * 1000; // 7 jours
+    const graceEndDate = new Date(endDate.getTime() + gracePeriod);
+    const now = new Date();
+    const diffTime = graceEndDate.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    return Math.max(0, diffDays);
+  };
+
   const getTrialDaysRemaining = () => {
     if (!subscription || subscription.plan !== 'trial_breeder' || !subscription.current_period_end) {
       return null;
@@ -160,18 +185,44 @@ export const useBilling = () => {
   const canCreateListings = async () => {
     if (!user) return { canCreate: false, reason: 'Utilisateur non connecté' };
     
-    // Check if trial has expired
-    if (isTrialExpired()) {
+    // Check if trial has expired but within grace period
+    if (isTrialExpired() && !isWithinGracePeriod()) {
       return { 
         canCreate: false, 
         reason: 'Votre période d\'essai de 3 mois a expiré. Veuillez souscrire à un plan payant pour continuer à créer des annonces.',
-        isTrialExpired: true
+        isTrialExpired: true,
+        suggestedActions: [
+          "Souscrire à un plan payant",
+          "Contacter le support pour une extension"
+        ]
+      };
+    }
+
+    // Grace period - limited functionality
+    if (isTrialExpired() && isWithinGracePeriod()) {
+      const graceDays = getGraceDaysRemaining();
+      return {
+        canCreate: true,
+        isGracePeriod: true,
+        graceDaysRemaining: graceDays,
+        reason: `Période de grâce : ${graceDays} jour(s) restant(s). Fonctionnalités limitées.`,
+        suggestedActions: [
+          "Souscrire rapidement à un plan payant",
+          "Sauvegarder vos données importantes"
+        ]
       };
     }
     
     // If no active subscription, deny creation
     if (!hasActiveSubscription() || !currentPlan) {
-      return { canCreate: false, reason: 'Aucun abonnement actif' };
+      return { 
+        canCreate: false, 
+        reason: 'Aucun abonnement actif',
+        suggestedActions: [
+          "Souscrire à un plan adapté à vos besoins",
+          "Démarrer un essai gratuit"
+        ]
+      };
     }
 
     // Check current listing count vs plan limit
@@ -189,22 +240,41 @@ export const useBilling = () => {
 
       // -1 means unlimited
       if (maxListings === -1) {
-        return { canCreate: true };
+        return { canCreate: true, currentCount, isUnlimited: true };
       }
 
+      // At limit - suggest actions
       if (currentCount >= maxListings) {
         return { 
           canCreate: false, 
           reason: `Limite atteinte (${currentCount}/${maxListings} annonces)`,
           currentCount,
-          maxAllowed: maxListings
+          maxAllowed: maxListings,
+          isAtLimit: true,
+          suggestedActions: [
+            "Supprimer d'anciennes annonces inactives",
+            "Passer au plan supérieur",
+            "Optimiser vos annonces existantes"
+          ]
         };
       }
+
+      // Warning at 80% capacity
+      const warningThreshold = Math.floor(maxListings * 0.8);
+      const isNearLimit = currentCount >= warningThreshold;
 
       return { 
         canCreate: true, 
         currentCount, 
-        maxAllowed: maxListings 
+        maxAllowed: maxListings,
+        isNearLimit,
+        warningMessage: isNearLimit 
+          ? `Attention : ${currentCount}/${maxListings} annonces utilisées (${Math.round((currentCount/maxListings) * 100)}%)`
+          : undefined,
+        suggestedActions: isNearLimit ? [
+          "Considérer une mise à niveau vers un plan supérieur",
+          "Optimiser vos annonces actuelles"
+        ] : undefined
       };
     } catch (error) {
       console.error('Error checking listing limits:', error);
@@ -216,18 +286,39 @@ export const useBilling = () => {
   const canCreateOrders = async () => {
     if (!user) return { canCreate: false, reason: 'Utilisateur non connecté' };
     
-    // Check if trial has expired for breeders
-    if (isTrialExpired()) {
+    // Check if trial has expired but within grace period
+    if (isTrialExpired() && !isWithinGracePeriod()) {
       return { 
         canCreate: false, 
         reason: 'Votre période d\'essai de 3 mois a expiré. Veuillez souscrire à un plan payant pour continuer.',
-        isTrialExpired: true
+        isTrialExpired: true,
+        suggestedActions: [
+          "Souscrire à un plan payant",
+          "Contacter le support"
+        ]
+      };
+    }
+
+    // Grace period - limited functionality
+    if (isTrialExpired() && isWithinGracePeriod()) {
+      const graceDays = getGraceDaysRemaining();
+      return {
+        canCreate: true,
+        isGracePeriod: true,
+        graceDaysRemaining: graceDays,
+        reason: `Période de grâce : ${graceDays} jour(s) restant(s). Fonctionnalités limitées.`,
+        suggestedActions: ["Souscrire rapidement à un plan payant"]
       };
     }
     
-    // If no active subscription, allow basic usage (could be adjusted)
+    // If no active subscription, allow basic usage with limitations
     if (!hasActiveSubscription() || !currentPlan) {
-      return { canCreate: true }; // Allow orders even without subscription
+      return { 
+        canCreate: true, 
+        isLimitedMode: true,
+        reason: 'Mode limité : 5 commandes par mois maximum sans abonnement',
+        suggestedActions: ["Souscrire pour des commandes illimitées"]
+      };
     }
 
     try {
@@ -244,22 +335,40 @@ export const useBilling = () => {
 
       // -1 means unlimited
       if (maxOrders === -1) {
-        return { canCreate: true };
+        return { canCreate: true, currentCount, isUnlimited: true };
       }
 
+      // At limit
       if (currentCount >= maxOrders) {
         return { 
           canCreate: false, 
           reason: `Limite mensuelle atteinte (${currentCount}/${maxOrders} commandes)`,
           currentCount,
-          maxAllowed: maxOrders
+          maxAllowed: maxOrders,
+          isAtLimit: true,
+          suggestedActions: [
+            "Attendre le renouvellement mensuel",
+            "Passer au plan supérieur",
+            "Optimiser vos commandes existantes"
+          ]
         };
       }
+
+      // Warning at 80% capacity
+      const warningThreshold = Math.floor(maxOrders * 0.8);
+      const isNearLimit = currentCount >= warningThreshold;
 
       return { 
         canCreate: true, 
         currentCount, 
-        maxAllowed: maxOrders 
+        maxAllowed: maxOrders,
+        isNearLimit,
+        warningMessage: isNearLimit 
+          ? `Attention : ${currentCount}/${maxOrders} commandes utilisées ce mois (${Math.round((currentCount/maxOrders) * 100)}%)`
+          : undefined,
+        suggestedActions: isNearLimit ? [
+          "Considérer une mise à niveau vers un plan supérieur"
+        ] : undefined
       };
     } catch (error) {
       console.error('Error checking order limits:', error);
@@ -297,6 +406,8 @@ export const useBilling = () => {
     cancelSubscription,
     isTrialExpired,
     getTrialDaysRemaining,
-    isOnTrialPlan
+    isOnTrialPlan,
+    isWithinGracePeriod,
+    getGraceDaysRemaining
   };
 };

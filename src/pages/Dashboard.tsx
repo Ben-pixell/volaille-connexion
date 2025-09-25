@@ -30,6 +30,7 @@ import { AppSidebar } from "@/components/AppSidebar";
 import AppHeader from "@/components/AppHeader";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TrialStatus } from "@/components/TrialStatus";
+import { UsageLimitsCard } from "@/components/UsageLimitsCard";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -307,6 +308,9 @@ const Dashboard = () => {
                   </Card>
                 )}
                 <TrialStatus />
+                
+                {/* Carte d'utilisation des limites */}
+                <UsageLimitsCard />
                 <div className={`grid grid-cols-1 gap-4 sm:gap-6 ${isBreeder() ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}`}>
                   <Card className="gradient-card">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
