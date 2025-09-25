@@ -13,6 +13,7 @@ import Reviews from "./pages/Reviews";
 import Profile from "./pages/Profile";
 import Admin from "./pages/Admin";
 import { SecuritySettings } from "./pages/SecuritySettings";
+import { Auth } from "./pages/Auth";
 
 const queryClient = new QueryClient();
 
@@ -24,6 +25,7 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/auth" element={<Auth />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/messages" element={<Messages />} />
           <Route path="/payment-success" element={<PaymentSuccess />} />
