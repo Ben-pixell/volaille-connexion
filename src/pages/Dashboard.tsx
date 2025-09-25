@@ -16,7 +16,7 @@ import { useOrders } from "@/hooks/useOrders";
 import { useMessaging } from "@/hooks/useMessaging";
 import { useBilling } from "@/hooks/useBilling";
 import { useUserRoles } from "@/hooks/useUserRoles";
-import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare, MessageCircle, ArrowLeft, MapPin, Search, RotateCcw, CheckCircle, XCircle, Truck, Clock, Check } from "lucide-react";
+import { Building2, Package, ShoppingCart, Users, Plus, Settings, MessageSquare, MessageCircle, ArrowLeft, MapPin, Search, RotateCcw, CheckCircle, XCircle, Truck, Clock, Check, Crown } from "lucide-react";
 import { toast } from "sonner";
 import NotificationCenter from "@/components/NotificationCenter";
 import SubscriptionPlans from "@/components/SubscriptionPlans";
@@ -257,6 +257,55 @@ const Dashboard = () => {
 
               {/* Vue d'ensemble */}
               <TabsContent value="overview" className="space-y-4 sm:space-y-6">
+                {/* Statut d'abonnement pour les éleveurs */}
+                {isBreeder() && (
+                  <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-secondary/5">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Crown className="h-5 w-5 text-primary" />
+                        Statut d'abonnement
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      {hasActiveSubscription() ? (
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium text-green-600">Plan actif : {subscription?.plan}</p>
+                            <p className="text-sm text-muted-foreground">
+                              Expire le : {subscription?.current_period_end 
+                                ? new Date(subscription.current_period_end).toLocaleDateString('fr-FR') 
+                                : 'N/A'}
+                            </p>
+                          </div>
+                          <Badge variant="default" className="bg-green-100 text-green-800">
+                            Actif
+                          </Badge>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium text-orange-600">Aucun abonnement actif</p>
+                            <p className="text-sm text-muted-foreground">
+                              Souscrivez à un plan pour accéder à toutes les fonctionnalités
+                            </p>
+                          </div>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => {
+                              const params = new URLSearchParams(window.location.search);
+                              params.set('tab', 'billing');
+                              window.history.pushState({}, '', `/dashboard?${params.toString()}`);
+                              window.dispatchEvent(new PopStateEvent('popstate'));
+                            }}
+                          >
+                            Voir les plans
+                          </Button>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
                 <TrialStatus />
                 <div className={`grid grid-cols-1 gap-4 sm:gap-6 ${isBreeder() ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}`}>
                   <Card className="gradient-card">
