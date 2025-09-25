@@ -37,7 +37,8 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
     full_name: "",
     city: "",
     farm_name: "",
-    buyer_type: ""
+    buyer_type: "",
+    whatsapp_phone: ""
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -58,7 +59,7 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
     }
 
     if (!isLogin) {
-      if (!formData.full_name || !formData.city) {
+      if (!formData.full_name || !formData.city || !formData.whatsapp_phone) {
         toast({
           title: "Champs requis",
           description: "Veuillez remplir tous les champs obligatoires",
@@ -118,6 +119,7 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
           username: formData.full_name,
           full_name: formData.full_name,
           city: formData.city,
+          whatsapp_phone: formData.whatsapp_phone,
           user_type: userType,
           farm_name: userType === "breeder" ? formData.farm_name : undefined,
           buyer_type: userType === "buyer" ? formData.buyer_type : undefined,
@@ -147,7 +149,8 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
       full_name: "",
       city: "",
       farm_name: "",
-      buyer_type: ""
+      buyer_type: "",
+      whatsapp_phone: ""
     });
     setPasswordStrength(0);
     setShowPassword(false);
@@ -232,6 +235,16 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
                         name="city"
                         placeholder="Abidjan"
                         value={formData.city}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="whatsapp_phone">Numéro WhatsApp</Label>
+                      <Input
+                        id="whatsapp_phone"
+                        name="whatsapp_phone"
+                        placeholder="+225 0759934543"
+                        value={formData.whatsapp_phone}
                         onChange={handleInputChange}
                       />
                     </div>
@@ -397,6 +410,16 @@ export const AuthModal = ({ isOpen, onClose, defaultTab = "buyer" }: AuthModalPr
                         name="city"
                         placeholder="Abidjan"
                         value={formData.city}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="whatsapp_phone_buyer">Numéro WhatsApp</Label>
+                      <Input
+                        id="whatsapp_phone_buyer"
+                        name="whatsapp_phone"
+                        placeholder="+225 0759934543"
+                        value={formData.whatsapp_phone}
                         onChange={handleInputChange}
                       />
                     </div>
