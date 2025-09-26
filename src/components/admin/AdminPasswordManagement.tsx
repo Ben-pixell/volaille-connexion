@@ -108,18 +108,21 @@ export const AdminPasswordManagement = () => {
 
   const fetchSecurityEvents = async () => {
     try {
-      // Récupérer tous les événements d'audit récents pour l'historique de sécurité
+      // Récupérer les événements d'audit avec les vraies adresses email
       const { data, error } = await supabase
         .from('audit_logs')
-        .select('*')
+        .select(`
+          *,
+          profiles!inner(email, username, full_name)
+        `)
         .order('created_at', { ascending: false })
         .limit(10);
 
       if (error) throw error;
 
-      const formattedEvents: SecurityEvent[] = data?.map(event => ({
+      const formattedEvents: SecurityEvent[] = data?.map((event: any) => ({
         id: event.id,
-        user_email: `user-${event.user_id?.substring(0, 8)}@example.com`,
+        user_email: event.profiles?.email || `${event.profiles?.username || 'utilisateur'}@inconnu.com`,
         event_type: event.action_type,
         description: typeof event.metadata === 'object' && event.metadata && 'description' in event.metadata 
           ? String(event.metadata.description) 
@@ -131,17 +134,32 @@ export const AdminPasswordManagement = () => {
       setSecurityEvents(formattedEvents);
     } catch (error: any) {
       console.error('Erreur lors du chargement des événements:', error);
-      // Fallback sur les données simulées
-      const mockEvents: SecurityEvent[] = [
-        {
-          id: '1',
-          user_email: 'user@example.com',
-          event_type: 'password_reset_requested',
-          description: 'Demande de réinitialisation de mot de passe',
-          timestamp: new Date().toISOString(),
-        }
-      ];
-      setSecurityEvents(mockEvents);
+      // Fallback: essayer sans le join si ça échoue
+      try {
+        const { data: simpleData, error: simpleError } = await supabase
+          .from('audit_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(10);
+
+        if (simpleError) throw simpleError;
+
+        const fallbackEvents: SecurityEvent[] = simpleData?.map(event => ({
+          id: event.id,
+          user_email: `Utilisateur ${event.user_id?.substring(0, 8) || 'inconnu'}`,
+          event_type: event.action_type,
+          description: typeof event.metadata === 'object' && event.metadata && 'description' in event.metadata 
+            ? String(event.metadata.description) 
+            : event.action_type,
+          timestamp: event.created_at,
+          ip_address: event.ip_address ? String(event.ip_address) : undefined
+        })) || [];
+
+        setSecurityEvents(fallbackEvents);
+      } catch (fallbackError: any) {
+        console.error('Erreur fallback:', fallbackError);
+        setSecurityEvents([]);
+      }
     }
   };
 
