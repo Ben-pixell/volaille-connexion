@@ -6,7 +6,7 @@ import { RefreshCw, Download, Database, TrendingUp } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface AdminActionsProps {
-  onRefresh: () => Promise<void>;
+  onRefresh: (() => Promise<void>) & { exportData?: () => Promise<any> };
   totalOrders: number;
   problemOrders: number;
   totalCorrections: number;
@@ -40,12 +40,10 @@ export const AdminActions = ({
     }
   };
 
-  const exportData = () => {
-    // Fonctionnalité d'export pour plus tard
-    toast({
-      title: "Export",
-      description: "Fonctionnalité d'export bientôt disponible"
-    });
+  const exportData = async () => {
+    if (typeof onRefresh.exportData === 'function') {
+      await onRefresh.exportData();
+    }
   };
 
   return (

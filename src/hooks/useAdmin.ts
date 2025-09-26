@@ -190,11 +190,92 @@ export const useAdmin = () => {
     }
   }, [user]);
 
+  const exportData = async () => {
+    try {
+      // Fetch comprehensive data for export
+      const [ordersRes, usersRes, listingsRes, orgsRes, correctionsRes] = await Promise.all([
+        supabase.from('orders').select('*'),
+        supabase.rpc('admin_list_users', { limit_count: 1000 }),
+        supabase.from('listings').select('*'),
+        supabase.from('organizations').select('*'),
+        supabase.from('admin_corrections').select('*')
+      ]);
+
+      if (ordersRes.error) throw ordersRes.error;
+      if (usersRes.error) throw usersRes.error;
+      if (listingsRes.error) throw listingsRes.error;
+      if (orgsRes.error) throw orgsRes.error;
+      if (correctionsRes.error) throw correctionsRes.error;
+
+      // Convert data to CSV
+      const convertToCSV = (data: any[], filename: string) => {
+        if (!data.length) return null;
+        
+        const headers = Object.keys(data[0]).join(',');
+        const rows = data.map(row => 
+          Object.values(row).map(value => 
+            typeof value === 'string' && value.includes(',') ? `"${value}"` : value
+          ).join(',')
+        );
+        
+        return {
+          filename: `${filename}_${new Date().toISOString().split('T')[0]}.csv`,
+          content: [headers, ...rows].join('\n')
+        };
+      };
+
+      // Generate CSV files
+      const files = [
+        convertToCSV(ordersRes.data || [], 'orders'),
+        convertToCSV(usersRes.data || [], 'users'),
+        convertToCSV(listingsRes.data || [], 'listings'),
+        convertToCSV(orgsRes.data || [], 'organizations'),
+        convertToCSV(correctionsRes.data || [], 'corrections')
+      ].filter(Boolean);
+
+      // Create and download ZIP file
+      const JSZip = await import('jszip');
+      const zip = new JSZip.default();
+      
+      files.forEach(file => {
+        if (file) {
+          zip.file(file.filename, file.content);
+        }
+      });
+
+      const content = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(content);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `admin_export_${new Date().toISOString().split('T')[0]}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      toast({
+        title: "Export réussi",
+        description: "Les données ont été exportées avec succès"
+      });
+
+      return { success: true };
+    } catch (error: any) {
+      console.error('Export error:', error);
+      toast({
+        title: "Erreur d'export",
+        description: error.message || "Impossible d'exporter les données",
+        variant: "destructive"
+      });
+      return { success: false, error: error.message };
+    }
+  };
+
   return {
     orders,
     corrections,
     loading,
     correctOrder,
+    exportData,
     refetch: () => Promise.all([fetchAdminOrders(), fetchCorrections()])
   };
 };

@@ -22,7 +22,7 @@ const Admin = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { isAdmin, loading: roleLoading } = useUserRoles();
-  const { orders, corrections, loading, refetch } = useAdmin();
+  const { orders, corrections, loading, refetch, exportData } = useAdmin();
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [correctionModalOpen, setCorrectionModalOpen] = useState(false);
 
@@ -61,6 +61,9 @@ const Admin = () => {
   const handleRefresh = async () => {
     await refetch();
   };
+
+  // Extend the refresh function to include exportData
+  const refreshWithExport = Object.assign(handleRefresh, { exportData });
 
   return (
     <div className="min-h-screen bg-background">
@@ -139,7 +142,7 @@ const Admin = () => {
 
         {/* Actions d'administration */}
         <AdminActions
-          onRefresh={handleRefresh}
+          onRefresh={refreshWithExport}
           totalOrders={orders.length}
           problemOrders={problemOrders.length}
           totalCorrections={totalCorrections}
