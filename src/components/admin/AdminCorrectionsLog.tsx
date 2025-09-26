@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import {
   Table,
   TableBody,
@@ -14,10 +15,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { FileText, Clock, Eye, Download, RefreshCw, Search, Filter } from 'lucide-react';
+import { FileText, Clock, Eye, Download, RefreshCw, Search, Filter, FileSpreadsheet, FileImage, ChevronDown } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
+import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
 import type { AdminCorrection } from '@/hooks/useAdmin';
 
 interface AdminCorrectionsLogProps {
@@ -89,8 +92,128 @@ export const AdminCorrectionsLog = ({ corrections, onRefresh, loading }: AdminCo
     document.body.removeChild(link);
 
     toast({
-      title: 'Export réussi',
+      title: 'Export CSV réussi',
       description: 'Le journal des corrections a été exporté en CSV'
+    });
+  };
+
+  const exportToExcel = () => {
+    const data = filteredCorrections.map(correction => ({
+      Date: format(new Date(correction.created_at), 'dd/MM/yyyy HH:mm:ss'),
+      Commande: correction.order_id.slice(0, 8),
+      Type: getCorrectionTypeBadge(correction.correction_type).label,
+      Raison: correction.reason,
+      Modifications: formatChanges(correction.previous_values, correction.new_values),
+      Commentaire: correction.internal_comment || '',
+      'ID Complet': correction.order_id,
+      'Valeurs Précédentes': JSON.stringify(correction.previous_values),
+      'Nouvelles Valeurs': JSON.stringify(correction.new_values)
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Corrections');
+    
+    // Ajuster la largeur des colonnes
+    const colWidths = [
+      { wch: 20 }, // Date
+      { wch: 15 }, // Commande
+      { wch: 25 }, // Type
+      { wch: 40 }, // Raison
+      { wch: 40 }, // Modifications
+      { wch: 30 }, // Commentaire
+      { wch: 40 }, // ID Complet
+      { wch: 50 }, // Valeurs Précédentes
+      { wch: 50 }  // Nouvelles Valeurs
+    ];
+    ws['!cols'] = colWidths;
+
+    XLSX.writeFile(wb, `corrections_${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
+
+    toast({
+      title: 'Export Excel réussi',
+      description: 'Le journal des corrections a été exporté en Excel'
+    });
+  };
+
+  const exportToPDF = () => {
+    const pdf = new jsPDF('l', 'mm', 'a4'); // Format paysage
+    
+    // Titre
+    pdf.setFontSize(16);
+    pdf.text('Journal des Corrections Administratives', 20, 20);
+    
+    // Date de génération
+    pdf.setFontSize(10);
+    pdf.text(`Généré le ${format(new Date(), 'dd/MM/yyyy à HH:mm')}`, 20, 30);
+    pdf.text(`${filteredCorrections.length} correction(s) exportée(s)`, 20, 36);
+    
+    // En-têtes du tableau
+    let yPos = 50;
+    const headers = ['Date', 'Commande', 'Type', 'Raison'];
+    const colWidths = [40, 25, 50, 150];
+    let xPos = 20;
+    
+    pdf.setFontSize(8);
+    pdf.setFont('helvetica', 'bold');
+    headers.forEach((header, index) => {
+      pdf.text(header, xPos, yPos);
+      xPos += colWidths[index];
+    });
+    
+    // Ligne de séparation
+    yPos += 5;
+    pdf.line(20, yPos, 285, yPos);
+    yPos += 5;
+    
+    // Données
+    pdf.setFont('helvetica', 'normal');
+    filteredCorrections.forEach((correction, index) => {
+      if (yPos > 190) { // Nouvelle page si nécessaire
+        pdf.addPage();
+        yPos = 20;
+        
+        // Répéter les en-têtes
+        pdf.setFont('helvetica', 'bold');
+        xPos = 20;
+        headers.forEach((header, index) => {
+          pdf.text(header, xPos, yPos);
+          xPos += colWidths[index];
+        });
+        yPos += 5;
+        pdf.line(20, yPos, 285, yPos);
+        yPos += 5;
+        pdf.setFont('helvetica', 'normal');
+      }
+      
+      xPos = 20;
+      const rowData = [
+        format(new Date(correction.created_at), 'dd/MM/yy HH:mm'),
+        correction.order_id.slice(0, 8),
+        getCorrectionTypeBadge(correction.correction_type).label,
+        correction.reason.length > 60 ? correction.reason.slice(0, 60) + '...' : correction.reason
+      ];
+      
+      rowData.forEach((data, colIndex) => {
+        pdf.text(data, xPos, yPos);
+        xPos += colWidths[colIndex];
+      });
+      
+      yPos += 6;
+      
+      // Ligne de séparation légère
+      if ((index + 1) % 5 === 0) {
+        pdf.setDrawColor(200, 200, 200);
+        pdf.line(20, yPos, 285, yPos);
+        yPos += 2;
+      }
+    });
+    
+    pdf.save(`corrections_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
+
+    toast({
+      title: 'Export PDF réussi',
+      description: 'Le journal des corrections a été exporté en PDF'
     });
   };
 
@@ -246,15 +369,40 @@ export const AdminCorrectionsLog = ({ corrections, onRefresh, loading }: AdminCo
                 <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
                 Actualiser
               </Button>
-              <Button 
-                onClick={exportToCSV} 
-                variant="outline" 
-                disabled={corrections.length === 0}
-                title={corrections.length === 0 ? 'Aucune correction à exporter' : `Exporter ${filteredCorrections.length} correction(s)`}
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Export {filteredCorrections.length > 0 && filteredCorrections.length !== corrections.length ? `(${filteredCorrections.length})` : ''}
-              </Button>
+              
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button 
+                    variant="outline" 
+                    disabled={corrections.length === 0}
+                    className="min-w-[120px]"
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Export
+                    <ChevronDown className="w-4 h-4 ml-2" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={exportToCSV} disabled={corrections.length === 0}>
+                    <FileText className="w-4 h-4 mr-2" />
+                    Export CSV
+                    {filteredCorrections.length > 0 && filteredCorrections.length !== corrections.length && 
+                      ` (${filteredCorrections.length})`}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={exportToExcel} disabled={corrections.length === 0}>
+                    <FileSpreadsheet className="w-4 h-4 mr-2" />
+                    Export Excel
+                    {filteredCorrections.length > 0 && filteredCorrections.length !== corrections.length && 
+                      ` (${filteredCorrections.length})`}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={exportToPDF} disabled={corrections.length === 0}>
+                    <FileImage className="w-4 h-4 mr-2" />
+                    Export PDF
+                    {filteredCorrections.length > 0 && filteredCorrections.length !== corrections.length && 
+                      ` (${filteredCorrections.length})`}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </CardContent>
