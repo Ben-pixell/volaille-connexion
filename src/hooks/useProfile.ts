@@ -25,23 +25,16 @@ export const useProfile = () => {
         .from('profiles')
         .select('*')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
 
-      if (error && error.code !== 'PGRST116') {
-        throw error;
+      if (error) {
+        console.error('Error fetching profile:', error);
+        return;
       }
 
       setProfile(data);
     } catch (error: any) {
       console.error('Error fetching profile:', error);
-      // Ne pas afficher d'erreur si l'utilisateur n'est plus connecté
-      if (user) {
-        toast({
-          title: "Erreur de profil",
-          description: "Impossible de charger le profil",
-          variant: "destructive"
-        });
-      }
     } finally {
       setLoading(false);
     }
