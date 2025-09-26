@@ -182,6 +182,7 @@ const Admin = () => {
             <AdminOrdersTable 
               orders={orders} 
               onCorrectOrder={handleCorrectOrder}
+              onRefresh={handleRefresh}
             />
           </TabsContent>
 

@@ -22,10 +22,13 @@ import { fr } from 'date-fns/locale';
 import { useState } from 'react';
 import type { AdminOrder } from '@/hooks/useAdmin';
 import { OrderDetailsModal } from './OrderDetailsModal';
+import { OrderHistoryModal } from './OrderHistoryModal';
+import { useOrderManagement } from '@/hooks/useOrderManagement';
 
 interface AdminOrdersTableProps {
   orders: AdminOrder[];
   onCorrectOrder: (order: AdminOrder) => void;
+  onRefresh?: () => void;
 }
 
 const getStatusBadge = (status: string) => {
@@ -67,9 +70,12 @@ const getIssueBadge = (issue: string | null) => {
   return <Badge variant={config.variant}>{config.label}</Badge>;
 };
 
-export const AdminOrdersTable = ({ orders, onCorrectOrder }: AdminOrdersTableProps) => {
+export const AdminOrdersTable = ({ orders, onCorrectOrder, onRefresh }: AdminOrdersTableProps) => {
   const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
+  const [historyOrder, setHistoryOrder] = useState<AdminOrder | null>(null);
+  const { updateOrderStatus, loading } = useOrderManagement();
 
   const handleViewDetails = (order: AdminOrder) => {
     setSelectedOrder(order);
@@ -79,6 +85,23 @@ export const AdminOrdersTable = ({ orders, onCorrectOrder }: AdminOrdersTablePro
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setSelectedOrder(null);
+  };
+
+  const handleViewHistory = (order: AdminOrder) => {
+    setHistoryOrder(order);
+    setIsHistoryModalOpen(true);
+  };
+
+  const handleCloseHistoryModal = () => {
+    setIsHistoryModalOpen(false);
+    setHistoryOrder(null);
+  };
+
+  const handleStatusChange = async (order: AdminOrder, newStatus: 'pending' | 'accepted' | 'delivered' | 'received' | 'cancelled') => {
+    const success = await updateOrderStatus(order.id, newStatus, `Changement rapide par admin`);
+    if (success && onRefresh) {
+      onRefresh();
+    }
   };
 
   return (
@@ -189,28 +212,44 @@ export const AdminOrdersTable = ({ orders, onCorrectOrder }: AdminOrdersTablePro
                             Modifier statut
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem>
+                          <DropdownMenuItem 
+                            onClick={() => handleStatusChange(order, 'pending')}
+                            disabled={loading || order.status === 'pending'}
+                          >
                             <Clock className="h-4 w-4 mr-2" />
                             Marquer en attente
                           </DropdownMenuItem>
-                          <DropdownMenuItem>
+                          <DropdownMenuItem 
+                            onClick={() => handleStatusChange(order, 'accepted')}
+                            disabled={loading || order.status === 'accepted'}
+                          >
                             <CheckCircle className="h-4 w-4 mr-2" />
                             Marquer acceptée
                           </DropdownMenuItem>
-                          <DropdownMenuItem>
+                          <DropdownMenuItem 
+                            onClick={() => handleStatusChange(order, 'delivered')}
+                            disabled={loading || order.status === 'delivered'}
+                          >
                             <Truck className="h-4 w-4 mr-2" />
                             Marquer livrée
                           </DropdownMenuItem>
-                          <DropdownMenuItem>
+                          <DropdownMenuItem 
+                            onClick={() => handleStatusChange(order, 'received')}
+                            disabled={loading || order.status === 'received'}
+                          >
                             <RefreshCw className="h-4 w-4 mr-2" />
                             Marquer reçue
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem className="text-red-600">
+                          <DropdownMenuItem 
+                            onClick={() => handleStatusChange(order, 'cancelled')}
+                            disabled={loading || order.status === 'cancelled'}
+                            className="text-red-600"
+                          >
                             <X className="h-4 w-4 mr-2" />
                             Annuler commande
                           </DropdownMenuItem>
-                          <DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleViewHistory(order)}>
                             <Calendar className="h-4 w-4 mr-2" />
                             Voir historique
                           </DropdownMenuItem>
@@ -235,6 +274,12 @@ export const AdminOrdersTable = ({ orders, onCorrectOrder }: AdminOrdersTablePro
         order={selectedOrder}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
+      />
+
+      <OrderHistoryModal 
+        order={historyOrder}
+        isOpen={isHistoryModalOpen}
+        onClose={handleCloseHistoryModal}
       />
     </Card>
   );
