@@ -108,12 +108,17 @@ export const AdminPasswordManagement = () => {
 
   const fetchSecurityEvents = async () => {
     try {
-      // Récupérer les événements d'audit avec les vraies adresses email
+      // Récupérer les événements d'audit avec les informations utilisateur
       const { data, error } = await supabase
         .from('audit_logs')
         .select(`
-          *,
-          profiles!inner(email, username, full_name)
+          id,
+          user_id,
+          action_type,
+          created_at,
+          ip_address,
+          metadata,
+          profiles(email, username, full_name)
         `)
         .order('created_at', { ascending: false })
         .limit(10);
@@ -122,7 +127,7 @@ export const AdminPasswordManagement = () => {
 
       const formattedEvents: SecurityEvent[] = data?.map((event: any) => ({
         id: event.id,
-        user_email: event.profiles?.email || `${event.profiles?.username || 'utilisateur'}@inconnu.com`,
+        user_email: event.profiles?.email || event.profiles?.username || `Utilisateur ${event.user_id?.substring(0, 8) || 'système'}`,
         event_type: event.action_type,
         description: typeof event.metadata === 'object' && event.metadata && 'description' in event.metadata 
           ? String(event.metadata.description) 
