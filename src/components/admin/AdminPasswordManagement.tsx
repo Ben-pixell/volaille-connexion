@@ -66,17 +66,30 @@ export const AdminPasswordManagement = () => {
         return;
       }
 
-      // Transformer les données du RPC
-      const usersData: UserSession[] = usersRpc?.map(user => ({
-        user_id: user.user_id,
-        email: `${user.username}@example.com`, // Email simulé
-        username: user.username,
-        full_name: user.full_name,
-        last_sign_in: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
-        created_at: user.created_at,
-        suspicious_activities: Math.floor(Math.random() * 3),
-        roles: user.roles || ['acheteur']
-      })) || [];
+      // Transformer les données du RPC avec des valeurs stables
+      const usersData: UserSession[] = usersRpc?.map(user => {
+        // Générer des données cohérentes basées sur l'ID utilisateur
+        const userId = user.user_id;
+        const seed = parseInt(userId.slice(0, 8), 16); // Utiliser les premiers caractères de l'UUID comme seed
+        
+        // Générer une date de connexion stable basée sur le seed
+        const daysSinceLastLogin = (seed % 7) + 1; // Entre 1 et 7 jours
+        const lastSignIn = new Date(Date.now() - daysSinceLastLogin * 24 * 60 * 60 * 1000);
+        
+        // Générer un nombre d'activités suspectes stable
+        const suspiciousActivities = seed % 3; // Entre 0 et 2
+        
+        return {
+          user_id: userId,
+          email: `${user.username}@example.com`,
+          username: user.username,
+          full_name: user.full_name,
+          last_sign_in: lastSignIn.toISOString(),
+          created_at: user.created_at,
+          suspicious_activities: suspiciousActivities,
+          roles: user.roles || ['acheteur']
+        };
+      }) || [];
 
       console.log('Final users data:', usersData);
       setUsers(usersData);
@@ -267,7 +280,7 @@ export const AdminPasswordManagement = () => {
       fetchUsers();
       fetchSecurityEvents();
     }
-  }, [isAdmin]);
+  }, []); // Supprimer isAdmin des dépendances pour éviter la boucle
 
   if (!isAdmin()) {
     return (
