@@ -855,6 +855,42 @@ export type Database = {
         }
         Relationships: []
       }
+      security_events: {
+        Row: {
+          admin_id: string | null
+          created_at: string
+          description: string
+          event_type: string
+          id: string
+          ip_address: unknown | null
+          metadata: Json | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          admin_id?: string | null
+          created_at?: string
+          description: string
+          event_type: string
+          id?: string
+          ip_address?: unknown | null
+          metadata?: Json | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          admin_id?: string | null
+          created_at?: string
+          description?: string
+          event_type?: string
+          id?: string
+          ip_address?: unknown | null
+          metadata?: Json | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       stock_alerts: {
         Row: {
           alert_type: string
@@ -1197,6 +1233,7 @@ export type Database = {
         Args: { limit_count?: number }
         Returns: {
           created_at: string
+          email: string
           full_name: string
           roles: Database["public"]["Enums"]["app_role"][]
           user_id: string
@@ -1345,12 +1382,26 @@ export type Database = {
         Args: { p_lift_reason?: string; p_user_id: string }
         Returns: Json
       }
+      log_security_event: {
+        Args: {
+          p_description: string
+          p_event_type: string
+          p_ip_address?: unknown
+          p_metadata?: Json
+          p_user_id: string
+        }
+        Returns: string
+      }
       promote_to_admin: {
         Args: { user_email: string }
         Returns: Json
       }
       promote_to_breeder: {
         Args: { user_email: string }
+        Returns: Json
+      }
+      revoke_user_sessions: {
+        Args: { p_reason?: string; p_user_id: string }
         Returns: Json
       }
       suspend_user: {

@@ -81,7 +81,7 @@ export const AdminPasswordManagement = () => {
         
         return {
           user_id: userId,
-          email: `${user.username}@example.com`,
+          email: user.email || `${user.username}@example.com`, // Utiliser l'email réel ou fallback
           username: user.username,
           full_name: user.full_name,
           last_sign_in: lastSignIn.toISOString(),
