@@ -17,7 +17,7 @@ export const Auth = () => {
     <div className="min-h-screen flex items-center justify-center bg-background">
       <AuthModal 
         isOpen={true} 
-        onClose={() => navigate('/')}
+        onClose={() => navigate('/dashboard')}
       />
     </div>
   );
