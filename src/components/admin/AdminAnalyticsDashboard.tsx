@@ -3,16 +3,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   LineChart, Line, PieChart, Pie, Cell, Area, AreaChart
 } from 'recharts';
 import { 
   TrendingUp, Users, Package, ShoppingCart, Star, 
-  DollarSign, Activity, Calendar, Download, RefreshCw 
+  DollarSign, Activity, Calendar, Download, RefreshCw, ChevronDown 
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import jsPDF from 'jspdf';
+import * as XLSX from 'xlsx';
 
 interface AnalyticsData {
   totalUsers: number;
@@ -158,104 +161,227 @@ export const AdminAnalyticsDashboard = () => {
     }
   };
 
-  const exportData = async () => {
+  const exportData = async (format: 'csv' | 'pdf' | 'excel') => {
     if (!data) return;
     
     try {
       toast({
         title: 'Export en cours',
-        description: 'Génération du rapport analytics...'
+        description: `Génération du rapport ${format.toUpperCase()}...`
       });
 
-      // Préparer les données pour l'export
-      const reportData = {
-        metadata: {
-          exportDate: new Date().toISOString(),
-          timeRange: timeRange,
-          generatedBy: 'Admin Analytics Dashboard'
-        },
-        summary: {
-          totalUsers: data.totalUsers,
-          totalOrganizations: data.totalOrganizations,
-          totalListings: data.totalListings,
-          totalOrders: data.totalOrders,
-          totalRevenue: data.totalRevenue,
-          avgRating: data.avgRating,
-          monthlyGrowth: data.monthlyGrowth
-        },
-        ordersByStatus: data.ordersByStatus,
-        monthlyStats: data.monthlyStats,
-        topOrganizations: data.topOrganizations,
-        usersByRole: data.usersByRole
-      };
+      const timestamp = new Date().toISOString().split('T')[0];
+      const filename = `analytics-report-${timestamp}`;
 
-      // Créer le CSV
-      const csvContent = [
-        // En-tête du rapport
-        `Rapport Analytics - ${new Date().toLocaleDateString('fr-FR')}`,
-        `Période: ${timeRange}`,
-        '',
-        // Résumé exécutif
-        'RÉSUMÉ EXÉCUTIF',
-        'Métrique,Valeur',
-        `Utilisateurs totaux,${data.totalUsers}`,
-        `Organisations totales,${data.totalOrganizations}`,
-        `Annonces totales,${data.totalListings}`,
-        `Commandes totales,${data.totalOrders}`,
-        `Chiffre d'affaires total,${data.totalRevenue} FCFA`,
-        `Note moyenne,${data.avgRating.toFixed(1)}/5`,
-        '',
-        // Croissance mensuelle
-        'CROISSANCE MENSUELLE',
-        'Métrique,Croissance (%)',
-        `Utilisateurs,${data.monthlyGrowth.users}%`,
-        `Commandes,${data.monthlyGrowth.orders}%`,
-        `Revenus,${data.monthlyGrowth.revenue}%`,
-        '',
-        // Statuts des commandes
-        'RÉPARTITION DES COMMANDES PAR STATUT',
-        'Statut,Nombre',
-        ...data.ordersByStatus.map(status => `${status.name},${status.value}`),
-        '',
-        // Évolution mensuelle
-        'ÉVOLUTION MENSUELLE',
-        'Mois,Utilisateurs,Commandes,Revenus (FCFA)',
-        ...data.monthlyStats.map(stat => `${stat.month},${stat.users},${stat.orders},${stat.revenue}`),
-        '',
-        // Top organisations
-        'TOP ORGANISATIONS',
-        'Nom,Commandes,Revenus (FCFA),Note',
-        ...data.topOrganizations.map(org => `${org.name},${org.orders},${org.revenue},${org.rating.toFixed(1)}`),
-        '',
-        // Répartition utilisateurs
-        'RÉPARTITION DES UTILISATEURS',
-        'Rôle,Nombre,Pourcentage',
-        ...data.usersByRole.map(role => `${role.role},${role.count},${role.percentage}%`)
-      ].join('\n');
-
-      // Créer et télécharger le fichier
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(blob);
-      link.setAttribute('href', url);
-      link.setAttribute('download', `analytics-report-${new Date().toISOString().split('T')[0]}.csv`);
-      link.style.visibility = 'hidden';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      switch (format) {
+        case 'csv':
+          await exportToCSV(filename);
+          break;
+        case 'pdf':
+          await exportToPDF(filename);
+          break;
+        case 'excel':
+          await exportToExcel(filename);
+          break;
+      }
 
       toast({
         title: 'Export terminé',
-        description: 'Le rapport analytics a été téléchargé avec succès'
+        description: `Le rapport ${format.toUpperCase()} a été téléchargé avec succès`
       });
     } catch (error: any) {
       toast({
         title: 'Erreur',
-        description: 'Impossible d\'exporter les données: ' + error.message,
+        description: `Impossible d'exporter les données: ${error.message}`,
         variant: 'destructive'
       });
     }
+  };
+
+  const exportToCSV = async (filename: string) => {
+    const csvContent = [
+      `Rapport Analytics - ${new Date().toLocaleDateString('fr-FR')}`,
+      `Période: ${timeRange}`,
+      '',
+      'RÉSUMÉ EXÉCUTIF',
+      'Métrique,Valeur',
+      `Utilisateurs totaux,${data!.totalUsers}`,
+      `Organisations totales,${data!.totalOrganizations}`,
+      `Annonces totales,${data!.totalListings}`,
+      `Commandes totales,${data!.totalOrders}`,
+      `Chiffre d'affaires total,${data!.totalRevenue} FCFA`,
+      `Note moyenne,${data!.avgRating.toFixed(1)}/5`,
+      '',
+      'CROISSANCE MENSUELLE',
+      'Métrique,Croissance (%)',
+      `Utilisateurs,${data!.monthlyGrowth.users}%`,
+      `Commandes,${data!.monthlyGrowth.orders}%`,
+      `Revenus,${data!.monthlyGrowth.revenue}%`,
+      '',
+      'RÉPARTITION DES COMMANDES PAR STATUT',
+      'Statut,Nombre',
+      ...data!.ordersByStatus.map(status => `${status.name},${status.value}`),
+      '',
+      'ÉVOLUTION MENSUELLE',
+      'Mois,Utilisateurs,Commandes,Revenus (FCFA)',
+      ...data!.monthlyStats.map(stat => `${stat.month},${stat.users},${stat.orders},${stat.revenue}`),
+      '',
+      'TOP ORGANISATIONS',
+      'Nom,Commandes,Revenus (FCFA),Note',
+      ...data!.topOrganizations.map(org => `${org.name},${org.orders},${org.revenue},${org.rating.toFixed(1)}`),
+      '',
+      'RÉPARTITION DES UTILISATEURS',
+      'Rôle,Nombre,Pourcentage',
+      ...data!.usersByRole.map(role => `${role.role},${role.count},${role.percentage}%`)
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    downloadFile(blob, `${filename}.csv`);
+  };
+
+  const exportToPDF = async (filename: string) => {
+    const pdf = new jsPDF();
+    let yPosition = 20;
+
+    // Titre
+    pdf.setFontSize(20);
+    pdf.text('Rapport Analytics', 20, yPosition);
+    yPosition += 10;
+    
+    pdf.setFontSize(12);
+    pdf.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, 20, yPosition);
+    yPosition += 5;
+    pdf.text(`Période: ${timeRange}`, 20, yPosition);
+    yPosition += 15;
+
+    // Résumé exécutif
+    pdf.setFontSize(16);
+    pdf.text('RÉSUMÉ EXÉCUTIF', 20, yPosition);
+    yPosition += 10;
+    
+    pdf.setFontSize(10);
+    const summaryData = [
+      `Utilisateurs totaux: ${data!.totalUsers.toLocaleString()}`,
+      `Organisations totales: ${data!.totalOrganizations.toLocaleString()}`,
+      `Annonces totales: ${data!.totalListings.toLocaleString()}`,
+      `Commandes totales: ${data!.totalOrders.toLocaleString()}`,
+      `Chiffre d'affaires: ${data!.totalRevenue.toLocaleString()} FCFA`,
+      `Note moyenne: ${data!.avgRating.toFixed(1)}/5`
+    ];
+    
+    summaryData.forEach(line => {
+      pdf.text(line, 20, yPosition);
+      yPosition += 7;
+    });
+    
+    yPosition += 10;
+
+    // Croissance mensuelle
+    pdf.setFontSize(16);
+    pdf.text('CROISSANCE MENSUELLE', 20, yPosition);
+    yPosition += 10;
+    
+    pdf.setFontSize(10);
+    pdf.text(`Utilisateurs: +${data!.monthlyGrowth.users}%`, 20, yPosition);
+    yPosition += 7;
+    pdf.text(`Commandes: +${data!.monthlyGrowth.orders}%`, 20, yPosition);
+    yPosition += 7;
+    pdf.text(`Revenus: +${data!.monthlyGrowth.revenue}%`, 20, yPosition);
+    yPosition += 15;
+
+    // Statuts des commandes
+    if (yPosition > 250) {
+      pdf.addPage();
+      yPosition = 20;
+    }
+    
+    pdf.setFontSize(16);
+    pdf.text('RÉPARTITION DES COMMANDES', 20, yPosition);
+    yPosition += 10;
+    
+    pdf.setFontSize(10);
+    data!.ordersByStatus.forEach(status => {
+      pdf.text(`${status.name}: ${status.value}`, 20, yPosition);
+      yPosition += 7;
+    });
+
+    const pdfBlob = pdf.output('blob');
+    downloadFile(pdfBlob, `${filename}.pdf`);
+  };
+
+  const exportToExcel = async (filename: string) => {
+    const workbook = XLSX.utils.book_new();
+
+    // Feuille de résumé
+    const summaryData = [
+      ['Rapport Analytics', ''],
+      ['Date', new Date().toLocaleDateString('fr-FR')],
+      ['Période', timeRange],
+      ['', ''],
+      ['RÉSUMÉ EXÉCUTIF', ''],
+      ['Utilisateurs totaux', data!.totalUsers],
+      ['Organisations totales', data!.totalOrganizations],
+      ['Annonces totales', data!.totalListings],
+      ['Commandes totales', data!.totalOrders],
+      ['Chiffre d\'affaires total', `${data!.totalRevenue} FCFA`],
+      ['Note moyenne', `${data!.avgRating.toFixed(1)}/5`],
+      ['', ''],
+      ['CROISSANCE MENSUELLE', ''],
+      ['Utilisateurs', `${data!.monthlyGrowth.users}%`],
+      ['Commandes', `${data!.monthlyGrowth.orders}%`],
+      ['Revenus', `${data!.monthlyGrowth.revenue}%`]
+    ];
+    
+    const summarySheet = XLSX.utils.aoa_to_sheet(summaryData);
+    XLSX.utils.book_append_sheet(workbook, summarySheet, 'Résumé');
+
+    // Feuille des statuts de commandes
+    const statusData = [
+      ['Statut', 'Nombre'],
+      ...data!.ordersByStatus.map(status => [status.name, status.value])
+    ];
+    const statusSheet = XLSX.utils.aoa_to_sheet(statusData);
+    XLSX.utils.book_append_sheet(workbook, statusSheet, 'Statuts Commandes');
+
+    // Feuille évolution mensuelle
+    const monthlyData = [
+      ['Mois', 'Utilisateurs', 'Commandes', 'Revenus (FCFA)'],
+      ...data!.monthlyStats.map(stat => [stat.month, stat.users, stat.orders, stat.revenue])
+    ];
+    const monthlySheet = XLSX.utils.aoa_to_sheet(monthlyData);
+    XLSX.utils.book_append_sheet(workbook, monthlySheet, 'Évolution Mensuelle');
+
+    // Feuille top organisations
+    const orgData = [
+      ['Nom', 'Commandes', 'Revenus (FCFA)', 'Note'],
+      ...data!.topOrganizations.map(org => [org.name, org.orders, org.revenue, org.rating.toFixed(1)])
+    ];
+    const orgSheet = XLSX.utils.aoa_to_sheet(orgData);
+    XLSX.utils.book_append_sheet(workbook, orgSheet, 'Top Organisations');
+
+    // Feuille répartition utilisateurs
+    const usersData = [
+      ['Rôle', 'Nombre', 'Pourcentage'],
+      ...data!.usersByRole.map(role => [role.role, role.count, `${role.percentage}%`])
+    ];
+    const usersSheet = XLSX.utils.aoa_to_sheet(usersData);
+    XLSX.utils.book_append_sheet(workbook, usersSheet, 'Répartition Utilisateurs');
+
+    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    downloadFile(blob, `${filename}.xlsx`);
+  };
+
+  const downloadFile = (blob: Blob, filename: string) => {
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const getGrowthColor = (growth: number) => {
@@ -319,10 +445,29 @@ export const AdminAnalyticsDashboard = () => {
             <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Actualiser
           </Button>
-          <Button onClick={exportData}>
-            <Download className="h-4 w-4 mr-2" />
-            Exporter
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button>
+                <Download className="h-4 w-4 mr-2" />
+                Exporter
+                <ChevronDown className="h-4 w-4 ml-2" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => exportData('csv')}>
+                <Download className="h-4 w-4 mr-2" />
+                Export CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportData('pdf')}>
+                <Download className="h-4 w-4 mr-2" />
+                Export PDF
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportData('excel')}>
+                <Download className="h-4 w-4 mr-2" />
+                Export Excel
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
