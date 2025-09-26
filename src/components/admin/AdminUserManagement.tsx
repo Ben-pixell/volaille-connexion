@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Table,
   TableBody,
@@ -20,41 +22,195 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { AlertCircle, UserPlus, Shield, Crown, MoreHorizontal, Eye, Ban, UserCheck, History, Mail } from 'lucide-react';
+import { AlertCircle, UserPlus, Shield, Crown, MoreHorizontal, Eye, Ban, UserCheck, History, Mail, Search, RefreshCw } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
+interface User {
+  user_id: string;
+  username: string;
+  full_name: string;
+  created_at: string;
+  roles: string[];
+}
+
+interface UserProfile {
+  user_id: string;
+  username: string;
+  full_name: string;
+  city: string;
+  whatsapp_phone?: string;
+  avatar_url?: string;
+  created_at: string;
+}
+
 export const AdminUserManagement = () => {
   const [breederEmail, setBreederEmail] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
-  const [loading, setLoading] = useState({ breeder: false, admin: false, firstAdmin: false });
+  const [loading, setLoading] = useState({ breeder: false, admin: false, firstAdmin: false, users: false, search: false });
   const [searchEmail, setSearchEmail] = useState('');
+  const [users, setUsers] = useState<User[]>([]);
+  const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
+  const [banReason, setBanReason] = useState('');
+  const [showBanDialog, setShowBanDialog] = useState(false);
+  const [showProfileDialog, setShowProfileDialog] = useState(false);
+  const [userToBan, setUserToBan] = useState<User | null>(null);
   const { toast } = useToast();
 
-  // Utilisateurs d'exemple pour la démonstration
-  const recentUsers = [
-    {
-      id: '1',
-      email: 'user1@example.com',
-      username: 'utilisateur1',
-      full_name: 'Jean Dupont',
-      roles: ['acheteur'],
-      created_at: new Date().toISOString(),
-      last_login: new Date().toISOString(),
-      status: 'active'
-    },
-    {
-      id: '2',
-      email: 'eleveur@example.com',
-      username: 'eleveur1',
-      full_name: 'Marie Martin',
-      roles: ['eleveur'],
-      created_at: new Date().toISOString(),
-      last_login: new Date().toISOString(),
-      status: 'active'
+  const fetchUsers = async () => {
+    setLoading(prev => ({ ...prev, users: true }));
+    try {
+      const { data, error } = await supabase.rpc('admin_list_users', { limit_count: 50 });
+      
+      if (error) throw error;
+      
+      setUsers(data || []);
+    } catch (error: any) {
+      toast({
+        title: 'Erreur',
+        description: 'Impossible de charger les utilisateurs: ' + error.message,
+        variant: 'destructive'
+      });
+    } finally {
+      setLoading(prev => ({ ...prev, users: false }));
     }
-  ];
+  };
+
+  const searchUsers = async () => {
+    if (!searchEmail.trim()) {
+      await fetchUsers();
+      return;
+    }
+
+    setLoading(prev => ({ ...prev, search: true }));
+    try {
+      // Rechercher dans les profils par email/username
+      const { data: profiles, error: profileError } = await supabase
+        .from('profiles')
+        .select('user_id, username, full_name, created_at')
+        .or(`username.ilike.%${searchEmail}%,full_name.ilike.%${searchEmail}%`);
+
+      if (profileError) throw profileError;
+
+      // Récupérer les rôles pour chaque utilisateur trouvé
+      const userIds = profiles?.map(p => p.user_id) || [];
+      const { data: roles, error: rolesError } = await supabase
+        .from('user_roles')
+        .select('user_id, role')
+        .in('user_id', userIds);
+
+      if (rolesError) throw rolesError;
+
+      const usersWithRoles: User[] = (profiles || []).map(profile => ({
+        user_id: profile.user_id,
+        username: profile.username,
+        full_name: profile.full_name,
+        created_at: profile.created_at,
+        roles: roles?.filter(r => r.user_id === profile.user_id).map(r => r.role) || []
+      }));
+
+      setUsers(usersWithRoles);
+    } catch (error: any) {
+      toast({
+        title: 'Erreur',
+        description: 'Erreur de recherche: ' + error.message,
+        variant: 'destructive'
+      });
+    } finally {
+      setLoading(prev => ({ ...prev, search: false }));
+    }
+  };
+
+  const viewUserProfile = async (userId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', userId)
+        .single();
+
+      if (error) throw error;
+
+      setSelectedUser(data);
+      setShowProfileDialog(true);
+    } catch (error: any) {
+      toast({
+        title: 'Erreur',
+        description: 'Impossible de charger le profil: ' + error.message,
+        variant: 'destructive'
+      });
+    }
+  };
+
+  const promoteUser = async (userId: string, role: 'eleveur' | 'admin') => {
+    try {
+      // Récupérer l'email de l'utilisateur depuis les profils
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('user_id')
+        .eq('user_id', userId)
+        .single();
+
+      if (profileError) throw profileError;
+
+      // Récupérer l'email depuis auth.users via une fonction
+      const { data: authData, error: authError } = await supabase
+        .from('profiles')
+        .select('user_id')
+        .eq('user_id', userId)
+        .single();
+
+      if (authError) throw authError;
+
+      // Pour le moment, on utilise directement l'insertion dans user_roles
+      const { error } = await supabase
+        .from('user_roles')
+        .insert({ user_id: userId, role: role });
+
+      if (error && !error.message.includes('duplicate')) throw error;
+
+      toast({
+        title: 'Succès',
+        description: `Utilisateur promu ${role} avec succès`
+      });
+
+      await fetchUsers(); // Actualiser la liste
+    } catch (error: any) {
+      toast({
+        title: 'Erreur',
+        description: 'Erreur lors de la promotion: ' + error.message,
+        variant: 'destructive'
+      });
+    }
+  };
+
+  const banUser = async () => {
+    if (!userToBan || !banReason.trim()) return;
+
+    try {
+      // Pour l'instant, on simule le bannissement (il faudrait une table user_bans)
+      toast({
+        title: 'Fonctionnalité en développement',
+        description: 'Le système de bannissement sera disponible prochainement',
+        variant: 'default'
+      });
+
+      setShowBanDialog(false);
+      setBanReason('');
+      setUserToBan(null);
+    } catch (error: any) {
+      toast({
+        title: 'Erreur',
+        description: 'Erreur lors du bannissement: ' + error.message,
+        variant: 'destructive'
+      });
+    }
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
   const promoteToBreeder = async () => {
     if (!breederEmail.trim()) {
@@ -290,109 +446,220 @@ export const AdminUserManagement = () => {
           <div className="flex gap-2">
             <Input
               type="email"
-              placeholder="Rechercher par email..."
+              placeholder="Rechercher par nom d'utilisateur..."
               value={searchEmail}
               onChange={(e) => setSearchEmail(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && searchUsers()}
             />
-            <Button variant="outline">
-              Rechercher
+            <Button 
+              variant="outline" 
+              onClick={searchUsers}
+              disabled={loading.search}
+            >
+              <Search className={`w-4 h-4 mr-2 ${loading.search ? 'animate-spin' : ''}`} />
+              {loading.search ? 'Recherche...' : 'Rechercher'}
+            </Button>
+            <Button 
+              variant="outline" 
+              onClick={fetchUsers}
+              disabled={loading.users}
+            >
+              <RefreshCw className={`w-4 h-4 mr-2 ${loading.users ? 'animate-spin' : ''}`} />
+              Actualiser
             </Button>
           </div>
 
-          {/* Tableau des utilisateurs récents */}
+          {/* Tableau des utilisateurs */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Utilisateurs Récents</CardTitle>
+              <CardTitle className="text-base">Utilisateurs du Système</CardTitle>
               <CardDescription>
-                Derniers utilisateurs inscrits et leurs rôles
+                {users.length} utilisateur(s) trouvé(s)
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Utilisateur</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Rôles</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead>Inscription</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {recentUsers.map((user) => (
-                    <TableRow key={user.id}>
-                      <TableCell>
-                        <div className="font-medium">{user.full_name}</div>
-                        <div className="text-sm text-muted-foreground">@{user.username}</div>
-                      </TableCell>
-                      <TableCell>{user.email}</TableCell>
-                      <TableCell>
-                        <div className="flex gap-1">
-                          {user.roles.map((role) => (
-                            <Badge 
-                              key={role} 
-                              variant={role === 'admin' ? 'destructive' : role === 'eleveur' ? 'default' : 'secondary'}
-                            >
-                              {role}
-                            </Badge>
-                          ))}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={user.status === 'active' ? 'default' : 'destructive'}>
-                          {user.status === 'active' ? 'Actif' : 'Banni'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="text-sm">
-                          {new Date(user.created_at).toLocaleDateString('fr-FR')}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-48">
-                            <DropdownMenuItem>
-                              <Eye className="h-4 w-4 mr-2" />
-                              Voir profil
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Mail className="h-4 w-4 mr-2" />
-                              Envoyer message
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem>
-                              <UserPlus className="h-4 w-4 mr-2" />
-                              Promouvoir éleveur
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Shield className="h-4 w-4 mr-2" />
-                              Promouvoir admin
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-red-600">
-                              <Ban className="h-4 w-4 mr-2" />
-                              {user.status === 'active' ? 'Bannir utilisateur' : 'Débannir utilisateur'}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <History className="h-4 w-4 mr-2" />
-                              Historique actions
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
+              {loading.users ? (
+                <div className="text-center py-8">
+                  <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-4" />
+                  <p>Chargement des utilisateurs...</p>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Utilisateur</TableHead>
+                      <TableHead>Rôles</TableHead>
+                      <TableHead>Inscription</TableHead>
+                      <TableHead>Actions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {users.map((user) => (
+                      <TableRow key={user.user_id}>
+                        <TableCell>
+                          <div className="font-medium">{user.full_name}</div>
+                          <div className="text-sm text-muted-foreground">@{user.username}</div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-1 flex-wrap">
+                            {user.roles.length > 0 ? user.roles.map((role) => (
+                              <Badge 
+                                key={role} 
+                                variant={role === 'admin' ? 'destructive' : role === 'eleveur' ? 'default' : 'secondary'}
+                              >
+                                {role}
+                              </Badge>
+                            )) : (
+                              <Badge variant="secondary">acheteur</Badge>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm">
+                            {new Date(user.created_at).toLocaleDateString('fr-FR')}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="outline" size="sm">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48">
+                              <DropdownMenuItem onClick={() => viewUserProfile(user.user_id)}>
+                                <Eye className="h-4 w-4 mr-2" />
+                                Voir profil
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              {!user.roles.includes('eleveur') && (
+                                <DropdownMenuItem onClick={() => promoteUser(user.user_id, 'eleveur')}>
+                                  <UserPlus className="h-4 w-4 mr-2" />
+                                  Promouvoir éleveur
+                                </DropdownMenuItem>
+                              )}
+                              {!user.roles.includes('admin') && (
+                                <DropdownMenuItem onClick={() => promoteUser(user.user_id, 'admin')}>
+                                  <Shield className="h-4 w-4 mr-2" />
+                                  Promouvoir admin
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem 
+                                className="text-red-600"
+                                onClick={() => {
+                                  setUserToBan(user);
+                                  setShowBanDialog(true);
+                                }}
+                              >
+                                <Ban className="h-4 w-4 mr-2" />
+                                Bannir utilisateur
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+
+              {!loading.users && users.length === 0 && (
+                <div className="text-center py-8">
+                  <UserCheck className="w-16 w-16 mx-auto mb-4 opacity-50" />
+                  <p className="text-lg font-medium">Aucun utilisateur trouvé</p>
+                  <p className="text-sm text-muted-foreground">
+                    {searchEmail ? 'Essayez avec un autre terme de recherche' : 'Les utilisateurs apparaîtront ici'}
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
+
+        {/* Dialog profil utilisateur */}
+        <Dialog open={showProfileDialog} onOpenChange={setShowProfileDialog}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Profil Utilisateur</DialogTitle>
+              <DialogDescription>
+                Informations détaillées sur l'utilisateur sélectionné
+              </DialogDescription>
+            </DialogHeader>
+            {selectedUser && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="font-semibold">Nom complet</Label>
+                    <p>{selectedUser.full_name}</p>
+                  </div>
+                  <div>
+                    <Label className="font-semibold">Nom d'utilisateur</Label>
+                    <p>@{selectedUser.username}</p>
+                  </div>
+                  <div>
+                    <Label className="font-semibold">Ville</Label>
+                    <p>{selectedUser.city || 'Non renseignée'}</p>
+                  </div>
+                  <div>
+                    <Label className="font-semibold">Téléphone WhatsApp</Label>
+                    <p>{selectedUser.whatsapp_phone || 'Non renseigné'}</p>
+                  </div>
+                  <div>
+                    <Label className="font-semibold">Date d'inscription</Label>
+                    <p>{new Date(selectedUser.created_at).toLocaleDateString('fr-FR')}</p>
+                  </div>
+                  <div>
+                    <Label className="font-semibold">ID Utilisateur</Label>
+                    <p className="font-mono text-xs bg-gray-100 p-1 rounded">{selectedUser.user_id}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog bannissement */}
+        <Dialog open={showBanDialog} onOpenChange={setShowBanDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Bannir l'utilisateur</DialogTitle>
+              <DialogDescription>
+                Cette action suspendra l'accès de l'utilisateur à la plateforme
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              {userToBan && (
+                <div>
+                  <Label className="font-semibold">Utilisateur à bannir</Label>
+                  <p>{userToBan.full_name} (@{userToBan.username})</p>
+                </div>
+              )}
+              <div>
+                <Label htmlFor="ban-reason">Raison du bannissement *</Label>
+                <Textarea
+                  id="ban-reason"
+                  value={banReason}
+                  onChange={(e) => setBanReason(e.target.value)}
+                  placeholder="Expliquez la raison du bannissement..."
+                  rows={3}
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setShowBanDialog(false)}>
+                  Annuler
+                </Button>
+                <Button 
+                  variant="destructive" 
+                  onClick={banUser}
+                  disabled={!banReason.trim()}
+                >
+                  Confirmer le bannissement
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );
