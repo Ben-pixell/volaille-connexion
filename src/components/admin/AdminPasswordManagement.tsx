@@ -107,11 +107,10 @@ export const AdminPasswordManagement = () => {
 
   const fetchSecurityEvents = async () => {
     try {
-      // Utiliser la table audit_logs pour récupérer les événements de sécurité
+      // Récupérer tous les événements d'audit récents pour l'historique de sécurité
       const { data, error } = await supabase
         .from('audit_logs')
         .select('*')
-        .in('action_type', ['admin_forced_password_reset', 'admin_revoked_sessions', 'user_login', 'password_reset_requested'])
         .order('created_at', { ascending: false })
         .limit(10);
 
