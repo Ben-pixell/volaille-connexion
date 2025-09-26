@@ -127,19 +127,19 @@ export const useBilling = () => {
     }
   };
 
-  const hasActiveSubscription = () => {
+  const hasActiveSubscription = useCallback(() => {
     return subscription && subscription.status === 'active' && !isTrialExpired();
-  };
+  }, [subscription]);
 
-  const isTrialExpired = () => {
+  const isTrialExpired = useCallback(() => {
     if (!subscription || subscription.plan !== 'trial_breeder') return false;
     if (!subscription.current_period_end) return false;
     
     const endDate = new Date(subscription.current_period_end);
     return new Date() > endDate;
-  };
+  }, [subscription]);
 
-  const isWithinGracePeriod = () => {
+  const isWithinGracePeriod = useCallback(() => {
     if (!isTrialExpired()) return false;
     if (!subscription || !subscription.current_period_end) return false;
     
@@ -148,9 +148,9 @@ export const useBilling = () => {
     const graceEndDate = new Date(endDate.getTime() + gracePeriod);
     
     return new Date() <= graceEndDate;
-  };
+  }, [subscription, isTrialExpired]);
 
-  const getGraceDaysRemaining = () => {
+  const getGraceDaysRemaining = useCallback(() => {
     if (!isWithinGracePeriod()) return 0;
     if (!subscription || !subscription.current_period_end) return 0;
     
@@ -162,9 +162,9 @@ export const useBilling = () => {
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     
     return Math.max(0, diffDays);
-  };
+  }, [subscription, isWithinGracePeriod]);
 
-  const getTrialDaysRemaining = () => {
+  const getTrialDaysRemaining = useCallback(() => {
     if (!subscription || subscription.plan !== 'trial_breeder' || !subscription.current_period_end) {
       return null;
     }
@@ -175,11 +175,11 @@ export const useBilling = () => {
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     
     return Math.max(0, diffDays);
-  };
+  }, [subscription]);
 
-  const isOnTrialPlan = () => {
+  const isOnTrialPlan = useCallback(() => {
     return subscription?.plan === 'trial_breeder';
-  };
+  }, [subscription]);
 
   // Check if user can create more listings
   const canCreateListings = useCallback(async () => {
