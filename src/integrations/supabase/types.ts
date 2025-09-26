@@ -770,6 +770,60 @@ export type Database = {
           },
         ]
       }
+      stock_movements: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          id: string
+          listing_id: string | null
+          movement_type: string
+          new_quantity: number
+          order_id: string | null
+          previous_quantity: number
+          quantity_change: number
+          reason: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          listing_id?: string | null
+          movement_type: string
+          new_quantity: number
+          order_id?: string | null
+          previous_quantity: number
+          quantity_change: number
+          reason?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          listing_id?: string | null
+          movement_type?: string
+          new_quantity?: number
+          order_id?: string | null
+          previous_quantity?: number
+          quantity_change?: number
+          reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscription_plans: {
         Row: {
           active: boolean | null
