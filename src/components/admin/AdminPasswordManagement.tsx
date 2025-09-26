@@ -127,7 +127,7 @@ export const AdminPasswordManagement = () => {
 
       const formattedEvents: SecurityEvent[] = data?.map((event: any) => ({
         id: event.id,
-        user_email: event.profiles?.email || event.profiles?.username || `Utilisateur ${event.user_id?.substring(0, 8) || 'système'}`,
+        user_email: event.profiles?.full_name || event.profiles?.username || event.profiles?.email || `Utilisateur ${event.user_id?.substring(0, 8) || 'système'}`,
         event_type: event.action_type,
         description: typeof event.metadata === 'object' && event.metadata && 'description' in event.metadata 
           ? String(event.metadata.description) 
