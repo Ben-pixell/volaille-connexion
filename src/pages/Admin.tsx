@@ -155,26 +155,28 @@ const Admin = () => {
 
         {/* Contenu principal avec onglets */}
         <Tabs defaultValue="orders" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-11">
-            <TabsTrigger value="orders" className="relative">
-              Commandes
-              {problemOrders.length > 0 && (
-                <Badge variant="destructive" className="ml-2 h-5 w-5 p-0 text-xs">
-                  {problemOrders.length}
-                </Badge>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="stocks">Supervision Stocks</TabsTrigger>
-            <TabsTrigger value="monitoring">Monitoring</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            <TabsTrigger value="organizations">Organisations</TabsTrigger>
-            <TabsTrigger value="reviews">Modération Avis</TabsTrigger>
-            <TabsTrigger value="corrections">Log des Corrections</TabsTrigger>
-            <TabsTrigger value="users">Gestion Utilisateurs</TabsTrigger>
-            <TabsTrigger value="security">Sécurité & Mots de passe</TabsTrigger>
-            <TabsTrigger value="payments">Validation Paiements</TabsTrigger>
-            <TabsTrigger value="automation">Automatisation</TabsTrigger>
-          </TabsList>
+          <div className="overflow-x-auto">
+            <TabsList className="inline-flex h-auto min-w-full w-max p-1 gap-1">
+              <TabsTrigger value="orders" className="relative flex-shrink-0 px-3 py-2">
+                Commandes
+                {problemOrders.length > 0 && (
+                  <Badge variant="destructive" className="ml-2 h-5 w-5 p-0 text-xs">
+                    {problemOrders.length}
+                  </Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="stocks" className="flex-shrink-0 px-3 py-2">Stocks</TabsTrigger>
+              <TabsTrigger value="monitoring" className="flex-shrink-0 px-3 py-2">Monitoring</TabsTrigger>
+              <TabsTrigger value="analytics" className="flex-shrink-0 px-3 py-2">Analytics</TabsTrigger>
+              <TabsTrigger value="organizations" className="flex-shrink-0 px-3 py-2">Organisations</TabsTrigger>
+              <TabsTrigger value="reviews" className="flex-shrink-0 px-3 py-2">Avis</TabsTrigger>
+              <TabsTrigger value="corrections" className="flex-shrink-0 px-3 py-2">Corrections</TabsTrigger>
+              <TabsTrigger value="users" className="flex-shrink-0 px-3 py-2">Utilisateurs</TabsTrigger>
+              <TabsTrigger value="security" className="flex-shrink-0 px-3 py-2">Sécurité</TabsTrigger>
+              <TabsTrigger value="payments" className="flex-shrink-0 px-3 py-2">Paiements</TabsTrigger>
+              <TabsTrigger value="automation" className="flex-shrink-0 px-3 py-2">Automatisation</TabsTrigger>
+            </TabsList>
+          </div>
 
           <TabsContent value="orders" className="space-y-4">
             <AdminOrdersTable 
