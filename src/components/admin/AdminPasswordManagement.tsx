@@ -275,11 +275,13 @@ export const AdminPasswordManagement = () => {
   };
 
   useEffect(() => {
+    // Charger toujours les événements (RLS affichera au moins ceux de l'utilisateur)
+    fetchSecurityEvents();
+    // Charger la liste des utilisateurs uniquement pour les admins
     if (isAdmin()) {
       fetchUsers();
-      fetchSecurityEvents();
     }
-  }, []); // Supprimer isAdmin des dépendances pour éviter la boucle
+  }, []); // Ne dépend pas de isAdmin pour éviter le skip au premier rendu
 
   if (!isAdmin()) {
     return (
