@@ -20,6 +20,7 @@ import { AutomationManager } from '@/components/admin/AutomationManager';
 import { AdminReviewModeration } from '@/components/admin/AdminReviewModeration';
 import { AdminOrganizationManagement } from '@/components/admin/AdminOrganizationManagement';
 import { AdminAnalyticsDashboard } from '@/components/admin/AdminAnalyticsDashboard';
+import { AdminMonitoringDashboard } from '@/components/admin/AdminMonitoringDashboard';
 import AdminPaymentValidation from '@/components/admin/AdminPaymentValidation';
 
 const Admin = () => {
@@ -154,7 +155,7 @@ const Admin = () => {
 
         {/* Contenu principal avec onglets */}
         <Tabs defaultValue="orders" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-10">
+          <TabsList className="grid w-full grid-cols-11">
             <TabsTrigger value="orders" className="relative">
               Commandes
               {problemOrders.length > 0 && (
@@ -164,6 +165,7 @@ const Admin = () => {
               )}
             </TabsTrigger>
             <TabsTrigger value="stocks">Supervision Stocks</TabsTrigger>
+            <TabsTrigger value="monitoring">Monitoring</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
             <TabsTrigger value="organizations">Organisations</TabsTrigger>
             <TabsTrigger value="reviews">Modération Avis</TabsTrigger>
@@ -183,6 +185,10 @@ const Admin = () => {
 
           <TabsContent value="stocks" className="space-y-4">
             <AdminStockSupervision orders={orders} />
+          </TabsContent>
+
+          <TabsContent value="monitoring" className="space-y-4">
+            <AdminMonitoringDashboard />
           </TabsContent>
 
           <TabsContent value="analytics" className="space-y-4">
