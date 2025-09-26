@@ -1,6 +1,7 @@
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import MessagingCenter from '@/components/MessagingCenter';
+import { NotificationSettings } from '@/components/NotificationSettings';
 import AppHeader from '@/components/AppHeader';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
@@ -35,8 +36,10 @@ const Messages: React.FC = () => {
               Communiquez directement avec les autres utilisateurs de la plateforme
             </p>
           </div>
-          
-          <MessagingCenter contactUserId={contactUserId} />
+          <div className="space-y-6">
+            <NotificationSettings />
+            <MessagingCenter contactUserId={contactUserId} />
+          </div>
         </div>
       </div>
     </div>
