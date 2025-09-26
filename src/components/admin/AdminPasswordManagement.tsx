@@ -37,8 +37,9 @@ export const AdminPasswordManagement = () => {
   const [selectedUserId, setSelectedUserId] = useState('');
   const [loading, setLoading] = useState(false);
   const [searchEmail, setSearchEmail] = useState('');
-  const { isAdmin } = useUserRoles();
+  const { isAdmin, loading: rolesLoading } = useUserRoles();
   const { toast } = useToast();
+  const isAdminUser = isAdmin();
 
   const fetchUsers = async () => {
     if (!isAdmin()) {
@@ -277,11 +278,15 @@ export const AdminPasswordManagement = () => {
   useEffect(() => {
     // Charger toujours les événements (RLS affichera au moins ceux de l'utilisateur)
     fetchSecurityEvents();
-    // Charger la liste des utilisateurs uniquement pour les admins
-    if (isAdmin()) {
+  }, []); // Ne dépend d'aucune valeur
+
+
+  useEffect(() => {
+    // Quand les rôles sont chargés et l'utilisateur est admin, charger la liste
+    if (!rolesLoading && isAdminUser) {
       fetchUsers();
     }
-  }, []); // Ne dépend pas de isAdmin pour éviter le skip au premier rendu
+  }, [rolesLoading, isAdminUser]);
 
   if (!isAdmin()) {
     return (
