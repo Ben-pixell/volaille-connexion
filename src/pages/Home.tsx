@@ -231,14 +231,14 @@ const Home = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
-                  <span>Abidjan, Côte d'Ivoire</span>
+                  <span>Ferké, Côte d'Ivoire</span>
                 </div>
               </div>
             </div>
           </div>
           
           <div className="border-t mt-8 pt-8 text-center text-muted-foreground">
-            <p>&copy; 2024 Easy-Volaille. Tous droits réservés.</p>
+            <p>&copy; 2025 Easy-Volaille. Tous droits réservés.</p>
           </div>
         </div>
       </footer>
