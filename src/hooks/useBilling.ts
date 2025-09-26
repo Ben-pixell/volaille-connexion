@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from './useAuth';
@@ -182,7 +182,7 @@ export const useBilling = () => {
   };
 
   // Check if user can create more listings
-  const canCreateListings = async () => {
+  const canCreateListings = useCallback(async () => {
     if (!user) return { canCreate: false, reason: 'Utilisateur non connecté' };
     
     // Check if trial has expired but within grace period
@@ -279,10 +279,10 @@ export const useBilling = () => {
       console.error('Error checking listing limits:', error);
       return { canCreate: false, reason: 'Erreur lors de la vérification' };
     }
-  };
+  }, [user, subscription, currentPlan, hasActiveSubscription, isTrialExpired, isWithinGracePeriod, getGraceDaysRemaining]);
 
   // Check if user can create more orders 
-  const canCreateOrders = async () => {
+  const canCreateOrders = useCallback(async () => {
     if (!user) return { canCreate: false, reason: 'Utilisateur non connecté' };
     
     // Check if trial has expired but within grace period
@@ -373,7 +373,7 @@ export const useBilling = () => {
       console.error('Error checking order limits:', error);
       return { canCreate: false, reason: 'Erreur lors de la vérification' };
     }
-  };
+  }, [user, subscription, currentPlan, hasActiveSubscription, isTrialExpired, isWithinGracePeriod, getGraceDaysRemaining]);
 
   // Get plan limits for display
   const getPlanLimits = () => {
