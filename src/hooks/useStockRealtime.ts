@@ -18,12 +18,23 @@ interface StockAlertUpdate {
   alert: StockAlert;
 }
 
+interface StockForecast {
+  listing_id: string;
+  title: string;
+  current_stock: number;
+  predicted_stockout_date?: Date;
+  daily_consumption_rate: number;
+  recommended_reorder_quantity?: number;
+  confidence_level: 'high' | 'medium' | 'low';
+}
+
 type StockRealtimeEvent = StockUpdate | StockAlertUpdate;
 
 export const useStockRealtime = () => {
   const [isConnected, setIsConnected] = useState(false);
   const [realtimeEvents, setRealtimeEvents] = useState<StockRealtimeEvent[]>([]);
   const [activeAlerts, setActiveAlerts] = useState<StockAlert[]>([]);
+  const [stockForecasts, setStockForecasts] = useState<StockForecast[]>([]);
   const { toast } = useToast();
 
   // Store callbacks for stock updates
@@ -95,6 +106,82 @@ export const useStockRealtime = () => {
       console.error('Error loading active alerts:', error);
     }
   }, []);
+
+  const calculateStockForecast = useCallback(async () => {
+    try {
+      // Récupérer les données historiques des commandes des 30 derniers jours
+      const { data: recentOrders } = await supabase
+        .from('orders')
+        .select('listing_id, quantity, created_at, status')
+        .gte('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
+        .eq('status', 'received');
+
+      // Récupérer les listings actuels avec stock
+      const { data: listings } = await supabase
+        .from('listings')
+        .select('id, title, stock_available, stock_initial')
+        .gt('stock_available', 0);
+
+      if (!listings || !recentOrders) return;
+
+      const forecasts: StockForecast[] = listings.map(listing => {
+        // Calculer la consommation des 30 derniers jours pour ce listing
+        const listingOrders = recentOrders.filter(order => order.listing_id === listing.id);
+        const totalConsumed = listingOrders.reduce((sum, order) => sum + (order.quantity || 1), 0);
+        const dailyRate = totalConsumed / 30;
+
+        // Prédire la date d'épuisement
+        let predictedStockoutDate: Date | undefined;
+        let confidence: 'high' | 'medium' | 'low' = 'low';
+        
+        if (dailyRate > 0) {
+          const daysRemaining = listing.stock_available / dailyRate;
+          predictedStockoutDate = new Date(Date.now() + daysRemaining * 24 * 60 * 60 * 1000);
+          
+          // Déterminer le niveau de confiance basé sur le nombre de commandes
+          if (listingOrders.length >= 10) confidence = 'high';
+          else if (listingOrders.length >= 5) confidence = 'medium';
+        }
+
+        // Recommander une quantité de réapprovisionnement (3x la consommation hebdomadaire)
+        const recommendedReorder = dailyRate > 0 ? Math.ceil(dailyRate * 21) : undefined;
+
+        return {
+          listing_id: listing.id,
+          title: listing.title,
+          current_stock: listing.stock_available,
+          predicted_stockout_date: predictedStockoutDate,
+          daily_consumption_rate: dailyRate,
+          recommended_reorder_quantity: recommendedReorder,
+          confidence_level: confidence,
+        };
+      });
+
+      // Filtrer les prévisions pertinentes (stock qui s'épuise dans les 14 prochains jours)
+      const criticalForecasts = forecasts.filter(forecast => 
+        forecast.predicted_stockout_date && 
+        forecast.predicted_stockout_date.getTime() - Date.now() < 14 * 24 * 60 * 60 * 1000
+      );
+
+      setStockForecasts(criticalForecasts);
+
+      // Créer des alertes intelligentes pour les prévisions critiques
+      criticalForecasts.forEach(forecast => {
+        if (forecast.confidence_level === 'high' && forecast.predicted_stockout_date) {
+          const daysUntilStockout = Math.ceil((forecast.predicted_stockout_date.getTime() - Date.now()) / (24 * 60 * 60 * 1000));
+          
+          toast({
+            title: "🔮 Prévision de stock",
+            description: `${forecast.title} sera épuisé dans ${daysUntilStockout} jours selon les tendances actuelles`,
+            duration: 8000,
+          });
+        }
+      });
+
+    } catch (error: any) {
+      console.error('Error calculating forecast:', error);
+    }
+  }, [toast]);
 
   const resolveAlert = useCallback(async (alertId: string) => {
     try {
@@ -224,6 +311,10 @@ export const useStockRealtime = () => {
 
     setupRealtimeConnections();
     loadActiveAlerts();
+    calculateStockForecast();
+
+    // Recalculer les prévisions toutes les heures
+    const forecastInterval = setInterval(calculateStockForecast, 60 * 60 * 1000);
 
     return () => {
       if (stockChannel) {
@@ -232,16 +323,21 @@ export const useStockRealtime = () => {
       if (alertsChannel) {
         supabase.removeChannel(alertsChannel);
       }
+      if (forecastInterval) {
+        clearInterval(forecastInterval);
+      }
       setIsConnected(false);
     };
-  }, [stockUpdateCallbacks, showStockNotification, loadActiveAlerts]);
+  }, [stockUpdateCallbacks, showStockNotification, loadActiveAlerts, calculateStockForecast]);
 
   return {
     isConnected,
     realtimeEvents,
     activeAlerts,
+    stockForecasts,
     subscribeToStockUpdates,
     resolveAlert,
-    loadActiveAlerts
+    loadActiveAlerts,
+    calculateStockForecast
   };
 };

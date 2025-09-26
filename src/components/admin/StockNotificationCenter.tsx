@@ -15,6 +15,7 @@ import {
   Activity
 } from "lucide-react";
 import { useStockRealtime } from "@/hooks/useStockRealtime";
+import { StockForecastPanel } from "./StockForecastPanel";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 
@@ -70,6 +71,9 @@ export const StockNotificationCenter = () => {
 
   return (
     <div className="space-y-4">
+      {/* Panneau des prévisions intelligentes */}
+      <StockForecastPanel />
+      
       {/* Status de connexion */}
       <Card className="border-l-4 border-l-green-500">
         <CardHeader className="pb-3">
