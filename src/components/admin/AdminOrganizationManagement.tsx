@@ -103,7 +103,7 @@ export const AdminOrganizationManagement = () => {
           review_count: ratings?.total_reviews || 0,
           owner_username: ownerProfile?.username || 'Inconnu',
           owner_full_name: ownerProfile?.full_name || 'Inconnu',
-          status: 'active' as const // En production, ceci viendrait de la base de données
+          status: (org.status || 'active') as 'active' | 'suspended' | 'pending'
         };
       });
 
@@ -121,7 +121,13 @@ export const AdminOrganizationManagement = () => {
 
   const suspendOrganization = async (orgId: string, orgName: string) => {
     try {
-      // En production, ceci mettrait à jour un champ status dans la base de données
+      const { error } = await supabase
+        .from('organizations')
+        .update({ status: 'suspended' })
+        .eq('id', orgId);
+
+      if (error) throw error;
+
       toast({
         title: 'Organisation suspendue',
         description: `L'organisation "${orgName}" a été suspendue`
@@ -144,6 +150,13 @@ export const AdminOrganizationManagement = () => {
 
   const activateOrganization = async (orgId: string, orgName: string) => {
     try {
+      const { error } = await supabase
+        .from('organizations')
+        .update({ status: 'active' })
+        .eq('id', orgId);
+
+      if (error) throw error;
+
       toast({
         title: 'Organisation réactivée',
         description: `L'organisation "${orgName}" a été réactivée`
