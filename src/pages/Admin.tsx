@@ -17,6 +17,9 @@ import { AdminActions } from '@/components/admin/AdminActions';
 import { AdminUserManagement } from '@/components/admin/AdminUserManagement';
 import { AdminPasswordManagement } from '@/components/admin/AdminPasswordManagement';
 import { AutomationManager } from '@/components/admin/AutomationManager';
+import { AdminReviewModeration } from '@/components/admin/AdminReviewModeration';
+import { AdminOrganizationManagement } from '@/components/admin/AdminOrganizationManagement';
+import { AdminAnalyticsDashboard } from '@/components/admin/AdminAnalyticsDashboard';
 import AdminPaymentValidation from '@/components/admin/AdminPaymentValidation';
 
 const Admin = () => {
@@ -151,7 +154,7 @@ const Admin = () => {
 
         {/* Contenu principal avec onglets */}
         <Tabs defaultValue="orders" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-7">
+          <TabsList className="grid w-full grid-cols-10">
             <TabsTrigger value="orders" className="relative">
               Commandes
               {problemOrders.length > 0 && (
@@ -161,6 +164,9 @@ const Admin = () => {
               )}
             </TabsTrigger>
             <TabsTrigger value="stocks">Supervision Stocks</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
+            <TabsTrigger value="organizations">Organisations</TabsTrigger>
+            <TabsTrigger value="reviews">Modération Avis</TabsTrigger>
             <TabsTrigger value="corrections">Log des Corrections</TabsTrigger>
             <TabsTrigger value="users">Gestion Utilisateurs</TabsTrigger>
             <TabsTrigger value="security">Sécurité & Mots de passe</TabsTrigger>
@@ -177,6 +183,18 @@ const Admin = () => {
 
           <TabsContent value="stocks" className="space-y-4">
             <AdminStockSupervision orders={orders} />
+          </TabsContent>
+
+          <TabsContent value="analytics" className="space-y-4">
+            <AdminAnalyticsDashboard />
+          </TabsContent>
+
+          <TabsContent value="organizations" className="space-y-4">
+            <AdminOrganizationManagement />
+          </TabsContent>
+
+          <TabsContent value="reviews" className="space-y-4">
+            <AdminReviewModeration />
           </TabsContent>
 
           <TabsContent value="corrections" className="space-y-4">
