@@ -207,7 +207,11 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="corrections" className="space-y-4">
-            <AdminCorrectionsLog corrections={corrections} />
+            <AdminCorrectionsLog 
+              corrections={corrections} 
+              onRefresh={handleRefresh}
+              loading={loading}
+            />
           </TabsContent>
 
           <TabsContent value="users" className="space-y-4">

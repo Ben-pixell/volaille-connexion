@@ -1,5 +1,11 @@
+import { useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import {
   Table,
   TableBody,
@@ -8,16 +14,24 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { FileText, Clock } from 'lucide-react';
+import { FileText, Clock, Eye, Download, RefreshCw, Search, Filter } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { useToast } from '@/hooks/use-toast';
 import type { AdminCorrection } from '@/hooks/useAdmin';
 
 interface AdminCorrectionsLogProps {
   corrections: AdminCorrection[];
+  onRefresh: () => void;
+  loading: boolean;
 }
 
-export const AdminCorrectionsLog = ({ corrections }: AdminCorrectionsLogProps) => {
+export const AdminCorrectionsLog = ({ corrections, onRefresh, loading }: AdminCorrectionsLogProps) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [dateFilter, setDateFilter] = useState('all');
+  const [selectedCorrection, setSelectedCorrection] = useState<AdminCorrection | null>(null);
+  const { toast } = useToast();
   const getCorrectionTypeBadge = (type: string) => {
     const typeConfig = {
       stock_reinject: { label: 'Réinjection de stock', variant: 'default' as const },
@@ -47,28 +61,203 @@ export const AdminCorrectionsLog = ({ corrections }: AdminCorrectionsLogProps) =
     return changes.length > 0 ? changes.join(', ') : 'Aucun changement détaillé';
   };
 
+  const exportToCSV = () => {
+    const headers = ['Date', 'Commande', 'Type', 'Raison', 'Modifications', 'Commentaire'];
+    const csvContent = [
+      headers.join(','),
+      ...filteredCorrections.map(correction => {
+        const changes = formatChanges(correction.previous_values, correction.new_values);
+        return [
+          format(new Date(correction.created_at), 'dd/MM/yyyy HH:mm:ss'),
+          correction.order_id.slice(0, 8),
+          getCorrectionTypeBadge(correction.correction_type).label,
+          `"${correction.reason}"`,
+          `"${changes}"`,
+          `"${correction.internal_comment || ''}"`
+        ].join(',');
+      })
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `corrections_${format(new Date(), 'yyyy-MM-dd')}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    toast({
+      title: 'Export réussi',
+      description: 'Le journal des corrections a été exporté en CSV'
+    });
+  };
+
+  const filteredCorrections = useMemo(() => {
+    return corrections.filter(correction => {
+      const matchesSearch = 
+        correction.order_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        correction.reason.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        correction.correction_type.toLowerCase().includes(searchTerm.toLowerCase());
+
+      const matchesType = typeFilter === 'all' || correction.correction_type === typeFilter;
+
+      const matchesDate = (() => {
+        if (dateFilter === 'all') return true;
+        const correctionDate = new Date(correction.created_at);
+        const now = new Date();
+        
+        switch (dateFilter) {
+          case 'today':
+            return correctionDate.toDateString() === now.toDateString();
+          case 'week':
+            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            return correctionDate >= weekAgo;
+          case 'month':
+            const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+            return correctionDate >= monthAgo;
+          default:
+            return true;
+        }
+      })();
+
+      return matchesSearch && matchesType && matchesDate;
+    });
+  }, [corrections, searchTerm, typeFilter, dateFilter]);
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <FileText className="h-5 w-5" />
-          Journal des Corrections
-        </CardTitle>
-        <CardDescription>
-          Historique complet de toutes les corrections administratives avec traçabilité
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <div className="flex items-center gap-2 text-blue-800">
-            <Clock className="h-4 w-4" />
-            <span className="font-medium">Transparence totale</span>
+    <div className="space-y-6">
+      {/* Statistiques */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium flex items-center">
+              <FileText className="w-4 h-4 mr-2" />
+              Total corrections
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{corrections.length}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium flex items-center">
+              <Clock className="w-4 h-4 mr-2" />
+              Aujourd'hui
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-blue-600">
+              {corrections.filter(c => new Date(c.created_at).toDateString() === new Date().toDateString()).length}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">
+              Corrections de statut
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-orange-600">
+              {corrections.filter(c => c.correction_type === 'status_correction').length}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">
+              Réinjections stock
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600">
+              {corrections.filter(c => c.correction_type === 'stock_reinject').length}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filtres et actions */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileText className="h-5 w-5" />
+            Journal des Corrections
+          </CardTitle>
+          <CardDescription>
+            Historique complet de toutes les corrections administratives avec traçabilité
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                <Search className="w-4 h-4" />
+                Rechercher
+              </Label>
+              <Input
+                placeholder="Commande, raison, type..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                <Filter className="w-4 h-4" />
+                Type de correction
+              </Label>
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tous les types</SelectItem>
+                  <SelectItem value="status_correction">Correction de statut</SelectItem>
+                  <SelectItem value="stock_reinject">Réinjection de stock</SelectItem>
+                  <SelectItem value="order_history_update">Mise à jour historique</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Période</Label>
+              <Select value={dateFilter} onValueChange={setDateFilter}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Toutes les dates</SelectItem>
+                  <SelectItem value="today">Aujourd'hui</SelectItem>
+                  <SelectItem value="week">Cette semaine</SelectItem>
+                  <SelectItem value="month">Ce mois</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-end gap-2">
+              <Button onClick={onRefresh} disabled={loading} variant="outline" className="flex-1">
+                <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                Actualiser
+              </Button>
+              <Button onClick={exportToCSV} variant="outline" disabled={filteredCorrections.length === 0}>
+                <Download className="w-4 h-4 mr-2" />
+                Export
+              </Button>
+            </div>
           </div>
-          <p className="text-sm text-blue-700 mt-1">
-            Toutes les corrections sont automatiquement enregistrées avec horodatage 
-            pour assurer une traçabilité complète des interventions administratives.
-          </p>
-        </div>
+        </CardContent>
+      </Card>
+
+      {/* Tableau des corrections */}
+      <Card>
+        <CardContent className="p-0">
 
         <Table>
           <TableHeader>
@@ -79,10 +268,11 @@ export const AdminCorrectionsLog = ({ corrections }: AdminCorrectionsLogProps) =
               <TableHead>Raison</TableHead>
               <TableHead>Modifications</TableHead>
               <TableHead>Commentaire</TableHead>
+              <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {corrections.map((correction) => {
+            {filteredCorrections.map((correction) => {
               const typeBadge = getCorrectionTypeBadge(correction.correction_type);
               const changes = formatChanges(correction.previous_values, correction.new_values);
 
@@ -123,11 +313,91 @@ export const AdminCorrectionsLog = ({ corrections }: AdminCorrectionsLogProps) =
                       <span className="text-muted-foreground">-</span>
                     )}
                   </TableCell>
+                  <TableCell>
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setSelectedCorrection(correction)}
+                        >
+                          <Eye className="w-3 h-3 mr-1" />
+                          Détails
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-2xl">
+                        <DialogHeader>
+                          <DialogTitle>Détails de la correction</DialogTitle>
+                          <DialogDescription>
+                            Correction effectuée le {format(new Date(correction.created_at), 'dd MMMM yyyy à HH:mm', { locale: fr })}
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <Label className="font-semibold">ID Commande</Label>
+                              <p className="font-mono text-sm bg-gray-100 p-2 rounded">{correction.order_id}</p>
+                            </div>
+                            <div>
+                              <Label className="font-semibold">Type de correction</Label>
+                              <div className="mt-1">
+                                <Badge variant={getCorrectionTypeBadge(correction.correction_type).variant}>
+                                  {getCorrectionTypeBadge(correction.correction_type).label}
+                                </Badge>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div>
+                            <Label className="font-semibold">Raison</Label>
+                            <p className="text-sm bg-gray-50 p-3 rounded mt-1">{correction.reason}</p>
+                          </div>
+
+                          {correction.internal_comment && (
+                            <div>
+                              <Label className="font-semibold">Commentaire interne</Label>
+                              <p className="text-sm bg-gray-50 p-3 rounded mt-1">{correction.internal_comment}</p>
+                            </div>
+                          )}
+
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <Label className="font-semibold">Valeurs précédentes</Label>
+                              <pre className="text-xs bg-red-50 p-3 rounded mt-1 overflow-auto">
+                                {JSON.stringify(correction.previous_values, null, 2)}
+                              </pre>
+                            </div>
+                            <div>
+                              <Label className="font-semibold">Nouvelles valeurs</Label>
+                              <pre className="text-xs bg-green-50 p-3 rounded mt-1 overflow-auto">
+                                {JSON.stringify(correction.new_values, null, 2)}
+                              </pre>
+                            </div>
+                          </div>
+
+                          <div className="pt-4 border-t">
+                            <Label className="font-semibold">Résumé des modifications</Label>
+                            <p className="text-sm font-mono bg-blue-50 p-3 rounded mt-1">
+                              {formatChanges(correction.previous_values, correction.new_values)}
+                            </p>
+                          </div>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  </TableCell>
                 </TableRow>
               );
             })}
           </TableBody>
         </Table>
+
+        {filteredCorrections.length === 0 && corrections.length > 0 && (
+          <div className="text-center py-8 text-muted-foreground">
+            <Search className="h-16 w-16 mx-auto mb-4 opacity-50" />
+            <p className="text-lg font-medium">Aucune correction trouvée</p>
+            <p className="text-sm">Essayez de modifier vos filtres de recherche</p>
+          </div>
+        )}
 
         {corrections.length === 0 && (
           <div className="text-center py-8 text-muted-foreground">
@@ -136,7 +406,8 @@ export const AdminCorrectionsLog = ({ corrections }: AdminCorrectionsLogProps) =
             <p className="text-sm">Les corrections administratives apparaîtront ici</p>
           </div>
         )}
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </div>
   );
 };
