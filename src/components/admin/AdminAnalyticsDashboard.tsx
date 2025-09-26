@@ -159,22 +159,100 @@ export const AdminAnalyticsDashboard = () => {
   };
 
   const exportData = async () => {
+    if (!data) return;
+    
     try {
       toast({
         title: 'Export en cours',
         description: 'Génération du rapport analytics...'
       });
-      // Ici, on implémenterait l'export réel
-      setTimeout(() => {
-        toast({
-          title: 'Export terminé',
-          description: 'Le rapport a été téléchargé'
-        });
-      }, 2000);
+
+      // Préparer les données pour l'export
+      const reportData = {
+        metadata: {
+          exportDate: new Date().toISOString(),
+          timeRange: timeRange,
+          generatedBy: 'Admin Analytics Dashboard'
+        },
+        summary: {
+          totalUsers: data.totalUsers,
+          totalOrganizations: data.totalOrganizations,
+          totalListings: data.totalListings,
+          totalOrders: data.totalOrders,
+          totalRevenue: data.totalRevenue,
+          avgRating: data.avgRating,
+          monthlyGrowth: data.monthlyGrowth
+        },
+        ordersByStatus: data.ordersByStatus,
+        monthlyStats: data.monthlyStats,
+        topOrganizations: data.topOrganizations,
+        usersByRole: data.usersByRole
+      };
+
+      // Créer le CSV
+      const csvContent = [
+        // En-tête du rapport
+        `Rapport Analytics - ${new Date().toLocaleDateString('fr-FR')}`,
+        `Période: ${timeRange}`,
+        '',
+        // Résumé exécutif
+        'RÉSUMÉ EXÉCUTIF',
+        'Métrique,Valeur',
+        `Utilisateurs totaux,${data.totalUsers}`,
+        `Organisations totales,${data.totalOrganizations}`,
+        `Annonces totales,${data.totalListings}`,
+        `Commandes totales,${data.totalOrders}`,
+        `Chiffre d'affaires total,${data.totalRevenue} FCFA`,
+        `Note moyenne,${data.avgRating.toFixed(1)}/5`,
+        '',
+        // Croissance mensuelle
+        'CROISSANCE MENSUELLE',
+        'Métrique,Croissance (%)',
+        `Utilisateurs,${data.monthlyGrowth.users}%`,
+        `Commandes,${data.monthlyGrowth.orders}%`,
+        `Revenus,${data.monthlyGrowth.revenue}%`,
+        '',
+        // Statuts des commandes
+        'RÉPARTITION DES COMMANDES PAR STATUT',
+        'Statut,Nombre',
+        ...data.ordersByStatus.map(status => `${status.name},${status.value}`),
+        '',
+        // Évolution mensuelle
+        'ÉVOLUTION MENSUELLE',
+        'Mois,Utilisateurs,Commandes,Revenus (FCFA)',
+        ...data.monthlyStats.map(stat => `${stat.month},${stat.users},${stat.orders},${stat.revenue}`),
+        '',
+        // Top organisations
+        'TOP ORGANISATIONS',
+        'Nom,Commandes,Revenus (FCFA),Note',
+        ...data.topOrganizations.map(org => `${org.name},${org.orders},${org.revenue},${org.rating.toFixed(1)}`),
+        '',
+        // Répartition utilisateurs
+        'RÉPARTITION DES UTILISATEURS',
+        'Rôle,Nombre,Pourcentage',
+        ...data.usersByRole.map(role => `${role.role},${role.count},${role.percentage}%`)
+      ].join('\n');
+
+      // Créer et télécharger le fichier
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `analytics-report-${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      toast({
+        title: 'Export terminé',
+        description: 'Le rapport analytics a été téléchargé avec succès'
+      });
     } catch (error: any) {
       toast({
         title: 'Erreur',
-        description: 'Impossible d\'exporter les données',
+        description: 'Impossible d\'exporter les données: ' + error.message,
         variant: 'destructive'
       });
     }
