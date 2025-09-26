@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,16 +19,29 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Package, AlertTriangle, TrendingDown, MoreHorizontal, Plus, Minus, RefreshCw, History, Settings, Activity } from 'lucide-react';
 import { StockNotificationCenter } from './StockNotificationCenter';
+import { StockActionModal, StockHistoryModal } from './StockActionModals';
 import { useStockRealtime } from '@/hooks/useStockRealtime';
+import { useStockManagement } from '@/hooks/useStockManagement';
 import type { AdminOrder } from '@/hooks/useAdmin';
 
 interface AdminStockSupervisionProps {
   orders: AdminOrder[];
 }
 
+interface StockAction {
+  type: 'increase' | 'decrease' | 'update_initial';
+  listing: any;
+}
+
 export const AdminStockSupervision = ({ orders }: AdminStockSupervisionProps) => {
   const { subscribeToStockUpdates } = useStockRealtime();
+  const { correctStock, resetStock, loading } = useStockManagement();
   const [realtimeOrders, setRealtimeOrders] = useState<AdminOrder[]>(orders);
+  const [actionModal, setActionModal] = useState<StockAction | null>(null);
+  const [historyModal, setHistoryModal] = useState<{ open: boolean; listing: any }>({ 
+    open: false, 
+    listing: null 
+  });
 
   // Subscribe to real-time updates and update local state
   useEffect(() => {
@@ -51,6 +64,32 @@ export const AdminStockSupervision = ({ orders }: AdminStockSupervisionProps) =>
   useEffect(() => {
     setRealtimeOrders(orders);
   }, [orders]);
+
+  const handleCorrectStock = async (listing: any) => {
+    try {
+      await correctStock(listing.listing_id, 'Correction automatique via interface admin');
+      // The real-time update will handle the UI refresh
+    } catch (error) {
+      // Error handled by hook
+    }
+  };
+
+  const handleResetStock = async (listing: any) => {
+    try {
+      await resetStock(listing.listing_id, 'Remise à zéro via interface admin');
+      // The real-time update will handle the UI refresh
+    } catch (error) {
+      // Error handled by hook
+    }
+  };
+
+  const openActionModal = (type: 'increase' | 'decrease' | 'update_initial', listing: any) => {
+    setActionModal({ type, listing });
+  };
+
+  const openHistoryModal = (listing: any) => {
+    setHistoryModal({ open: true, listing });
+  };
 
   // Grouper par annonce pour avoir une vue des stocks - using realtime data
   const stockData = realtimeOrders.reduce((acc, order) => {
@@ -211,6 +250,8 @@ export const AdminStockSupervision = ({ orders }: AdminStockSupervisionProps) =>
                             <Button
                               variant="destructive"
                               size="sm"
+                              onClick={() => handleCorrectStock(item)}
+                              disabled={loading}
                             >
                               <Plus className="h-4 w-4 mr-1" />
                               Corriger
@@ -219,30 +260,40 @@ export const AdminStockSupervision = ({ orders }: AdminStockSupervisionProps) =>
                           
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="outline" size="sm">
+                              <Button variant="outline" size="sm" disabled={loading}>
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-48">
-                              <DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => openActionModal('increase', item)}
+                              >
                                 <Plus className="h-4 w-4 mr-2" />
                                 Augmenter stock
                               </DropdownMenuItem>
-                              <DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => openActionModal('decrease', item)}
+                              >
                                 <Minus className="h-4 w-4 mr-2" />
                                 Réduire stock
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => handleResetStock(item)}
+                              >
                                 <RefreshCw className="h-4 w-4 mr-2" />
                                 Réinitialiser stock
                               </DropdownMenuItem>
-                              <DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => openActionModal('update_initial', item)}
+                              >
                                 <Settings className="h-4 w-4 mr-2" />
                                 Modifier stock initial
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => openHistoryModal(item)}
+                              >
                                 <History className="h-4 w-4 mr-2" />
                                 Historique des mouvements
                               </DropdownMenuItem>
@@ -263,6 +314,34 @@ export const AdminStockSupervision = ({ orders }: AdminStockSupervisionProps) =>
           )}
         </CardContent>
       </Card>
+
+      {/* Modals pour les actions de stock */}
+      {actionModal && (
+        <StockActionModal
+          open={!!actionModal}
+          onOpenChange={(open) => !open && setActionModal(null)}
+          action={actionModal.type}
+          listing={{
+            id: actionModal.listing.listing_id,
+            title: actionModal.listing.listing_title,
+            stock_available: actionModal.listing.stock_available,
+            stock_initial: actionModal.listing.stock_initial
+          }}
+          onSuccess={() => {
+            // Real-time updates will handle UI refresh
+            setActionModal(null);
+          }}
+        />
+      )}
+
+      <StockHistoryModal
+        open={historyModal.open}
+        onOpenChange={(open) => setHistoryModal({ open, listing: historyModal.listing })}
+        listing={historyModal.listing ? {
+          id: historyModal.listing.listing_id,
+          title: historyModal.listing.listing_title
+        } : { id: '', title: '' }}
+      />
     </div>
   );
 };
