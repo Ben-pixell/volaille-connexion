@@ -246,9 +246,14 @@ export const AdminCorrectionsLog = ({ corrections, onRefresh, loading }: AdminCo
                 <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
                 Actualiser
               </Button>
-              <Button onClick={exportToCSV} variant="outline" disabled={filteredCorrections.length === 0}>
+              <Button 
+                onClick={exportToCSV} 
+                variant="outline" 
+                disabled={corrections.length === 0}
+                title={corrections.length === 0 ? 'Aucune correction à exporter' : `Exporter ${filteredCorrections.length} correction(s)`}
+              >
                 <Download className="w-4 h-4 mr-2" />
-                Export
+                Export {filteredCorrections.length > 0 && filteredCorrections.length !== corrections.length ? `(${filteredCorrections.length})` : ''}
               </Button>
             </div>
           </div>
