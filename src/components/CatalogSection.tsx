@@ -364,6 +364,33 @@ const CatalogSection = () => {
             {listings.map((listing) => (
               <Card key={listing.id} className="gradient-card shadow-medium transition-spring hover:scale-[1.02] hover:shadow-strong">
                 <CardContent className="p-4 sm:p-6">
+                  {/* Image gallery */}
+                  {listing.images && listing.images.length > 0 && (
+                    <div className="mb-4">
+                      <img
+                        src={listing.images[0]}
+                        alt={listing.title}
+                        className="w-full h-48 object-cover rounded-md"
+                      />
+                      {listing.images.length > 1 && (
+                        <div className="flex gap-2 mt-2 overflow-x-auto">
+                          {listing.images.slice(1, 4).map((image, index) => (
+                            <img
+                              key={index}
+                              src={image}
+                              alt={`${listing.title} - Image ${index + 2}`}
+                              className="w-16 h-16 object-cover rounded-md flex-shrink-0"
+                            />
+                          ))}
+                          {listing.images.length > 4 && (
+                            <div className="w-16 h-16 bg-muted rounded-md flex items-center justify-center flex-shrink-0">
+                              <span className="text-xs text-muted-foreground">+{listing.images.length - 4}</span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div className="flex items-start justify-between mb-3 sm:mb-4">
                     <div className="min-w-0 flex-1 mr-2">
                       <h3 className="font-semibold text-base sm:text-lg truncate">{listing.title}</h3>

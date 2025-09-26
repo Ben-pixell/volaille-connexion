@@ -31,6 +31,7 @@ import AppHeader from "@/components/AppHeader";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TrialStatus } from "@/components/TrialStatus";
 import { UsageLimitsCard } from "@/components/UsageLimitsCard";
+import { ImageUploader } from "@/components/ui/image-uploader";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -375,6 +376,21 @@ const Dashboard = () => {
                     <div className="grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {userListings.slice(0, 6).map((listing) => (
                         <Card key={listing.id} className="hover:shadow-lg transition-shadow">
+                          {/* Image preview */}
+                          {listing.images && listing.images.length > 0 && (
+                            <div className="relative h-32 overflow-hidden rounded-t-lg">
+                              <img
+                                src={listing.images[0]}
+                                alt={listing.title}
+                                className="w-full h-full object-cover"
+                              />
+                              {listing.images.length > 1 && (
+                                <Badge className="absolute top-2 right-2 bg-black/50 text-white">
+                                  +{listing.images.length - 1}
+                                </Badge>
+                              )}
+                            </div>
+                          )}
                           <CardHeader className="pb-3">
                             <CardTitle className="text-base flex justify-between items-start">
                               <span className="line-clamp-1">{listing.title}</span>
@@ -613,6 +629,33 @@ const Dashboard = () => {
                 <div className="grid gap-4">
                   {userListings.map((listing) => (
                     <Card key={listing.id}>
+                      {/* Image gallery for detailed view */}
+                      {listing.images && listing.images.length > 0 && (
+                        <div className="relative h-48 overflow-hidden rounded-t-lg">
+                          <img
+                            src={listing.images[0]}
+                            alt={listing.title}
+                            className="w-full h-full object-cover"
+                          />
+                          {listing.images.length > 1 && (
+                            <div className="absolute bottom-2 right-2 flex gap-1">
+                              {listing.images.slice(1, 4).map((image, index) => (
+                                <img
+                                  key={index}
+                                  src={image}
+                                  alt={`${listing.title} - Image ${index + 2}`}
+                                  className="w-8 h-8 object-cover rounded border-2 border-white"
+                                />
+                              ))}
+                              {listing.images.length > 4 && (
+                                <div className="w-8 h-8 bg-black/50 rounded flex items-center justify-center border-2 border-white">
+                                  <span className="text-xs text-white">+{listing.images.length - 4}</span>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
                       <CardHeader>
                         <CardTitle className="flex justify-between items-center">
                           {listing.title}
@@ -1180,6 +1223,17 @@ const Dashboard = () => {
                               value={formData.sale_date}
                               onChange={(e) => handleInputChange("sale_date", e.target.value)}
                               placeholder="Date prévue pour la vente de ce lot"
+                            />
+                          </div>
+
+                          {/* Images Upload */}
+                          <div className="space-y-2">
+                            <ImageUploader
+                              images={formData.photos}
+                              onImagesChange={(images) => handleInputChange("photos", images)}
+                              maxImages={5}
+                              bucketId="listing-images"
+                              folder="listings"
                             />
                           </div>
 
