@@ -615,6 +615,7 @@ export type Database = {
           avatar_url: string | null
           city: string
           created_at: string
+          email: string | null
           full_name: string
           id: string
           updated_at: string
@@ -626,6 +627,7 @@ export type Database = {
           avatar_url?: string | null
           city: string
           created_at?: string
+          email?: string | null
           full_name: string
           id?: string
           updated_at?: string
@@ -637,6 +639,7 @@ export type Database = {
           avatar_url?: string | null
           city?: string
           created_at?: string
+          email?: string | null
           full_name?: string
           id?: string
           updated_at?: string
