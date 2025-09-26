@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,7 +17,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Package, AlertTriangle, TrendingDown, MoreHorizontal, Plus, Minus, RefreshCw, History, Settings } from 'lucide-react';
+import { Package, AlertTriangle, TrendingDown, MoreHorizontal, Plus, Minus, RefreshCw, History, Settings, Activity } from 'lucide-react';
+import { StockNotificationCenter } from './StockNotificationCenter';
+import { useStockRealtime } from '@/hooks/useStockRealtime';
 import type { AdminOrder } from '@/hooks/useAdmin';
 
 interface AdminStockSupervisionProps {
@@ -24,8 +27,33 @@ interface AdminStockSupervisionProps {
 }
 
 export const AdminStockSupervision = ({ orders }: AdminStockSupervisionProps) => {
-  // Grouper par annonce pour avoir une vue des stocks
-  const stockData = orders.reduce((acc, order) => {
+  const { subscribeToStockUpdates } = useStockRealtime();
+  const [realtimeOrders, setRealtimeOrders] = useState<AdminOrder[]>(orders);
+
+  // Subscribe to real-time updates and update local state
+  useEffect(() => {
+    const unsubscribe = subscribeToStockUpdates((event) => {
+      if (event.type === 'stock_changed') {
+        setRealtimeOrders(prevOrders => 
+          prevOrders.map(order => 
+            order.listing_id === event.listing.id 
+              ? { ...order, stock_available: event.listing.stock_available }
+              : order
+          )
+        );
+      }
+    });
+
+    return unsubscribe;
+  }, [subscribeToStockUpdates]);
+
+  // Update local state when orders prop changes
+  useEffect(() => {
+    setRealtimeOrders(orders);
+  }, [orders]);
+
+  // Grouper par annonce pour avoir une vue des stocks - using realtime data
+  const stockData = realtimeOrders.reduce((acc, order) => {
     if (!order.listing_id || !order.listing_title) return acc;
 
     const key = order.listing_id;
@@ -66,8 +94,11 @@ export const AdminStockSupervision = ({ orders }: AdminStockSupervisionProps) =>
 
   return (
     <div className="space-y-6">
+      {/* Centre de notifications temps réel */}
+      <StockNotificationCenter />
+
       {/* Alertes de stock */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="border-red-200">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-red-700">
@@ -91,6 +122,21 @@ export const AdminStockSupervision = ({ orders }: AdminStockSupervisionProps) =>
           <CardContent>
             <div className="text-2xl font-bold text-yellow-700">{lowStock.length}</div>
             <p className="text-sm text-yellow-600">Produits avec moins de 10 unités disponibles</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-green-200">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-green-700">
+              <Activity className="h-5 w-5" />
+              Surveillance Temps Réel
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-700">
+              <Activity className="h-6 w-6 inline animate-pulse" />
+            </div>
+            <p className="text-sm text-green-600">Synchronisation active des stocks</p>
           </CardContent>
         </Card>
       </div>

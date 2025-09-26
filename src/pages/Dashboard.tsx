@@ -32,6 +32,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { TrialStatus } from "@/components/TrialStatus";
 import { UsageLimitsCard } from "@/components/UsageLimitsCard";
 import { ImageUploader } from "@/components/ui/image-uploader";
+import { StockRealtimeDemo } from "@/components/StockRealtimeDemo";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -309,6 +310,11 @@ const Dashboard = () => {
                   </Card>
                 )}
                 <TrialStatus />
+                
+                {/* Demo de synchronisation temps réel */}
+                {(isBreeder() || isAdmin()) && (
+                  <StockRealtimeDemo />
+                )}
                 
                 {/* Carte d'utilisation des limites */}
                 <UsageLimitsCard />

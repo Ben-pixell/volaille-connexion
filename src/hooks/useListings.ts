@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from './useAuth';
 import { useBilling } from './useBilling';
+import { useStockRealtime } from './useStockRealtime';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Listing = Tables<'listings'>;
@@ -14,6 +15,33 @@ export const useListings = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const { canCreateListings } = useBilling();
+  const { subscribeToStockUpdates } = useStockRealtime();
+
+  // Subscribe to real-time stock updates
+  useEffect(() => {
+    const unsubscribe = subscribeToStockUpdates((event) => {
+      if (event.type === 'stock_changed') {
+        // Update listings in real-time
+        setListings(prevListings => 
+          prevListings.map(listing => 
+            listing.id === event.listing.id 
+              ? { ...listing, stock_available: event.listing.stock_available }
+              : listing
+          )
+        );
+        
+        setUserListings(prevListings => 
+          prevListings.map(listing => 
+            listing.id === event.listing.id 
+              ? { ...listing, stock_available: event.listing.stock_available }
+              : listing
+          )
+        );
+      }
+    });
+
+    return unsubscribe;
+  }, [subscribeToStockUpdates]);
 
   const fetchListings = async (filters?: { 
     city?: string; 

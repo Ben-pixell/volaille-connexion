@@ -726,6 +726,50 @@ export type Database = {
           },
         ]
       }
+      stock_alerts: {
+        Row: {
+          alert_type: string
+          created_at: string | null
+          current_value: number
+          id: string
+          is_resolved: boolean | null
+          listing_id: string | null
+          resolved_at: string | null
+          threshold_value: number | null
+          user_id: string | null
+        }
+        Insert: {
+          alert_type: string
+          created_at?: string | null
+          current_value: number
+          id?: string
+          is_resolved?: boolean | null
+          listing_id?: string | null
+          resolved_at?: string | null
+          threshold_value?: number | null
+          user_id?: string | null
+        }
+        Update: {
+          alert_type?: string
+          created_at?: string | null
+          current_value?: number
+          id?: string
+          is_resolved?: boolean | null
+          listing_id?: string | null
+          resolved_at?: string | null
+          threshold_value?: number | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_alerts_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscription_plans: {
         Row: {
           active: boolean | null
