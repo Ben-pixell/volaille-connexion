@@ -22,10 +22,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { AlertCircle, UserPlus, Shield, Crown, MoreHorizontal, Eye, Ban, UserCheck, History, Mail, Search, RefreshCw } from 'lucide-react';
+import { AlertCircle, UserPlus, Shield, Crown, MoreHorizontal, Eye, Ban, UserCheck, History, Mail, Search, RefreshCw, Clock, UserX } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface User {
   user_id: string;
@@ -33,6 +34,8 @@ interface User {
   full_name: string;
   created_at: string;
   roles: string[];
+  is_suspended?: boolean;
+  suspension_until?: string;
 }
 
 interface UserProfile {
@@ -56,6 +59,10 @@ export const AdminUserManagement = () => {
   const [showBanDialog, setShowBanDialog] = useState(false);
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [userToBan, setUserToBan] = useState<User | null>(null);
+  const [showSuspendDialog, setShowSuspendDialog] = useState(false);
+  const [userToSuspend, setUserToSuspend] = useState<User | null>(null);
+  const [suspendReason, setSuspendReason] = useState('');
+  const [suspendDuration, setSuspendDuration] = useState('24');
   const { toast } = useToast();
 
   const fetchUsers = async () => {
@@ -65,7 +72,28 @@ export const AdminUserManagement = () => {
       
       if (error) throw error;
       
-      setUsers(data || []);
+      // Récupérer les suspensions actives pour chaque utilisateur
+      const userIds = data?.map((user: any) => user.user_id) || [];
+      
+      const { data: suspensions, error: suspensionError } = await supabase
+        .from('user_suspensions')
+        .select('user_id, suspended_until')
+        .in('user_id', userIds)
+        .eq('is_active', true)
+        .gt('suspended_until', new Date().toISOString());
+
+      if (suspensionError) throw suspensionError;
+
+      const usersWithSuspensions = (data || []).map((user: any) => {
+        const suspension = suspensions?.find(s => s.user_id === user.user_id);
+        return {
+          ...user,
+          is_suspended: !!suspension,
+          suspension_until: suspension?.suspended_until
+        };
+      });
+      
+      setUsers(usersWithSuspensions);
     } catch (error: any) {
       toast({
         title: 'Erreur',
@@ -180,6 +208,81 @@ export const AdminUserManagement = () => {
       toast({
         title: 'Erreur',
         description: 'Erreur lors de la promotion: ' + error.message,
+        variant: 'destructive'
+      });
+    }
+  };
+
+  const suspendUser = async () => {
+    if (!userToSuspend || !suspendReason.trim()) return;
+
+    try {
+      const { data, error } = await supabase.rpc('suspend_user', {
+        p_user_id: userToSuspend.user_id,
+        p_reason: suspendReason,
+        p_duration_hours: parseInt(suspendDuration)
+      });
+
+      if (error) throw error;
+
+      const response = data as { success: boolean; message?: string; error?: string };
+
+      if (response.success) {
+        toast({
+          title: 'Succès',
+          description: response.message || 'Utilisateur suspendu avec succès'
+        });
+
+        await fetchUsers(); // Actualiser la liste
+        setShowSuspendDialog(false);
+        setSuspendReason('');
+        setSuspendDuration('24');
+        setUserToSuspend(null);
+      } else {
+        toast({
+          title: 'Erreur',
+          description: response.error || 'Une erreur est survenue',
+          variant: 'destructive'
+        });
+      }
+    } catch (error: any) {
+      toast({
+        title: 'Erreur',
+        description: 'Erreur lors de la suspension: ' + error.message,
+        variant: 'destructive'
+      });
+    }
+  };
+
+  const liftSuspension = async (userId: string) => {
+    try {
+      const { data, error } = await supabase.rpc('lift_suspension', {
+        p_user_id: userId,
+        p_lift_reason: 'Levée manuelle par administrateur'
+      });
+
+      if (error) throw error;
+
+      const response = data as { success: boolean; message?: string; error?: string };
+
+      if (response.success) {
+        toast({
+          title: 'Succès',
+          description: response.message || 'Suspension levée avec succès'
+        });
+
+        await fetchUsers(); // Actualiser la liste
+      } else {
+        toast({
+          title: 'Erreur',
+          description: response.error || 'Une erreur est survenue',
+          variant: 'destructive'
+        });
+      }
+    } catch (error: any) {
+      toast({
+        title: 'Erreur',
+        description: 'Erreur lors de la levée de suspension: ' + error.message,
         variant: 'destructive'
       });
     }
@@ -499,6 +602,11 @@ export const AdminUserManagement = () => {
                         <TableCell>
                           <div className="font-medium">{user.full_name}</div>
                           <div className="text-sm text-muted-foreground">@{user.username}</div>
+                          {user.is_suspended && (
+                            <div className="text-xs text-red-600 font-medium mt-1">
+                              ⏱️ Suspendu jusqu'au {new Date(user.suspension_until!).toLocaleString('fr-FR')}
+                            </div>
+                          )}
                         </TableCell>
                         <TableCell>
                           <div className="flex gap-1 flex-wrap">
@@ -511,6 +619,12 @@ export const AdminUserManagement = () => {
                               </Badge>
                             )) : (
                               <Badge variant="secondary">acheteur</Badge>
+                            )}
+                            {user.is_suspended && (
+                              <Badge variant="destructive">
+                                <Clock className="w-3 h-3 mr-1" />
+                                Suspendu
+                              </Badge>
                             )}
                           </div>
                         </TableCell>
@@ -545,6 +659,26 @@ export const AdminUserManagement = () => {
                                 </DropdownMenuItem>
                               )}
                               <DropdownMenuSeparator />
+                              {user.is_suspended ? (
+                                <DropdownMenuItem 
+                                  className="text-green-600"
+                                  onClick={() => liftSuspension(user.user_id)}
+                                >
+                                  <UserCheck className="h-4 w-4 mr-2" />
+                                  Lever la suspension
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem 
+                                  className="text-orange-600"
+                                  onClick={() => {
+                                    setUserToSuspend(user);
+                                    setShowSuspendDialog(true);
+                                  }}
+                                >
+                                  <UserX className="h-4 w-4 mr-2" />
+                                  Suspendre temporairement
+                                </DropdownMenuItem>
+                              )}
                               <DropdownMenuItem 
                                 className="text-red-600"
                                 onClick={() => {
@@ -553,7 +687,7 @@ export const AdminUserManagement = () => {
                                 }}
                               >
                                 <Ban className="h-4 w-4 mr-2" />
-                                Bannir utilisateur
+                                Bannir définitivement
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -616,6 +750,64 @@ export const AdminUserManagement = () => {
                 </div>
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog suspension utilisateur */}
+        <Dialog open={showSuspendDialog} onOpenChange={setShowSuspendDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Suspendre temporairement l'utilisateur</DialogTitle>
+              <DialogDescription>
+                Cette action suspendra l'accès de l'utilisateur pour une durée déterminée
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              {userToSuspend && (
+                <div>
+                  <Label className="font-semibold">Utilisateur à suspendre</Label>
+                  <p>{userToSuspend.full_name} (@{userToSuspend.username})</p>
+                </div>
+              )}
+              <div>
+                <Label htmlFor="suspend-reason">Raison de la suspension *</Label>
+                <Textarea
+                  id="suspend-reason"
+                  value={suspendReason}
+                  onChange={(e) => setSuspendReason(e.target.value)}
+                  placeholder="Expliquez la raison de la suspension..."
+                  rows={3}
+                />
+              </div>
+              <div>
+                <Label htmlFor="suspend-duration">Durée de la suspension</Label>
+                <Select value={suspendDuration} onValueChange={setSuspendDuration}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1">1 heure</SelectItem>
+                    <SelectItem value="6">6 heures</SelectItem>
+                    <SelectItem value="24">24 heures (1 jour)</SelectItem>
+                    <SelectItem value="72">72 heures (3 jours)</SelectItem>
+                    <SelectItem value="168">1 semaine</SelectItem>
+                    <SelectItem value="720">1 mois (30 jours)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setShowSuspendDialog(false)}>
+                  Annuler
+                </Button>
+                <Button 
+                  variant="destructive" 
+                  onClick={suspendUser}
+                  disabled={!suspendReason.trim()}
+                >
+                  Confirmer la suspension
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
 

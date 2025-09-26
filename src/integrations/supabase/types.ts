@@ -1135,6 +1135,48 @@ export type Database = {
         }
         Relationships: []
       }
+      user_suspensions: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          lift_reason: string | null
+          lifted_at: string | null
+          lifted_by: string | null
+          reason: string
+          suspended_at: string
+          suspended_by: string
+          suspended_until: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          lift_reason?: string | null
+          lifted_at?: string | null
+          lifted_by?: string | null
+          reason: string
+          suspended_at?: string
+          suspended_by: string
+          suspended_until: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          lift_reason?: string | null
+          lifted_at?: string | null
+          lifted_by?: string | null
+          reason?: string
+          suspended_at?: string
+          suspended_by?: string
+          suspended_until?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1295,12 +1337,24 @@ export type Database = {
         Args: { org_id: string }
         Returns: boolean
       }
+      is_user_suspended: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
+      lift_suspension: {
+        Args: { p_lift_reason?: string; p_user_id: string }
+        Returns: Json
+      }
       promote_to_admin: {
         Args: { user_email: string }
         Returns: Json
       }
       promote_to_breeder: {
         Args: { user_email: string }
+        Returns: Json
+      }
+      suspend_user: {
+        Args: { p_duration_hours: number; p_reason: string; p_user_id: string }
         Returns: Json
       }
       update_order_status: {
