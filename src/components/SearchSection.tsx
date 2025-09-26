@@ -3,20 +3,32 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Search, MapPin, Loader2 } from "lucide-react";
+import { Search, MapPin, Loader2, User, Phone, Star } from "lucide-react";
+import { useSearch } from "@/hooks/useSearch";
 
 const SearchSection = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [searchType, setSearchType] = useState<'city' | 'product'>('city');
-  const [loading, setLoading] = useState(false);
+  const { results, loading, searchByCity, searchByProductType, clearResults } = useSearch();
 
   const handleSearch = async () => {
     if (!searchTerm.trim()) return;
     
-    setLoading(true);
-    // Simulate search delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setLoading(false);
+    if (searchType === 'city') {
+      await searchByCity(searchTerm);
+    } else {
+      await searchByProductType(searchTerm);
+    }
+  };
+
+  const handleBadgeClick = (term: string, type: 'city' | 'product') => {
+    setSearchTerm(term);
+    setSearchType(type);
+    if (type === 'city') {
+      searchByCity(term);
+    } else {
+      searchByProductType(term);
+    }
   };
 
   return (
@@ -87,23 +99,85 @@ const SearchSection = () => {
             <div className="text-center">
               <p className="text-sm text-muted-foreground mb-3">Recherches populaires :</p>
               <div className="flex flex-wrap gap-2 justify-center">
-                <Badge variant="outline" className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors">
+                <Badge 
+                  variant="outline" 
+                  className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
+                  onClick={() => handleBadgeClick("Abidjan", "city")}
+                >
                   Abidjan
                 </Badge>
-                <Badge variant="outline" className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors">
+                <Badge 
+                  variant="outline" 
+                  className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
+                  onClick={() => handleBadgeClick("Poulet de chair", "product")}
+                >
                   Poulet de chair
                 </Badge>
-                <Badge variant="outline" className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors">
+                <Badge 
+                  variant="outline" 
+                  className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
+                  onClick={() => handleBadgeClick("Yamoussoukro", "city")}
+                >
                   Yamoussoukro
                 </Badge>
-                <Badge variant="outline" className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors">
+                <Badge 
+                  variant="outline" 
+                  className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
+                  onClick={() => handleBadgeClick("Pondeuses", "product")}
+                >
                   Pondeuses
                 </Badge>
-                <Badge variant="outline" className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors">
+                <Badge 
+                  variant="outline" 
+                  className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
+                  onClick={() => handleBadgeClick("Bouaké", "city")}
+                >
                   Bouaké
                 </Badge>
               </div>
             </div>
+
+            {/* Search Results */}
+            {results.length > 0 && (
+              <div className="space-y-4 mt-8">
+                <div className="flex justify-between items-center">
+                  <h3 className="text-lg font-semibold">
+                    {results.length} résultat{results.length > 1 ? 's' : ''} trouvé{results.length > 1 ? 's' : ''}
+                  </h3>
+                  <Button variant="outline" size="sm" onClick={clearResults}>
+                    Effacer
+                  </Button>
+                </div>
+                
+                <div className="grid gap-4">
+                  {results.map((result) => (
+                    <Card key={result.organization.id} className="p-4 hover:shadow-lg transition-shadow">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-lg mb-2">{result.organization.name}</h4>
+                          <p className="text-muted-foreground mb-3">{result.organization.description}</p>
+                          
+                          <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-3">
+                            <div className="flex items-center gap-1">
+                              <User className="h-4 w-4" />
+                              {result.profile.username}
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <Search className="h-4 w-4" />
+                              {result.listingsCount} annonce{result.listingsCount > 1 ? 's' : ''}
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <Button variant="outline" size="sm">
+                          Voir les annonces
+                        </Button>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </Card>
       </div>

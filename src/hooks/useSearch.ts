@@ -28,16 +28,72 @@ export const useSearch = () => {
 
     setLoading(true);
     try {
-      // City-based search has been disabled for privacy protection
-      // Users can no longer search by location to prevent data harvesting
+      // Get all listings first
+      const { data: listings, error: listingsError } = await supabase
+        .from('listings')
+        .select('*')
+        .eq('availability', true);
+
+      if (listingsError) throw listingsError;
+
+      // Group by organization and filter by breeder city
+      const orgMap = new Map<string, SearchResult>();
+
+      for (const listing of listings || []) {
+        // Get organization info
+        const { data: org, error: orgError } = await supabase
+          .from('organizations')
+          .select('*')
+          .eq('id', listing.organization_id)
+          .single();
+
+        if (orgError) continue;
+
+        // Get profile info for the organization creator
+        const { data: profileData, error: profileError } = await supabase
+          .rpc('get_user_minimal_info')
+          .eq('user_id', org.created_by)
+          .single();
+
+        if (profileError) continue;
+
+        // Get full profile to access city information
+        const { data: fullProfile, error: fullProfileError } = await supabase
+          .from('profiles')
+          .select('city')
+          .eq('user_id', org.created_by)
+          .single();
+
+        if (fullProfileError) continue;
+
+        // Filter by city (case insensitive)
+        if (!fullProfile.city || !fullProfile.city.toLowerCase().includes(city.toLowerCase())) {
+          continue;
+        }
+
+        const profile = profileData as PublicProfile;
+        const key = org.id;
+        
+        if (orgMap.has(key)) {
+          orgMap.get(key)!.listingsCount += 1;
+        } else {
+          orgMap.set(key, {
+            organization: org,
+            profile: profile as PublicProfile,
+            listingsCount: 1
+          });
+        }
+      }
+
+      setResults(Array.from(orgMap.values()));
+
+    } catch (error: any) {
+      console.error('Error searching by city:', error);
       toast({
-        title: "Recherche non disponible",
-        description: "La recherche par ville n'est plus disponible pour protéger la confidentialité des utilisateurs",
+        title: "Erreur de recherche",
+        description: "Impossible d'effectuer la recherche par ville",
         variant: "destructive"
       });
-      setResults([]);
-    } catch (error: any) {
-      console.error('Search disabled for privacy:', error);
     } finally {
       setLoading(false);
     }
