@@ -50,6 +50,42 @@ export type Database = {
         }
         Relationships: []
       }
+      automation_settings: {
+        Row: {
+          created_at: string | null
+          feature_name: string
+          id: string
+          is_enabled: boolean | null
+          last_run: string | null
+          next_run: string | null
+          schedule: string | null
+          settings: Json | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          feature_name: string
+          id?: string
+          is_enabled?: boolean | null
+          last_run?: string | null
+          next_run?: string | null
+          schedule?: string | null
+          settings?: Json | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          feature_name?: string
+          id?: string
+          is_enabled?: boolean | null
+          last_run?: string | null
+          next_run?: string | null
+          schedule?: string | null
+          settings?: Json | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           created_at: string

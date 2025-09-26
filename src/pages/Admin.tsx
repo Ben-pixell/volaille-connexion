@@ -16,6 +16,7 @@ import { OrderCorrectionModal } from '@/components/admin/OrderCorrectionModal';
 import { AdminActions } from '@/components/admin/AdminActions';
 import { AdminUserManagement } from '@/components/admin/AdminUserManagement';
 import { AdminPasswordManagement } from '@/components/admin/AdminPasswordManagement';
+import { AutomationManager } from '@/components/admin/AutomationManager';
 import AdminPaymentValidation from '@/components/admin/AdminPaymentValidation';
 
 const Admin = () => {
@@ -150,7 +151,7 @@ const Admin = () => {
 
         {/* Contenu principal avec onglets */}
         <Tabs defaultValue="orders" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="orders" className="relative">
               Commandes
               {problemOrders.length > 0 && (
@@ -164,6 +165,7 @@ const Admin = () => {
             <TabsTrigger value="users">Gestion Utilisateurs</TabsTrigger>
             <TabsTrigger value="security">Sécurité & Mots de passe</TabsTrigger>
             <TabsTrigger value="payments">Validation Paiements</TabsTrigger>
+            <TabsTrigger value="automation">Automatisation</TabsTrigger>
           </TabsList>
 
           <TabsContent value="orders" className="space-y-4">
@@ -191,6 +193,10 @@ const Admin = () => {
 
           <TabsContent value="payments" className="space-y-4">
             <AdminPaymentValidation />
+          </TabsContent>
+
+          <TabsContent value="automation" className="space-y-4">
+            <AutomationManager />
           </TabsContent>
         </Tabs>
 

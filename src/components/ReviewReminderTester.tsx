@@ -79,10 +79,11 @@ export const ReviewReminderTester = () => {
           </div>
         )}
         
-        <div className="text-xs text-muted-foreground">
-          <p>• Relances automatiques tous les jours à 10h</p>
-          <p>• Commandes reçues il y a + de 3 jours</p>
-          <p>• Uniquement si aucun avis n'a été laissé</p>
+        <div className="text-xs text-muted-foreground space-y-1">
+          <p>• <strong>Automatisation:</strong> Activée (tous les jours à 10h UTC)</p>
+          <p>• <strong>Délai:</strong> Commandes reçues il y a + de 3 jours</p>
+          <p>• <strong>Condition:</strong> Uniquement si aucun avis n'a été laissé</p>
+          <p>• <strong>Type:</strong> Notifications internes (emails désactivés)</p>
         </div>
       </CardContent>
     </Card>
