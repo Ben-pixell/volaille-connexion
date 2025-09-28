@@ -13,12 +13,14 @@ interface ReviewsSectionProps {
   organizationId: string;
   organizationName: string;
   orderId?: string; // Si on vient d'une commande spécifique
+  canUserReview?: boolean; // Nouvelle prop pour contrôler si l'utilisateur peut évaluer
 }
 
 export const ReviewsSection = ({ 
   organizationId, 
   organizationName,
-  orderId 
+  orderId,
+  canUserReview = true // Par défaut, l'utilisateur peut évaluer (rétrocompatibilité)
 }: ReviewsSectionProps) => {
   const [showReviewForm, setShowReviewForm] = useState(false);
   const { 
@@ -42,7 +44,7 @@ export const ReviewsSection = ({
     fetchReviews(organizationId);
   };
 
-  const canLeaveReview = user && !userHasReviewed;
+  const canLeaveReview = user && !userHasReviewed && canUserReview;
 
   if (loading) {
     return (
@@ -94,6 +96,20 @@ export const ReviewsSection = ({
               <MessageSquarePlus className="h-5 w-5" />
               <p className="text-sm">
                 Merci ! Vous avez déjà évalué cet éleveur. Votre avis apparaît ci-dessous.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Message si l'utilisateur ne peut pas évaluer */}
+      {user && !canUserReview && !userHasReviewed && (
+        <Card className="border-yellow-200 bg-yellow-50">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-2 text-yellow-700">
+              <MessageSquarePlus className="h-5 w-5" />
+              <p className="text-sm">
+                Pour laisser un avis sur cet éleveur, vous devez d'abord effectuer une commande avec lui et la recevoir.
               </p>
             </div>
           </CardContent>

@@ -4,48 +4,23 @@ import { ReviewReminderTester } from "@/components/ReviewReminderTester";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Lock, CheckCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import AppHeader from "@/components/AppHeader";
-import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import type { Tables } from '@/integrations/supabase/types';
-
-type Organization = Tables<'organizations'>;
+import { usePublicOrganizations } from '@/hooks/usePublicOrganizations';
 
 export default function Reviews() {
   const { user } = useAuth();
-  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const { organizations, loading } = usePublicOrganizations();
   const [selectedOrgId, setSelectedOrgId] = useState<string>('');
-  const [loading, setLoading] = useState(true);
 
-  // Charger toutes les organisations publiques
+  // Sélectionner la première organisation par défaut quand elles sont chargées
   useEffect(() => {
-    const fetchAllOrganizations = async () => {
-      try {
-        setLoading(true);
-        const { data, error } = await supabase
-          .from('organizations')
-          .select('*')
-          .order('name');
-
-        if (error) throw error;
-        
-        setOrganizations(data || []);
-        
-        // Sélectionner la première organisation par défaut
-        if (data && data.length > 0) {
-          setSelectedOrgId(data[0].id);
-        }
-      } catch (error) {
-        console.error('Error fetching organizations:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchAllOrganizations();
-  }, []);
+    if (organizations.length > 0 && !selectedOrgId) {
+      setSelectedOrgId(organizations[0].id);
+    }
+  }, [organizations, selectedOrgId]);
 
   const selectedOrg = organizations.find(org => org.id === selectedOrgId);
 
@@ -114,13 +89,26 @@ export default function Reviews() {
                     <SelectContent>
                       {organizations.map((org) => (
                         <SelectItem key={org.id} value={org.id}>
-                          <div className="flex flex-col items-start">
-                            <span className="font-medium">{org.name}</span>
-                            {org.description && (
-                              <span className="text-xs text-muted-foreground truncate max-w-[300px]">
-                                {org.description}
-                              </span>
-                            )}
+                          <div className="flex items-center gap-2 w-full">
+                            <div className="flex flex-col items-start flex-1">
+                              <div className="flex items-center gap-2">
+                                <span className="font-medium">{org.name}</span>
+                                {user && org.canReview ? (
+                                  <span title="Vous pouvez évaluer cette organisation">
+                                    <CheckCircle className="h-4 w-4 text-green-500" />
+                                  </span>
+                                ) : user ? (
+                                  <span title="Vous devez avoir effectué une commande pour évaluer">
+                                    <Lock className="h-4 w-4 text-muted-foreground" />
+                                  </span>
+                                ) : null}
+                              </div>
+                              {org.description && (
+                                <span className="text-xs text-muted-foreground truncate max-w-[300px]">
+                                  {org.description}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </SelectItem>
                       ))}
@@ -139,6 +127,26 @@ export default function Reviews() {
                     Aucun éleveur disponible pour le moment.
                   </div>
                 )}
+
+                {user && selectedOrg && (
+                  <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg">
+                    {selectedOrg.canReview ? (
+                      <div className="flex items-center gap-2 text-green-600">
+                        <CheckCircle className="h-4 w-4" />
+                        <span className="text-sm font-medium">
+                          Vous pouvez évaluer cette organisation
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Lock className="h-4 w-4" />
+                        <span className="text-sm">
+                          Pour évaluer cette organisation, vous devez d'abord effectuer une commande et la recevoir
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -150,6 +158,7 @@ export default function Reviews() {
                 <ReviewsSection
                   organizationId={selectedOrg.id}
                   organizationName={selectedOrg.name}
+                  canUserReview={selectedOrg.canReview}
                 />
               </div>
 

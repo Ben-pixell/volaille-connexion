@@ -1243,6 +1243,10 @@ export type Database = {
           username: string
         }[]
       }
+      can_user_review_organization: {
+        Args: { org_id_param: string; user_id_param: string }
+        Returns: boolean
+      }
       cleanup_old_logs: {
         Args: Record<PropertyKey, never>
         Returns: number
