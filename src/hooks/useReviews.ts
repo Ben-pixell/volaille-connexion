@@ -36,20 +36,36 @@ export const useReviews = () => {
     try {
       setLoading(true);
       
-      // Récupérer les avis avec les profils des utilisateurs  
+      // D'abord récupérer les avis
       const { data: reviewsData, error: reviewsError } = await supabase
         .from('reviews')
-        .select(`
-          *,
-          profiles(username, full_name, avatar_url)
-        `)
+        .select('*')
         .eq('organization_id', organizationId)
         .eq('is_published', true)
         .order('created_at', { ascending: false });
 
       if (reviewsError) throw reviewsError;
 
-      setReviews(reviewsData || []);
+      // Récupérer les profils des reviewers
+      let reviewsWithProfiles: Review[] = [];
+      if (reviewsData && reviewsData.length > 0) {
+        const reviewerIds = [...new Set(reviewsData.map(review => review.reviewer_id))];
+        
+        const { data: profilesData, error: profilesError } = await supabase
+          .from('profiles')
+          .select('user_id, username, full_name, avatar_url')
+          .in('user_id', reviewerIds);
+
+        if (profilesError) throw profilesError;
+
+        // Combiner les données
+        reviewsWithProfiles = reviewsData.map(review => ({
+          ...review,
+          profiles: profilesData?.find(profile => profile.user_id === review.reviewer_id) || null
+        }));
+      }
+
+      setReviews(reviewsWithProfiles);
 
       // Récupérer les statistiques de notation
       try {
