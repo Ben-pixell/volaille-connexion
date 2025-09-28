@@ -1243,6 +1243,10 @@ export type Database = {
           username: string
         }[]
       }
+      admin_set_organization_status: {
+        Args: { p_new_status: string; p_org_id: string }
+        Returns: Json
+      }
       can_user_review_organization: {
         Args: { org_id_param: string; user_id_param: string }
         Returns: boolean

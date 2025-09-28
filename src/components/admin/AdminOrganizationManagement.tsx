@@ -121,12 +121,19 @@ export const AdminOrganizationManagement = () => {
 
   const suspendOrganization = async (orgId: string, orgName: string) => {
     try {
-      const { error } = await supabase
-        .from('organizations')
-        .update({ status: 'suspended' })
-        .eq('id', orgId);
+      const { data, error } = await supabase
+        .rpc('admin_set_organization_status', {
+          p_org_id: orgId,
+          p_new_status: 'suspended'
+        });
 
       if (error) throw error;
+
+      const result = data as { success: boolean; error?: string };
+      
+      if (!result.success) {
+        throw new Error(result.error || 'Échec de la suspension');
+      }
 
       toast({
         title: 'Organisation suspendue',
@@ -150,12 +157,19 @@ export const AdminOrganizationManagement = () => {
 
   const activateOrganization = async (orgId: string, orgName: string) => {
     try {
-      const { error } = await supabase
-        .from('organizations')
-        .update({ status: 'active' })
-        .eq('id', orgId);
+      const { data, error } = await supabase
+        .rpc('admin_set_organization_status', {
+          p_org_id: orgId,
+          p_new_status: 'active'
+        });
 
       if (error) throw error;
+
+      const result = data as { success: boolean; error?: string };
+      
+      if (!result.success) {
+        throw new Error(result.error || 'Échec de la réactivation');
+      }
 
       toast({
         title: 'Organisation réactivée',
