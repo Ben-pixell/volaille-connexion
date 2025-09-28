@@ -36,12 +36,12 @@ export const useReviews = () => {
     try {
       setLoading(true);
       
-      // Récupérer les avis avec les profils des utilisateurs
+      // Récupérer les avis avec les profils des utilisateurs  
       const { data: reviewsData, error: reviewsError } = await supabase
         .from('reviews')
         .select(`
           *,
-          profiles!reviews_reviewer_id_fkey(username, full_name)
+          profiles(username, full_name, avatar_url)
         `)
         .eq('organization_id', organizationId)
         .eq('is_published', true)
