@@ -382,8 +382,28 @@ export const AdminOrganizationManagement = () => {
                     {new Date(org.created_at).toLocaleDateString('fr-FR')}
                   </TableCell>
                   <TableCell>
-                    <div className="flex gap-2">
-                      <Dialog>
+                     <div className="flex gap-2">
+                       {org.status === 'active' ? (
+                         <Button
+                           size="sm"
+                           variant="destructive"
+                           onClick={() => suspendOrganization(org.id, org.name)}
+                         >
+                           <Ban className="w-3 h-3 mr-1" />
+                           Suspendre
+                         </Button>
+                       ) : (
+                         <Button
+                           size="sm"
+                           variant="outline"
+                           className="border-green-500 text-green-600 hover:bg-green-50"
+                           onClick={() => activateOrganization(org.id, org.name)}
+                         >
+                           <CheckCircle className="w-3 h-3 mr-1" />
+                           Réintégrer
+                         </Button>
+                       )}
+                       <Dialog>
                         <DialogTrigger asChild>
                           <Button 
                             size="sm" 
@@ -448,9 +468,11 @@ export const AdminOrganizationManagement = () => {
                               ) : (
                                 <Button
                                   onClick={() => activateOrganization(org.id, org.name)}
+                                  variant="outline"
+                                  className="border-green-500 text-green-600 hover:bg-green-50"
                                 >
-                                  <CheckCircle className="w-4 w-4 mr-2" />
-                                  Réactiver
+                                  <CheckCircle className="w-4 h-4 mr-2" />
+                                  Réintégrer
                                 </Button>
                               )}
                             </div>
