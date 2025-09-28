@@ -44,21 +44,9 @@ export const useProfile = () => {
     if (!user) return { error: 'No user logged in' };
 
     try {
-      // Synchronisation automatique : le nom d'utilisateur suit toujours le nom complet
-      const syncedUpdates = { ...updates };
-      
-      // Si full_name est fourni et non vide, synchroniser username
-      if (updates.full_name && updates.full_name.trim() !== '') {
-        syncedUpdates.username = updates.full_name.trim();
-      }
-      // Si full_name est vidé, utiliser le profil actuel ou un fallback
-      else if (updates.full_name === '' && profile?.full_name) {
-        syncedUpdates.username = profile.full_name;
-      }
-
       const { data, error } = await supabase
         .from('profiles')
-        .update(syncedUpdates)
+        .update(updates)
         .eq('user_id', user.id)
         .select()
         .single();
@@ -73,6 +61,7 @@ export const useProfile = () => {
 
       return { data, error: null };
     } catch (error: any) {
+      console.error('Profile update error:', error);
       toast({
         title: "Erreur de mise à jour",
         description: error.message,
