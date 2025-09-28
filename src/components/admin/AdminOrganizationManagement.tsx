@@ -449,8 +449,8 @@ export const AdminOrganizationManagement = () => {
                                 <Button
                                   onClick={() => activateOrganization(org.id, org.name)}
                                 >
-                                  <CheckCircle className="w-4 h-4 mr-2" />
-                                  Lever la suspension
+                                  <CheckCircle className="w-4 w-4 mr-2" />
+                                  Réactiver
                                 </Button>
                               )}
                             </div>
