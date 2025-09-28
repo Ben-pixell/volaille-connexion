@@ -139,6 +139,56 @@ export const useListings = () => {
   }) => {
     if (!user) return { error: 'No user logged in' };
 
+    // Check if organization is still active
+    try {
+      const { data: orgData, error: orgError } = await supabase
+        .from('organizations')
+        .select('status, name')
+        .eq('id', listingData.organization_id)
+        .maybeSingle();
+
+      if (orgError) throw orgError;
+
+      if (!orgData) {
+        toast({
+          title: "❌ Organisation introuvable",
+          description: "L'organisation sélectionnée n'existe plus",
+          variant: "destructive"
+        });
+        return { error: 'Organization not found' };
+      }
+
+      if (orgData.status !== 'active') {
+        let message = '';
+        switch (orgData.status) {
+          case 'suspended':
+            message = `Votre organisation "${orgData.name}" est actuellement suspendue. Vous ne pouvez pas créer de nouvelles annonces.`;
+            break;
+          case 'pending':
+            message = `Votre organisation "${orgData.name}" est en attente d'approbation. Vous ne pouvez pas encore créer d'annonces.`;
+            break;
+          default:
+            message = `Votre organisation "${orgData.name}" n'est pas active. Contact l'administration pour plus d'informations.`;
+        }
+        
+        toast({
+          title: "❌ Organisation non active",
+          description: message,
+          variant: "destructive",
+          duration: 8000
+        });
+        return { error: 'Organization not active' };
+      }
+    } catch (error: any) {
+      console.error('Error checking organization status:', error);
+      toast({
+        title: "❌ Erreur de vérification",
+        description: "Impossible de vérifier le statut de votre organisation",
+        variant: "destructive"
+      });
+      return { error: 'Failed to check organization status' };
+    }
+
     // Check if user can create more listings
     const limitCheck = await canCreateListings();
     

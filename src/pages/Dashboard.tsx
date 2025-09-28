@@ -31,6 +31,7 @@ import AppHeader from "@/components/AppHeader";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TrialStatus } from "@/components/TrialStatus";
 import { UsageLimitsCard } from "@/components/UsageLimitsCard";
+import { OrganizationStatusAlert } from "@/components/OrganizationStatusAlert";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { StockRealtimeDemo } from "@/components/StockRealtimeDemo";
 
@@ -309,6 +310,7 @@ const Dashboard = () => {
                     </CardContent>
                   </Card>
                 )}
+                <OrganizationStatusAlert />
                 <TrialStatus />
                 
                 {/* Demo de synchronisation temps réel */}
