@@ -37,7 +37,8 @@ export const useOrders = () => {
       const { data, error } = await supabase
         .from('orders')
         .select('*')
-        .eq('buyer_id', user.id);
+        .eq('buyer_id', user.id)
+        .order('created_at', { ascending: false });
 
       if (error) {
         console.error('Error in buyer orders query:', error);
@@ -78,7 +79,8 @@ export const useOrders = () => {
       const { data, error } = await supabase
         .from('orders')
         .select('*')
-        .in('seller_organization_id', orgIds);
+        .in('seller_organization_id', orgIds)
+        .order('created_at', { ascending: false });
 
       if (error) throw error;
 
