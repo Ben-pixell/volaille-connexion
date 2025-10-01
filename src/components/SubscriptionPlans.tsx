@@ -51,6 +51,27 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
 
   const getCurrentPlan = () => {
     if (!hasActiveSubscription()) return null;
+    
+    // Handle trial plan separately
+    if (subscription?.plan === 'trial_breeder') {
+      return {
+        id: 'trial',
+        name: 'Période d\'essai (3 mois)',
+        description: 'Plan d\'essai gratuit pour éleveurs',
+        price: 0,
+        currency: 'XOF',
+        interval_type: 'monthly',
+        max_listings: 10,
+        max_orders: 10,
+        features: {},
+        active: true,
+        priority_support: false,
+        paystack_plan_code: null,
+        created_at: '',
+        updated_at: ''
+      } as SubscriptionPlan;
+    }
+    
     return subscriptionPlans.find(plan => plan.name === subscription?.plan);
   };
 
