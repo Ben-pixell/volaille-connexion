@@ -94,7 +94,7 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
     }
 
     if (plan.price === 0) {
-      toast.info('Le plan gratuit est déjà actif');
+      toast.info('Période d\'essai déjà épuisé');
       return;
     }
 
