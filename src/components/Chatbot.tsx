@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageCircle, X, Send, Loader2, ExternalLink } from 'lucide-react';
+import { MessageCircle, X, Send, Loader2, ExternalLink, Bot, User, Trash2, Copy, Maximize2, Minimize2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -88,6 +88,7 @@ const MessageContent: React.FC<{ content: string }> = ({ content }) => {
 
 const Chatbot: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
@@ -101,6 +102,13 @@ const Chatbot: React.FC = () => {
   const [historyLoaded, setHistoryLoaded] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+
+  const quickQuestions = [
+    "Comment créer une annonce ?",
+    "Comment confirmer une livraison ?",
+    "Conseils pour gérer mon élevage",
+    "Comment contacter un éleveur ?"
+  ];
 
   // Load chat history when opening the chatbot
   useEffect(() => {
@@ -116,7 +124,7 @@ const Chatbot: React.FC = () => {
           .select('*')
           .eq('user_id', user.id)
           .order('created_at', { ascending: true })
-          .limit(10);
+          .limit(50);
 
         if (error) throw error;
 
@@ -228,6 +236,27 @@ const Chatbot: React.FC = () => {
     }
   };
 
+  const clearHistory = () => {
+    setMessages([{
+      id: '1',
+      content: 'Historique effacé. Comment puis-je vous aider ?',
+      isUser: false,
+      timestamp: new Date()
+    }]);
+    toast({
+      title: "Historique effacé",
+      description: "Vos messages ont été supprimés de cette session.",
+    });
+  };
+
+  const copyMessage = (content: string) => {
+    navigator.clipboard.writeText(content);
+    toast({
+      title: "Copié",
+      description: "Message copié dans le presse-papiers",
+    });
+  };
+
   return (
     <>
       {/* Floating Chat Button */}
@@ -243,21 +272,45 @@ const Chatbot: React.FC = () => {
 
       {/* Chat Window */}
       {isOpen && (
-        <Card className="fixed bottom-4 right-4 w-[calc(100vw-2rem)] max-w-96 h-[calc(100vh-2rem)] max-h-[500px] shadow-xl z-50 flex flex-col sm:bottom-6 sm:right-6 sm:w-96 sm:h-[500px]">
-          <CardHeader className="pb-3">
+        <Card className={`fixed shadow-xl z-50 flex flex-col transition-all ${
+          isFullscreen 
+            ? 'inset-4 w-auto h-auto' 
+            : 'bottom-4 right-4 w-[calc(100vw-2rem)] max-w-96 h-[calc(100vh-2rem)] max-h-[500px] sm:bottom-6 sm:right-6 sm:w-96 sm:h-[500px]'
+        }`}>
+          <CardHeader className="pb-3 border-b">
             <div className="flex items-center justify-between">
               <CardTitle className="text-lg flex items-center gap-2">
-                <MessageCircle className="h-5 w-5 text-primary" />
+                <Bot className="h-5 w-5 text-primary animate-pulse" />
                 Assistant Easy-Volaille
               </CardTitle>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setIsOpen(false)}
-                className="h-8 w-8"
-              >
-                <X className="h-4 w-4" />
-              </Button>
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={clearHistory}
+                  className="h-8 w-8"
+                  title="Effacer l'historique"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setIsFullscreen(!isFullscreen)}
+                  className="h-8 w-8"
+                  title={isFullscreen ? "Réduire" : "Plein écran"}
+                >
+                  {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setIsOpen(false)}
+                  className="h-8 w-8"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </CardHeader>
 
@@ -268,36 +321,93 @@ const Chatbot: React.FC = () => {
                 {messages.map((message) => (
                   <div
                     key={message.id}
-                    className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
+                    className={`flex gap-2 ${message.isUser ? 'justify-end' : 'justify-start'}`}
                   >
+                    {!message.isUser && (
+                      <div className="flex-shrink-0 mt-1">
+                        <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                          <Bot className="h-5 w-5 text-primary" />
+                        </div>
+                      </div>
+                    )}
                     <div
-                       className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${
+                      className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${
                         message.isUser
                           ? 'bg-primary text-primary-foreground'
                           : 'bg-muted text-muted-foreground'
                       }`}
                     >
                       <MessageContent content={message.content} />
-                      <span className="text-xs opacity-70 mt-1 block">
-                        {message.timestamp.toLocaleTimeString('fr-FR', {
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
-                      </span>
+                      <div className="flex items-center justify-between gap-2 mt-1">
+                        <span className="text-xs opacity-70">
+                          {message.timestamp.toLocaleTimeString('fr-FR', {
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </span>
+                        {!message.isUser && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-5 w-5 opacity-50 hover:opacity-100"
+                            onClick={() => copyMessage(message.content)}
+                          >
+                            <Copy className="h-3 w-3" />
+                          </Button>
+                        )}
+                      </div>
                     </div>
+                    {message.isUser && (
+                      <div className="flex-shrink-0 mt-1">
+                        <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center">
+                          <User className="h-5 w-5 text-primary-foreground" />
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
                 {isLoading && (
-                  <div className="flex justify-start">
-                    <div className="bg-muted text-muted-foreground rounded-lg px-3 py-2 text-sm flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      L'assistant réfléchit...
+                  <div className="flex gap-2 justify-start">
+                    <div className="flex-shrink-0 mt-1">
+                      <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                        <Bot className="h-5 w-5 text-primary" />
+                      </div>
+                    </div>
+                    <div className="bg-muted text-muted-foreground rounded-lg px-4 py-3 text-sm flex items-center gap-2">
+                      <div className="flex gap-1">
+                        <span className="w-2 h-2 bg-current rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
+                        <span className="w-2 h-2 bg-current rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
+                        <span className="w-2 h-2 bg-current rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
+                      </div>
                     </div>
                   </div>
                 )}
                 <div ref={messagesEndRef} />
               </div>
             </ScrollArea>
+
+            {/* Quick Questions */}
+            {messages.length === 1 && !isLoading && (
+              <div className="px-4 pb-2">
+                <p className="text-xs text-muted-foreground mb-2">Questions rapides :</p>
+                <div className="flex flex-wrap gap-2">
+                  {quickQuestions.map((question, index) => (
+                    <Button
+                      key={index}
+                      variant="outline"
+                      size="sm"
+                      className="text-xs h-auto py-1.5"
+                      onClick={() => {
+                        setInputMessage(question);
+                        setTimeout(() => sendMessage(), 100);
+                      }}
+                    >
+                      {question}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Input Area */}
             <div className="border-t p-4">
