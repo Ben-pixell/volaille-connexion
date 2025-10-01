@@ -16,7 +16,7 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
     fetchPlans, 
     initializeSubscriptionPayment 
   } = usePaystack();
-  const { subscription, hasActiveSubscription, canHaveTrialPlan } = useBilling();
+  const { subscription, hasActiveSubscription, canHaveTrialPlan, isTrialExpired } = useBilling();
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const [canUseTrial, setCanUseTrial] = useState<boolean>(true);
 
@@ -176,7 +176,10 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
             subscription.status === 'active';
           const isFreeDisabled = isTrialPlan && hasPaidPlanActive;
           
-          const isDisabled = isTrialDisabled || isFreeDisabled;
+          // Check if trial period is expired
+          const isTrialExpiredDisabled = isTrialPlan && isTrialExpired();
+          
+          const isDisabled = isTrialDisabled || isFreeDisabled || isTrialExpiredDisabled;
 
           return (
             <Card 
@@ -194,7 +197,7 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
                 </Badge>
               )}
               
-              {isTrialDisabled && !isFreeDisabled && (
+              {isTrialDisabled && !isFreeDisabled && !isTrialExpiredDisabled && (
                 <Badge className="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-gray-500 flex items-center gap-1 px-3 py-1">
                   Déjà utilisé
                 </Badge>
@@ -203,6 +206,12 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
               {isFreeDisabled && (
                 <Badge className="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-gray-500 flex items-center gap-1 px-3 py-1">
                   Non disponible avec plan payant
+                </Badge>
+              )}
+              
+              {isTrialExpiredDisabled && !isFreeDisabled && !isTrialDisabled && (
+                <Badge className="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-gray-500 flex items-center gap-1 px-3 py-1">
+                  Période d'essai expirée
                 </Badge>
               )}
 
@@ -275,6 +284,7 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
                   {selectedPlan === plan.id ? 'Redirection...' : 
                    isCurrentPlan ? 'Plan actuel' : 
                    isFreeDisabled ? 'Non disponible' :
+                   isTrialExpiredDisabled ? 'Période expirée' :
                    isTrialDisabled ? 'Déjà utilisé' :
                    plan.price === 0 ? 'Plan gratuit' : 'Souscrire'}
                 </Button>
