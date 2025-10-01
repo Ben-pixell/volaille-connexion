@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { AuthModal } from '@/components/AuthModal';
 
-export const Auth = () => {
+const Auth = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -22,3 +22,5 @@ export const Auth = () => {
     </div>
   );
 };
+
+export default Auth;

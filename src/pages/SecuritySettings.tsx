@@ -12,7 +12,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 
-export const SecuritySettings = () => {
+const SecuritySettings = () => {
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const { sessionInfo, sessionExpiry, suspiciousActivities, forceLogoutAllDevices } = useSecuritySession();
   const { user } = useAuth();
@@ -255,3 +255,5 @@ export const SecuritySettings = () => {
     </div>
   );
 };
+
+export default SecuritySettings;
