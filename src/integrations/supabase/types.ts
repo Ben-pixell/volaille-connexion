@@ -1247,6 +1247,10 @@ export type Database = {
         Args: { p_new_status: string; p_org_id: string }
         Returns: Json
       }
+      can_have_trial_plan: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
       can_user_review_organization: {
         Args: { org_id_param: string; user_id_param: string }
         Returns: boolean
