@@ -16,12 +16,24 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
     fetchPlans, 
     initializeSubscriptionPayment 
   } = usePaystack();
-  const { subscription, hasActiveSubscription } = useBilling();
+  const { subscription, hasActiveSubscription, canHaveTrialPlan } = useBilling();
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+  const [canUseTrial, setCanUseTrial] = useState<boolean>(true);
 
   useEffect(() => {
     fetchPlans();
   }, []);
+
+  useEffect(() => {
+    const checkTrialEligibility = async () => {
+      const eligible = await canHaveTrialPlan();
+      setCanUseTrial(eligible);
+    };
+    
+    if (user) {
+      checkTrialEligibility();
+    }
+  }, [user, canHaveTrialPlan]);
 
   const getPlanIcon = (planName: string) => {
     switch (planName.toLowerCase()) {
@@ -155,6 +167,8 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
         {subscriptionPlans.map((plan) => {
           const isCurrentPlan = currentPlan?.id === plan.id;
           const features = formatFeatures(plan.features);
+          const isTrialPlan = plan.price === 0 && plan.name.toLowerCase().includes('gratuit');
+          const isTrialDisabled = isTrialPlan && !canUseTrial;
 
           return (
             <Card 
@@ -162,12 +176,19 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
               className={`
                 relative transition-all duration-300 hover:scale-105 hover:shadow-lg
                 ${isCurrentPlan ? getPlanColor(plan.name) + ' ring-2 ring-offset-2 ring-current' : ''}
+                ${isTrialDisabled ? 'opacity-50 grayscale pointer-events-none' : ''}
               `}
             >
               {isCurrentPlan && (
                 <Badge className="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-green-600 hover:bg-green-700 flex items-center gap-1 px-3 py-1">
                   <CheckCircle className="h-3 w-3" />
                   Plan actuel
+                </Badge>
+              )}
+              
+              {isTrialDisabled && (
+                <Badge className="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-gray-500 flex items-center gap-1 px-3 py-1">
+                  Non disponible
                 </Badge>
               )}
 
@@ -234,11 +255,12 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
                 <Button 
                   className="w-full"
                   variant={isCurrentPlan ? "outline" : "default"}
-                  disabled={isCurrentPlan || loading || selectedPlan === plan.id}
+                  disabled={isCurrentPlan || loading || selectedPlan === plan.id || isTrialDisabled}
                   onClick={() => handleSubscribe(plan)}
                 >
                   {selectedPlan === plan.id ? 'Redirection...' : 
                    isCurrentPlan ? 'Plan actuel' : 
+                   isTrialDisabled ? 'Déjà utilisé' :
                    plan.price === 0 ? 'Plan gratuit' : 'Souscrire'}
                 </Button>
               </CardContent>

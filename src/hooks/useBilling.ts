@@ -181,6 +181,23 @@ export const useBilling = () => {
     return subscription?.plan === 'trial_breeder';
   }, [subscription]);
 
+  // Check if user can have trial plan
+  const canHaveTrialPlan = useCallback(async () => {
+    if (!user) return false;
+    
+    try {
+      const { data, error } = await supabase.rpc('can_have_trial_plan', {
+        p_user_id: user.id
+      });
+      
+      if (error) throw error;
+      return data as boolean;
+    } catch (error) {
+      console.error('Error checking trial plan eligibility:', error);
+      return false;
+    }
+  }, [user]);
+
   // Format plan name for display
   const formatPlanName = useCallback((planName?: string) => {
     if (!planName) return 'Aucun plan';
@@ -423,6 +440,7 @@ export const useBilling = () => {
     isOnTrialPlan,
     formatPlanName,
     isWithinGracePeriod,
-    getGraceDaysRemaining
+    getGraceDaysRemaining,
+    canHaveTrialPlan
   };
 };
