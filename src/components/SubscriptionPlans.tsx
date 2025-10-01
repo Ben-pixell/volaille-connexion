@@ -169,6 +169,14 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
           const features = formatFeatures(plan.features);
           const isTrialPlan = plan.price === 0 && plan.name.toLowerCase().includes('gratuit');
           const isTrialDisabled = isTrialPlan && !canUseTrial;
+          
+          // Check if user has a paid plan active and this is the free plan
+          const hasPaidPlanActive = subscription && 
+            ['Standard', 'Premium', 'Enterprise'].includes(subscription.plan) && 
+            subscription.status === 'active';
+          const isFreeDisabled = isTrialPlan && hasPaidPlanActive;
+          
+          const isDisabled = isTrialDisabled || isFreeDisabled;
 
           return (
             <Card 
@@ -176,7 +184,7 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
               className={`
                 relative transition-all duration-300 hover:scale-105 hover:shadow-lg
                 ${isCurrentPlan ? getPlanColor(plan.name) + ' ring-2 ring-offset-2 ring-current' : ''}
-                ${isTrialDisabled ? 'opacity-50 grayscale pointer-events-none' : ''}
+                ${isDisabled ? 'opacity-50 grayscale pointer-events-none' : ''}
               `}
             >
               {isCurrentPlan && (
@@ -186,9 +194,15 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
                 </Badge>
               )}
               
-              {isTrialDisabled && (
+              {isTrialDisabled && !isFreeDisabled && (
                 <Badge className="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-gray-500 flex items-center gap-1 px-3 py-1">
-                  Non disponible
+                  Déjà utilisé
+                </Badge>
+              )}
+              
+              {isFreeDisabled && (
+                <Badge className="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-gray-500 flex items-center gap-1 px-3 py-1">
+                  Non disponible avec plan payant
                 </Badge>
               )}
 
@@ -255,11 +269,12 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
                 <Button 
                   className="w-full"
                   variant={isCurrentPlan ? "outline" : "default"}
-                  disabled={isCurrentPlan || loading || selectedPlan === plan.id || isTrialDisabled}
+                  disabled={isCurrentPlan || loading || selectedPlan === plan.id || isDisabled}
                   onClick={() => handleSubscribe(plan)}
                 >
                   {selectedPlan === plan.id ? 'Redirection...' : 
                    isCurrentPlan ? 'Plan actuel' : 
+                   isFreeDisabled ? 'Non disponible' :
                    isTrialDisabled ? 'Déjà utilisé' :
                    plan.price === 0 ? 'Plan gratuit' : 'Souscrire'}
                 </Button>
