@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageCircle, X, Send, Loader2 } from 'lucide-react';
+import { MessageCircle, X, Send, Loader2, ExternalLink } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -13,6 +14,77 @@ interface Message {
   isUser: boolean;
   timestamp: Date;
 }
+
+interface ActionMatch {
+  type: string;
+  label: string;
+  fullMatch: string;
+}
+
+const MessageContent: React.FC<{ content: string }> = ({ content }) => {
+  const navigate = useNavigate();
+  const actionRegex = /\[ACTION:\s*(\w+)\s*\|\s*([^\]]+)\]/g;
+  const parts: (string | ActionMatch)[] = [];
+  let lastIndex = 0;
+  let match;
+
+  while ((match = actionRegex.exec(content)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(content.substring(lastIndex, match.index));
+    }
+    parts.push({
+      type: match[1],
+      label: match[2].trim(),
+      fullMatch: match[0]
+    });
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < content.length) {
+    parts.push(content.substring(lastIndex));
+  }
+
+  const handleAction = (type: string) => {
+    const actions: Record<string, string> = {
+      CREATE_LISTING: '/dashboard?tab=create',
+      VIEW_ORDERS: '/dashboard?tab=orders',
+      VIEW_MESSAGES: '/messages',
+      SEARCH_LISTINGS: '/dashboard?tab=browse',
+      VIEW_PROFILE: '/profile',
+      VIEW_ORGANIZATIONS: '/dashboard?tab=organizations',
+      VIEW_SUBSCRIPTION: '/dashboard?tab=billing',
+      CONTACT_SUPPORT: '/messages'
+    };
+
+    const path = actions[type];
+    if (path) {
+      navigate(path);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      {parts.map((part, index) => {
+        if (typeof part === 'string') {
+          return <span key={index} className="whitespace-pre-wrap">{part}</span>;
+        } else {
+          return (
+            <Button
+              key={index}
+              variant="outline"
+              size="sm"
+              className="ml-1 h-7 text-xs"
+              onClick={() => handleAction(part.type)}
+            >
+              <ExternalLink className="h-3 w-3 mr-1" />
+              {part.label}
+            </Button>
+          );
+        }
+      })}
+    </div>
+  );
+};
 
 const Chatbot: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -26,8 +98,60 @@ const Chatbot: React.FC = () => {
   ]);
   const [inputMessage, setInputMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+
+  // Load chat history when opening the chatbot
+  useEffect(() => {
+    const loadHistory = async () => {
+      if (!isOpen || historyLoaded) return;
+      
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+
+        const { data: chatHistory, error } = await supabase
+          .from('chat_messages')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: true })
+          .limit(10);
+
+        if (error) throw error;
+
+        if (chatHistory && chatHistory.length > 0) {
+          const historyMessages: Message[] = [];
+          
+          chatHistory.forEach((chat) => {
+            historyMessages.push({
+              id: `user-${chat.id}`,
+              content: chat.message,
+              isUser: true,
+              timestamp: new Date(chat.created_at)
+            });
+            
+            if (chat.response) {
+              historyMessages.push({
+                id: `ai-${chat.id}`,
+                content: chat.response,
+                isUser: false,
+                timestamp: new Date(chat.created_at)
+              });
+            }
+          });
+
+          setMessages(prev => [...prev, ...historyMessages]);
+        }
+        
+        setHistoryLoaded(true);
+      } catch (error) {
+        console.error('Error loading chat history:', error);
+      }
+    };
+
+    loadHistory();
+  }, [isOpen, historyLoaded]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -147,13 +271,13 @@ const Chatbot: React.FC = () => {
                     className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
                   >
                     <div
-                      className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${
+                       className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${
                         message.isUser
                           ? 'bg-primary text-primary-foreground'
                           : 'bg-muted text-muted-foreground'
                       }`}
                     >
-                      <p className="whitespace-pre-wrap">{message.content}</p>
+                      <MessageContent content={message.content} />
                       <span className="text-xs opacity-70 mt-1 block">
                         {message.timestamp.toLocaleTimeString('fr-FR', {
                           hour: '2-digit',

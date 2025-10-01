@@ -34,6 +34,7 @@ import { UsageLimitsCard } from "@/components/UsageLimitsCard";
 import { OrganizationStatusAlert } from "@/components/OrganizationStatusAlert";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { StockRealtimeDemo } from "@/components/StockRealtimeDemo";
+import Chatbot from "@/components/Chatbot";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -1456,6 +1457,9 @@ const Dashboard = () => {
         organizationId={reviewRequestModal.organizationId}
         organizationName={reviewRequestModal.organizationName}
       />
+
+      {/* Assistant IA */}
+      <Chatbot />
     </SidebarProvider>
   );
 };
