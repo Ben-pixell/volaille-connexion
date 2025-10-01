@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, Zap, Crown, Building } from "lucide-react";
+import { Check, Zap, Crown, Building, CheckCircle } from "lucide-react";
 import { usePaystack, type SubscriptionPlan } from "@/hooks/usePaystack";
 import { useBilling } from "@/hooks/useBilling";
 import { useAuth } from "@/hooks/useAuth";
@@ -165,7 +165,8 @@ const SubscriptionPlans = ({ organizationId }: { organizationId?: string }) => {
               `}
             >
               {isCurrentPlan && (
-                <Badge className="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-green-600">
+                <Badge className="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-green-600 hover:bg-green-700 flex items-center gap-1 px-3 py-1">
+                  <CheckCircle className="h-3 w-3" />
                   Plan actuel
                 </Badge>
               )}
