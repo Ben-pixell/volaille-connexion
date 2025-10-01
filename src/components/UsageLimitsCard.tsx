@@ -20,7 +20,7 @@ interface UsageInfo {
 }
 
 export const UsageLimitsCard = () => {
-  const { canCreateListings, canCreateOrders, currentPlan } = useBilling();
+  const { canCreateListings, canCreateOrders, currentPlan, formatPlanName } = useBilling();
   const { isBreeder } = useUserRoles();
   const [listingsUsage, setListingsUsage] = useState<UsageInfo>({ canCreate: true });
   const [ordersUsage, setOrdersUsage] = useState<UsageInfo>({ canCreate: true });
@@ -165,7 +165,7 @@ export const UsageLimitsCard = () => {
           </CardTitle>
           {currentPlan && (
             <Badge variant="outline" className="text-xs">
-              Plan {currentPlan.name}
+              Plan {formatPlanName(currentPlan.name)}
             </Badge>
           )}
         </div>

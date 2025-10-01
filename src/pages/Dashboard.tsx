@@ -43,7 +43,7 @@ const Dashboard = () => {
   const { listings, userListings, createListing } = useListings();
   const { buyerOrders, sellerOrders, loading: ordersLoading, reviewRequestModal, closeReviewRequestModal, fetchAllOrders, confirmOrder, cancelOrder, updateOrderStatus } = useOrders();
   const { startConversation } = useMessaging();
-  const { subscription, hasActiveSubscription } = useBilling();
+  const { subscription, hasActiveSubscription, formatPlanName } = useBilling();
   const { isBreeder, isAdmin } = useUserRoles();
   
   const [searchParams] = useSearchParams();
@@ -274,7 +274,7 @@ const Dashboard = () => {
                       {hasActiveSubscription() ? (
                         <div className="flex items-center justify-between">
                           <div>
-                            <p className="font-medium text-green-600">Plan actif : {subscription?.plan}</p>
+                            <p className="font-medium text-green-600">Plan actif : {formatPlanName(subscription?.plan)}</p>
                             <p className="text-sm text-muted-foreground">
                               Expire le : {subscription?.current_period_end 
                                 ? new Date(subscription.current_period_end).toLocaleDateString('fr-FR') 

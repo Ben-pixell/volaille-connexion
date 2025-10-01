@@ -181,6 +181,21 @@ export const useBilling = () => {
     return subscription?.plan === 'trial_breeder';
   }, [subscription]);
 
+  // Format plan name for display
+  const formatPlanName = useCallback((planName?: string) => {
+    if (!planName) return 'Aucun plan';
+    
+    const planNameMap: { [key: string]: string } = {
+      'trial_breeder': 'Période d\'essai (3 mois)',
+      'basic': 'Basic',
+      'standard': 'Standard', 
+      'premium': 'Premium',
+      'enterprise': 'Enterprise'
+    };
+    
+    return planNameMap[planName] || planName;
+  }, []);
+
   // Check if user can create more listings
   const canCreateListings = useCallback(async () => {
     if (!user) return { canCreate: false, reason: 'Utilisateur non connecté' };
@@ -406,6 +421,7 @@ export const useBilling = () => {
     isTrialExpired,
     getTrialDaysRemaining,
     isOnTrialPlan,
+    formatPlanName,
     isWithinGracePeriod,
     getGraceDaysRemaining
   };
