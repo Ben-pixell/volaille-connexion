@@ -199,9 +199,23 @@ export const usePaystack = () => {
     }
   };
 
-  // Validate pending payment manually
+  // Validate pending payment manually with audit trail
   const validatePendingPayment = async (transactionReference: string) => {
     try {
+      // Log validation attempt
+      const { error: auditError1 } = await supabase.rpc('create_audit_log', {
+        p_user_id: user?.id,
+        p_action_type: 'payment_validation_attempt',
+        p_table_name: 'payment_transactions',
+        p_record_id: transactionReference,
+        p_severity: 'info',
+        p_metadata: {
+          action: 'admin_validation',
+          timestamp: new Date().toISOString()
+        }
+      });
+      if (auditError1) console.error('Audit log error:', auditError1);
+
       const { data, error } = await supabase.functions.invoke('validate-pending-payment', {
         body: { transactionReference }
       });
@@ -209,11 +223,39 @@ export const usePaystack = () => {
       if (error) throw error;
 
       if (data.success) {
+        // Log successful validation
+        const { error: auditError2 } = await supabase.rpc('create_audit_log', {
+          p_user_id: user?.id,
+          p_action_type: 'payment_validated',
+          p_table_name: 'payment_transactions',
+          p_record_id: transactionReference,
+          p_severity: 'info',
+          p_metadata: {
+            result: 'success',
+            transaction_id: data.transaction?.id
+          }
+        });
+        if (auditError2) console.error('Audit log error:', auditError2);
+
         toast.success('Paiement validé avec succès');
-        await fetchTransactions(); // Refresh transactions
+        await fetchTransactions();
         return data.transaction;
       } else {
-        // Show specific error with Paystack status if available
+        // Log failed validation
+        const { error: auditError3 } = await supabase.rpc('create_audit_log', {
+          p_user_id: user?.id,
+          p_action_type: 'payment_validation_failed',
+          p_table_name: 'payment_transactions',
+          p_record_id: transactionReference,
+          p_severity: 'warning',
+          p_metadata: {
+            result: 'failure',
+            paystack_status: data.paystackStatus,
+            error: data.error
+          }
+        });
+        if (auditError3) console.error('Audit log error:', auditError3);
+
         const paystackStatus = data.paystackStatus;
         let errorMessage = data.error || 'Erreur lors de la validation';
         
