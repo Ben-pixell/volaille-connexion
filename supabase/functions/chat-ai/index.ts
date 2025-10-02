@@ -137,7 +137,7 @@ INSTRUCTIONS:
           { role: 'system', content: systemPrompt },
           { role: 'user', content: message }
         ],
-        max_tokens: 500,
+        max_tokens: 1000,
       }),
     });
 
