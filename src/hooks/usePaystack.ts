@@ -160,28 +160,7 @@ export const usePaystack = () => {
     }
   };
 
-  // Verify payment status
-  const verifyPayment = async (reference: string) => {
-    try {
-      const response = await fetch(`https://api.paystack.co/transaction/verify/${reference}`, {
-        headers: {
-          'Authorization': `Bearer ${process.env.PAYSTACK_SECRET_KEY}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to verify payment');
-      }
-
-      const result = await response.json();
-      return result;
-    } catch (error) {
-      console.error('Error verifying payment:', error);
-      return null;
-    }
-  };
-
-  // Check transaction status locally
+  // Check transaction status locally (server-side only via edge function)
   const checkTransactionStatus = async (reference: string) => {
     try {
       const { data, error } = await supabase
@@ -292,7 +271,6 @@ export const usePaystack = () => {
     fetchTransactions,
     initializeSubscriptionPayment,
     initializeOneTimePayment,
-    verifyPayment,
     checkTransactionStatus,
     validatePendingPayment
   };

@@ -20,24 +20,19 @@ interface PaymentRequest {
 }
 
 serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    console.log('Starting Paystack payment initialization...');
-
     if (!paystackSecretKey) {
       throw new Error('PAYSTACK_SECRET_KEY is not configured');
     }
 
-    // Create Supabase client with service role for secure operations
     const supabase = createClient(supabaseUrl, supabaseServiceKey, {
       auth: { persistSession: false }
     });
 
-    // Get the authenticated user
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
       throw new Error('No authorization header provided');
@@ -50,7 +45,25 @@ serve(async (req) => {
       throw new Error('Unauthorized');
     }
 
-    console.log('User authenticated:', user.id);
+    // Rate limiting check
+    const { data: rateLimitData, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
+      p_identifier: user.id,
+      p_endpoint: 'paystack-init-payment',
+      p_max_requests: 10, // 10 initialisations max
+      p_window_minutes: 15 // par fenêtre de 15 minutes
+    });
+
+    if (rateLimitError) {
+      console.error('Rate limit check error:', rateLimitError);
+    } else if (rateLimitData && !rateLimitData.allowed) {
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          error: `Limite de requêtes atteinte. Réessayez dans ${Math.ceil(rateLimitData.retry_after / 60)} minutes.` 
+        }),
+        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     const { planId, amount, description, organizationId, type }: PaymentRequest = await req.json();
 
@@ -77,8 +90,6 @@ serve(async (req) => {
       finalAmount = plan.price;
       planCode = plan.paystack_plan_code;
       paymentDescription = `Abonnement ${plan.name}`;
-      
-      console.log('Plan found:', plan.name, 'Amount:', finalAmount);
     }
 
     // Get user profile for customer info
@@ -110,11 +121,8 @@ serve(async (req) => {
       });
 
     if (transactionError) {
-      console.error('Error creating transaction:', transactionError);
       throw new Error('Failed to create transaction record');
     }
-
-    console.log('Transaction created with reference:', reference);
 
     // Prepare Paystack initialization data
     const paystackData = {
@@ -134,11 +142,6 @@ serve(async (req) => {
       ...(planCode && type === 'subscription' && { plan: planCode })
     };
 
-    console.log('Initializing Paystack payment with data:', {
-      ...paystackData,
-      amount: paystackData.amount / 100 // Log actual amount in XOF
-    });
-
     // Initialize payment with Paystack
     const paystackResponse = await fetch('https://api.paystack.co/transaction/initialize', {
       method: 'POST',
@@ -150,19 +153,14 @@ serve(async (req) => {
     });
 
     if (!paystackResponse.ok) {
-      const errorData = await paystackResponse.text();
-      console.error('Paystack API Error:', errorData);
       throw new Error(`Paystack API Error: ${paystackResponse.status}`);
     }
 
     const paystackResult = await paystackResponse.json();
 
     if (!paystackResult.status) {
-      console.error('Paystack initialization failed:', paystackResult.message);
       throw new Error(paystackResult.message);
     }
-
-    console.log('Paystack payment initialized successfully');
 
     // Update transaction with Paystack reference
     await supabase

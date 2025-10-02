@@ -205,16 +205,21 @@ export const useOrders = () => {
 
   const updateOrderStatus = async (id: string, status: 'pending' | 'accepted' | 'delivered' | 'received' | 'cancelled') => {
     try {
-      const { error } = await supabase
-        .from('orders')
-        .update({ 
-          status,
-          ...(status === 'received' ? { received_at: new Date().toISOString() } : {}),
-          ...(status === 'delivered' ? { delivered_at: new Date().toISOString() } : {})
-        })
-        .eq('id', id);
+      // Utiliser la fonction RPC sécurisée avec validations
+      const { data, error } = await supabase.rpc('update_order_status', {
+        order_id: id,
+        new_status: status
+      });
 
       if (error) throw error;
+
+      // Vérifier si l'opération a réussi
+      if (data && typeof data === 'object' && 'success' in data) {
+        const result = data as { success: boolean; error?: string; message?: string };
+        if (!result.success) {
+          throw new Error(result.error || 'Échec de la mise à jour');
+        }
+      }
 
       // Si c'est une confirmation de réception, récupérer les infos pour la modal d'avis
       if (status === 'received') {
@@ -237,7 +242,7 @@ export const useOrders = () => {
 
       toast({
         title: "Commande mise à jour",
-        description: `Statut changé en: ${status}`
+        description: `Statut changé avec succès`
       });
 
       fetchAllOrders();
