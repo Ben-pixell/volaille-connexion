@@ -65,6 +65,25 @@ serve(async (req) => {
     const isAdmin = roles.includes('admin');
     const isBuyer = roles.includes('acheteur');
 
+    // Get AI configuration
+    const { data: aiConfig } = await supabase
+      .from('ai_assistant_config')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    // Check if AI is enabled
+    if (!aiConfig || !aiConfig.is_enabled) {
+      return new Response(
+        JSON.stringify({ error: 'L\'assistant IA est temporairement indisponible' }), 
+        { 
+          status: 503, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
+    }
+
     // Get user profile info
     const { data: profile } = await supabase
       .from('profiles')
@@ -84,56 +103,12 @@ serve(async (req) => {
       roleContext = `L'utilisateur est nouveau sur la plateforme.`;
     }
 
-    const systemPrompt = `Tu es l'assistant IA d'Easy-Volaille, une plateforme de commerce de volaille en Côte d'Ivoire.
+    const userName = profile?.full_name || profile?.username || 'Utilisateur';
 
-CONTEXTE UTILISATEUR:
-${roleContext}
-Nom: ${profile?.full_name || profile?.username || 'Utilisateur'}
-
-FONCTIONNALITÉS DE LA PLATEFORME:
-- Création et gestion d'annonces (éleveurs uniquement)
-- Recherche et commande de volailles (tous)
-- Messagerie entre éleveurs et acheteurs
-- Gestion des commandes (statuts: en attente, acceptée, livrée, réceptionnée)
-- Système de notation et avis
-- Abonnements pour les éleveurs (Trial, Standard, Premium, Enterprise)
-- Gestion du stock en temps réel
-
-TON RÔLE:
-1. AIDE À L'UTILISATION:
-   - Expliquer comment utiliser les fonctionnalités de la plateforme
-   - Guider dans les étapes (création annonce, confirmation livraison, etc.)
-   - Résoudre les problèmes courants
-
-2. CONSEILS AVICOLES:
-   - Bonnes pratiques d'élevage
-   - Santé des volailles
-   - Alimentation
-   - Gestion d'un élevage rentable
-
-3. SUGGESTIONS D'ACTIONS:
-   Quand c'est pertinent, suggère des actions concrètes en utilisant ce format:
-   [ACTION: type_action | label]
-   
-   Types d'actions disponibles:
-   - CREATE_LISTING: Créer une nouvelle annonce
-   - VIEW_ORDERS: Voir les commandes
-   - VIEW_MESSAGES: Accéder à la messagerie
-   - SEARCH_LISTINGS: Rechercher des annonces
-   - VIEW_PROFILE: Voir/modifier le profil
-   - VIEW_ORGANIZATIONS: Gérer les organisations (éleveurs)
-   - VIEW_SUBSCRIPTION: Voir les abonnements (éleveurs)
-   - CONTACT_SUPPORT: Contacter le support
-   
-   Exemple: "Pour créer une annonce, [ACTION: CREATE_LISTING | Créer une annonce] dès maintenant."
-
-INSTRUCTIONS:
-- Réponds en français de Côte d'Ivoire
-- Sois précis et pratique
-- Adapte tes réponses au rôle de l'utilisateur
-- Si tu ne sais pas, dis-le clairement et propose de contacter le support
-- Suggère des actions quand c'est pertinent
-- Reste focused sur Easy-Volaille et l'aviculture`;
+    // Replace placeholders in system prompt
+    const systemPrompt = aiConfig.system_prompt
+      .replace('{roleContext}', roleContext)
+      .replace('{userName}', userName);
 
     // Save user message to database
     await supabase
@@ -151,12 +126,12 @@ INSTRUCTIONS:
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        model: aiConfig.model,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: message }
         ],
-        max_tokens: 1000,
+        max_tokens: aiConfig.max_tokens,
       }),
     });
 

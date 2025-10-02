@@ -50,6 +50,39 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_assistant_config: {
+        Row: {
+          created_at: string
+          id: string
+          is_enabled: boolean
+          max_tokens: number
+          model: string
+          system_prompt: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          max_tokens?: number
+          model?: string
+          system_prompt: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          max_tokens?: number
+          model?: string
+          system_prompt?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action_type: string

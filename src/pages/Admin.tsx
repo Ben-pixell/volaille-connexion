@@ -22,6 +22,7 @@ import { AdminOrganizationManagement } from '@/components/admin/AdminOrganizatio
 import { AdminAnalyticsDashboard } from '@/components/admin/AdminAnalyticsDashboard';
 import { AdminMonitoringDashboard } from '@/components/admin/AdminMonitoringDashboard';
 import AdminPaymentValidation from '@/components/admin/AdminPaymentValidation';
+import { AdminAISettings } from '@/components/admin/AdminAISettings';
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -175,6 +176,7 @@ const Admin = () => {
               <TabsTrigger value="security" className="flex-shrink-0 px-3 py-2">Sécurité</TabsTrigger>
               <TabsTrigger value="payments" className="flex-shrink-0 px-3 py-2">Paiements</TabsTrigger>
               <TabsTrigger value="automation" className="flex-shrink-0 px-3 py-2">Automatisation</TabsTrigger>
+              <TabsTrigger value="ai" className="flex-shrink-0 px-3 py-2">Assistant IA</TabsTrigger>
             </TabsList>
           </div>
 
@@ -228,6 +230,10 @@ const Admin = () => {
 
           <TabsContent value="automation" className="space-y-4">
             <AutomationManager />
+          </TabsContent>
+
+          <TabsContent value="ai" className="space-y-4">
+            <AdminAISettings />
           </TabsContent>
         </Tabs>
 
