@@ -74,16 +74,14 @@ export const useMessaging = () => {
         return [];
       }
 
-      // Get participant profiles
+      // Get participant profiles using secure RPC function
       const participantIds = conversationData.flatMap(conv => [
         conv.participant_1_id,
         conv.participant_2_id
       ]).filter(id => id !== user.id);
 
       const { data: profiles, error: profileError } = await supabase
-        .from('profiles')
-        .select('user_id, username, avatar_url')
-        .in('user_id', participantIds);
+        .rpc('get_conversation_profiles', { p_user_ids: participantIds });
 
       if (profileError) throw profileError;
 
@@ -177,12 +175,10 @@ export const useMessaging = () => {
         return [];
       }
 
-      // Get sender profiles
+      // Get sender profiles using secure RPC function
       const senderIds = [...new Set(messageData.map(msg => msg.sender_id))];
       const { data: profiles, error: profileError } = await supabase
-        .from('profiles')
-        .select('user_id, username, avatar_url')
-        .in('user_id', senderIds);
+        .rpc('get_conversation_profiles', { p_user_ids: senderIds });
 
       if (profileError) throw profileError;
 

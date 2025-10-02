@@ -1278,7 +1278,30 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_profiles: {
+        Row: {
+          avatar_url: string | null
+          city: string | null
+          created_at: string | null
+          user_id: string | null
+          username: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          city?: string | null
+          created_at?: string | null
+          user_id?: string | null
+          username?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          city?: string | null
+          created_at?: string | null
+          user_id?: string | null
+          username?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       admin_correct_order: {
@@ -1392,6 +1415,14 @@ export type Database = {
         Returns: {
           avatar_url: string
           full_name: string
+          user_id: string
+          username: string
+        }[]
+      }
+      get_conversation_profiles: {
+        Args: { p_user_ids: string[] }
+        Returns: {
+          avatar_url: string
           user_id: string
           username: string
         }[]
