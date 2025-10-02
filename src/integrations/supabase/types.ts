@@ -1387,6 +1387,15 @@ export type Database = {
           username: string
         }[]
       }
+      get_conversation_participant_info: {
+        Args: { p_user_id: string }
+        Returns: {
+          avatar_url: string
+          full_name: string
+          user_id: string
+          username: string
+        }[]
+      }
       get_orders_detailed: {
         Args: Record<PropertyKey, never>
         Returns: {
