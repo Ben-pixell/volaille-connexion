@@ -1462,6 +1462,16 @@ export type Database = {
           username: string
         }[]
       }
+      get_user_public_info: {
+        Args: { p_user_id: string }
+        Returns: {
+          avatar_url: string
+          city: string
+          full_name: string
+          user_id: string
+          username: string
+        }[]
+      }
       has_org_role: {
         Args: {
           org_id: string
