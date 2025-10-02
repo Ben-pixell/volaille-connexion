@@ -314,10 +314,10 @@ const Chatbot: React.FC = () => {
             </div>
           </CardHeader>
 
-          <CardContent className="flex-1 flex flex-col p-0">
+          <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
             {/* Messages Area */}
-            <ScrollArea className="flex-1 px-4">
-              <div className="space-y-4 pb-4">
+            <ScrollArea className="flex-1 px-4 h-full">
+              <div className="space-y-4 py-4">
                 {messages.map((message) => (
                   <div
                     key={message.id}
