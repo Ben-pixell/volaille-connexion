@@ -69,13 +69,16 @@ export const usePaystack = () => {
         .order('created_at', { ascending: false })
         .limit(50);
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching transactions:', error);
+        toast.error('Erreur lors du chargement des transactions');
+        throw error;
+      }
 
       setTransactions(data || []);
       return data;
     } catch (error) {
       console.error('Error fetching transactions:', error);
-      toast.error('Erreur lors du chargement des transactions');
       return [];
     }
   };

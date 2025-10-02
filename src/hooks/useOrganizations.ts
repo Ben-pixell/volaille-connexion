@@ -36,7 +36,15 @@ export const useOrganizations = () => {
         `)
         .eq('user_id', user.id);
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching organizations:', error);
+        toast({
+          title: "Erreur",
+          description: "Impossible de charger les organisations",
+          variant: "destructive"
+        });
+        throw error;
+      }
 
       const orgs = memberData?.map(member => member.organizations).filter(Boolean) as Organization[];
       setOrganizations(orgs);
@@ -46,14 +54,6 @@ export const useOrganizations = () => {
       }
     } catch (error: any) {
       console.error('Error fetching organizations:', error);
-      // Ne pas afficher d'erreur si l'utilisateur n'est plus connecté
-      if (user) {
-        toast({
-          title: "Erreur",
-          description: "Impossible de charger les organisations",
-          variant: "destructive"
-        });
-      }
     } finally {
       setLoading(false);
     }
