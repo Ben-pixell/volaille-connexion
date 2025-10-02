@@ -213,11 +213,31 @@ export const usePaystack = () => {
         await fetchTransactions(); // Refresh transactions
         return data.transaction;
       } else {
-        throw new Error(data.error || 'Erreur lors de la validation');
+        // Show specific error with Paystack status if available
+        const paystackStatus = data.paystackStatus;
+        let errorMessage = data.error || 'Erreur lors de la validation';
+        
+        if (paystackStatus) {
+          const statusMessages: Record<string, string> = {
+            'abandoned': 'Transaction abandonnée (paiement non complété)',
+            'failed': 'Paiement échoué',
+            'reversed': 'Paiement annulé',
+            'pending': 'Paiement en cours de traitement'
+          };
+          
+          const statusLabel = statusMessages[paystackStatus] || `Statut: ${paystackStatus}`;
+          errorMessage = `${errorMessage} - ${statusLabel}`;
+        }
+        
+        toast.error(errorMessage, {
+          duration: 5000
+        });
+        return null;
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error validating payment:', error);
-      toast.error('Erreur lors de la validation du paiement');
+      const errorMessage = error?.message || 'Erreur lors de la validation du paiement';
+      toast.error(errorMessage);
       return null;
     }
   };
