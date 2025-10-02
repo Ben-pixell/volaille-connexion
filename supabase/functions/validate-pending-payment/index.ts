@@ -22,7 +22,7 @@ serve(async (req) => {
     if (!transactionReference) {
       return new Response(
         JSON.stringify({ success: false, error: 'Référence de transaction requise' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -87,13 +87,14 @@ serve(async (req) => {
       );
 
     } else {
+      // Return 200 with success: false so client can properly read the response body
       return new Response(
         JSON.stringify({ 
           success: false, 
           error: 'Le paiement n\'est pas confirmé sur Paystack',
           paystackStatus: paystackData.data?.status 
         }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
