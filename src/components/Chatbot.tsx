@@ -4,9 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageCircle, X, Send, Loader2, ExternalLink, Bot, User, Trash2, Copy, Maximize2, Minimize2 } from 'lucide-react';
+import { MessageCircle, X, Send, Loader2, ExternalLink, Bot, User, Trash2, Copy, Maximize2, Minimize2, Lock } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useBilling } from '@/hooks/useBilling';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface Message {
   id: string;
@@ -87,6 +89,7 @@ const MessageContent: React.FC<{ content: string }> = ({ content }) => {
 };
 
 const Chatbot: React.FC = () => {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
@@ -102,6 +105,10 @@ const Chatbot: React.FC = () => {
   const [historyLoaded, setHistoryLoaded] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  const { subscription, hasActiveSubscription, isOnTrialPlan, loading: billingLoading } = useBilling();
+
+  // Vérifier si l'utilisateur a un abonnement payant (pas trial)
+  const hasPaidSubscription = hasActiveSubscription() && !isOnTrialPlan();
 
   const quickQuestions = [
     "Comment créer une annonce ?",
@@ -171,6 +178,16 @@ const Chatbot: React.FC = () => {
 
   const sendMessage = async () => {
     if (!inputMessage.trim() || isLoading) return;
+
+    // Vérifier l'abonnement payant
+    if (!hasPaidSubscription) {
+      toast({
+        title: "Abonnement requis",
+        description: "L'assistant IA est réservé aux utilisateurs avec un abonnement payant.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -315,6 +332,25 @@ const Chatbot: React.FC = () => {
           </CardHeader>
 
           <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
+            {/* Notification si pas d'abonnement payant */}
+            {!billingLoading && !hasPaidSubscription && (
+              <Alert className="m-4 mb-0 border-primary/50 bg-primary/5">
+                <Lock className="h-4 w-4" />
+                <AlertDescription className="flex items-center justify-between gap-2">
+                  <span className="text-sm">
+                    L'assistant IA nécessite un abonnement payant
+                  </span>
+                  <Button 
+                    size="sm" 
+                    onClick={() => navigate('/dashboard?tab=billing')}
+                    className="h-7"
+                  >
+                    Voir les plans
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            )}
+            
             {/* Messages Area */}
             <ScrollArea className="flex-1 px-4 h-full">
               <div className="space-y-4 py-4">
@@ -387,7 +423,7 @@ const Chatbot: React.FC = () => {
             </ScrollArea>
 
             {/* Quick Questions */}
-            {messages.length === 1 && !isLoading && (
+            {messages.length === 1 && !isLoading && hasPaidSubscription && (
               <div className="px-4 pb-2">
                 <p className="text-xs text-muted-foreground mb-2">Questions rapides :</p>
                 <div className="flex flex-wrap gap-2">
@@ -416,13 +452,13 @@ const Chatbot: React.FC = () => {
                   value={inputMessage}
                   onChange={(e) => setInputMessage(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  placeholder="Tapez votre message..."
-                  disabled={isLoading}
+                  placeholder={hasPaidSubscription ? "Tapez votre message..." : "Abonnement requis..."}
+                  disabled={isLoading || !hasPaidSubscription}
                   className="flex-1"
                 />
                 <Button
                   onClick={sendMessage}
-                  disabled={!inputMessage.trim() || isLoading}
+                  disabled={!inputMessage.trim() || isLoading || !hasPaidSubscription}
                   size="icon"
                 >
                   {isLoading ? (

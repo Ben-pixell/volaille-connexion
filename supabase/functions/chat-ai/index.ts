@@ -35,6 +35,25 @@ serve(async (req) => {
       auth: { persistSession: false }
     });
 
+    // Vérifier l'abonnement payant de l'utilisateur
+    const { data: subscription } = await supabase
+      .from('subscriptions')
+      .select('plan, status')
+      .eq('user_id', userId)
+      .eq('status', 'active')
+      .maybeSingle();
+
+    // Bloquer si pas d'abonnement payant (trial ne compte pas)
+    if (!subscription || subscription.plan === 'trial_breeder') {
+      return new Response(
+        JSON.stringify({ error: 'Abonnement payant requis pour utiliser l\'assistant IA' }), 
+        { 
+          status: 403, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
+    }
+
     // Get user roles
     const { data: userRoles } = await supabase
       .from('user_roles')
