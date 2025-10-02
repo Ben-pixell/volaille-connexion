@@ -30,6 +30,15 @@ serve(async (req) => {
       auth: { persistSession: false }
     });
 
+    // Get admin user ID for audit trail
+    const authHeader = req.headers.get('Authorization');
+    let adminUserId = null;
+    if (authHeader) {
+      const token = authHeader.replace('Bearer ', '');
+      const { data: { user } } = await supabase.auth.getUser(token);
+      adminUserId = user?.id;
+    }
+
     // Vérifier le statut du paiement auprès de Paystack
     const paystackResponse = await fetch(`https://api.paystack.co/transaction/verify/${transactionReference}`, {
       headers: {
@@ -76,6 +85,23 @@ serve(async (req) => {
         message: `Votre paiement de ${transaction.amount} ${transaction.currency} a été validé avec succès.`,
         type: 'payment_success'
       });
+
+      // Audit trail: log admin validation
+      if (adminUserId) {
+        await supabase.rpc('create_audit_log', {
+          p_user_id: adminUserId,
+          p_action_type: 'admin_payment_validation',
+          p_table_name: 'payment_transactions',
+          p_record_id: transactionReference,
+          p_severity: 'info',
+          p_metadata: {
+            validated_user_id: transaction.user_id,
+            amount: transaction.amount,
+            description: transaction.description,
+            paystack_status: paystackData.data?.status
+          }
+        });
+      }
 
       return new Response(
         JSON.stringify({ 

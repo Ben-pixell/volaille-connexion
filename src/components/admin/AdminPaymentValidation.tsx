@@ -9,9 +9,11 @@ import { AlertCircle, CheckCircle, Clock, RefreshCw, Search } from "lucide-react
 import { usePaystack } from "@/hooks/usePaystack";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useUserRoles } from "@/hooks/useUserRoles";
 
 const AdminPaymentValidation = () => {
   const { validatePendingPayment } = usePaystack();
+  const { isAdmin, loading: rolesLoading } = useUserRoles();
   const [pendingTransactions, setPendingTransactions] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [validatingId, setValidatingId] = useState<string | null>(null);
@@ -101,8 +103,39 @@ const AdminPaymentValidation = () => {
   };
 
   useEffect(() => {
-    fetchPendingTransactions();
-  }, []);
+    if (!rolesLoading && isAdmin()) {
+      fetchPendingTransactions();
+    }
+  }, [rolesLoading]);
+
+  if (rolesLoading) {
+    return (
+      <Card>
+        <CardContent className="py-12 text-center">
+          <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-4" />
+          <p>Chargement...</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!isAdmin()) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-destructive">
+            <AlertCircle className="h-5 w-5" />
+            Accès refusé
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">
+            Cette fonctionnalité est réservée aux administrateurs uniquement.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <div className="space-y-6">
