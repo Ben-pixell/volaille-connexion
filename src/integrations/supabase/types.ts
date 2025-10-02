@@ -1292,6 +1292,31 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_get_payment_transactions: {
+        Args: { p_limit?: number; p_user_id?: string }
+        Returns: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          reference: string
+          status: string
+          user_id: string
+        }[]
+      }
+      admin_get_subscriptions: {
+        Args: { p_user_id?: string }
+        Returns: {
+          amount: number
+          currency: string
+          current_period_end: string
+          current_period_start: string
+          id: string
+          plan: string
+          status: string
+          user_id: string
+        }[]
+      }
       admin_list_users: {
         Args: { limit_count?: number }
         Returns: {
