@@ -1342,6 +1342,15 @@ export type Database = {
           updated_at: string
         }[]
       }
+      get_organization_member_info: {
+        Args: { p_organization_id: string }
+        Returns: {
+          avatar_url: string
+          full_name: string
+          user_id: string
+          username: string
+        }[]
+      }
       get_organization_ratings: {
         Args: Record<PropertyKey, never>
         Returns: {
