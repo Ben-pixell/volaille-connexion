@@ -1,7 +1,6 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.0';
-import { crypto } from "https://deno.land/std@0.208.0/crypto/mod.ts";
 
 const paystackSecretKey = Deno.env.get('PAYSTACK_SECRET_KEY');
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -12,22 +11,71 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Rate limiting helper
+async function checkRateLimit(supabase: any, identifier: string, endpoint: string): Promise<{ allowed: boolean; message?: string }> {
+  const { data, error } = await supabase.rpc('check_rate_limit', {
+    p_identifier: identifier,
+    p_endpoint: endpoint,
+    p_max_requests: 20, // 20 requêtes max
+    p_window_minutes: 15 // par fenêtre de 15 minutes
+  });
+
+  if (error) {
+    console.error('Rate limit check error:', error);
+    return { allowed: true }; // En cas d'erreur, on laisse passer
+  }
+
+  if (!data.allowed) {
+    return {
+      allowed: false,
+      message: `Limite de requêtes atteinte. Réessayez dans ${Math.ceil(data.retry_after / 60)} minutes.`
+    };
+  }
+
+  return { allowed: true };
+}
+
 serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    console.log('Paystack webhook received');
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { persistSession: false }
+    });
+
+    // Get identifier for rate limiting (IP or signature)
+    const signature = req.headers.get('x-paystack-signature');
+    const clientIp = req.headers.get('x-forwarded-for') || req.headers.get('cf-connecting-ip') || 'unknown';
+    const identifier = signature?.substring(0, 16) || clientIp;
+
+    // Check rate limit
+    const rateLimitResult = await checkRateLimit(supabase, identifier, 'paystack-webhook');
+    if (!rateLimitResult.allowed) {
+      return new Response(
+        JSON.stringify({ error: rateLimitResult.message }),
+        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     if (!paystackSecretKey) {
       throw new Error('PAYSTACK_SECRET_KEY is not configured');
     }
 
     // Verify webhook signature
-    const signature = req.headers.get('x-paystack-signature');
     const body = await req.text();
+    
+    if (!signature) {
+      console.error('No signature provided');
+      return new Response('No signature', { status: 400 });
+    }
+
+    // Verify the signature
+    const { crypto } = await import("https://deno.land/std@0.208.0/crypto/mod.ts");
+    const encoder = new TextEncoder();
+    const keyData = encoder.encode(paystackSecretKey);
+    const bodyData = encoder.encode(body);
     
     if (!signature) {
       console.error('No signature provided');

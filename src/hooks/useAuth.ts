@@ -113,42 +113,26 @@ export const useAuth = () => {
     try {
       setLoading(true);
 
-      // 1) Vérifier la session actuelle
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError) console.log('Session error:', sessionError);
-
-      // 2) Si pas de session côté serveur, on fait une déconnexion locale immédiate
-      if (!session) {
-        await supabase.auth.signOut({ scope: 'local' });
-        setSession(null);
-        setUser(null);
-        toast({ title: 'Déconnexion réussie', description: 'À bientôt !' });
-        // La redirection sera gérée par onAuthStateChange
-        return;
-      }
-
-      // 3) Déconnexion globale (révoque côté serveur) avec repli local si 403/session manquante
-      const { error } = await supabase.auth.signOut(); // scope global par défaut
+      // Déconnexion globale avec gestion d'erreur
+      const { error } = await supabase.auth.signOut();
+      
       if (error) {
         const msg = (error.message || '').toLowerCase();
+        // Si erreur de session, faire un nettoyage local
         if (msg.includes('session')) {
-          // Repli: nettoyer localement si la session serveur est introuvable
           await supabase.auth.signOut({ scope: 'local' });
         } else {
           throw error;
         }
       }
 
-      // L'état et la redirection seront gérés par onAuthStateChange
       toast({ title: 'Déconnexion réussie', description: 'À bientôt !' });
     } catch (error: any) {
-      console.error('Signout error:', error);
-      // Repli ultime: nettoyage local + redirection
+      // Fallback : nettoyage local en cas d'erreur
       await supabase.auth.signOut({ scope: 'local' });
       setSession(null);
       setUser(null);
       toast({ title: 'Déconnexion effectuée', description: 'Vous avez été déconnecté.' });
-      // La redirection sera gérée par onAuthStateChange
     } finally {
       setLoading(false);
     }

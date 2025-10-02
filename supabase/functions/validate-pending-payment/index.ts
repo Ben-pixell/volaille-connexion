@@ -39,6 +39,27 @@ serve(async (req) => {
       adminUserId = user?.id;
     }
 
+    // Rate limiting check
+    const identifier = adminUserId || 'anonymous';
+    const { data: rateLimitData, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
+      p_identifier: identifier,
+      p_endpoint: 'validate-pending-payment',
+      p_max_requests: 30, // 30 validations max par admin
+      p_window_minutes: 15
+    });
+
+    if (rateLimitError) {
+      console.error('Rate limit check error:', rateLimitError);
+    } else if (rateLimitData && !rateLimitData.allowed) {
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          error: `Limite de requêtes atteinte. Réessayez dans ${Math.ceil(rateLimitData.retry_after / 60)} minutes.` 
+        }),
+        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Vérifier le statut du paiement auprès de Paystack
     const paystackResponse = await fetch(`https://api.paystack.co/transaction/verify/${transactionReference}`, {
       headers: {
