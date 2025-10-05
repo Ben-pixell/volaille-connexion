@@ -42,7 +42,7 @@ const AppHeader = ({ showSidebarTrigger = false }: AppHeaderProps) => {
             onClick={() => navigate(user ? '/dashboard' : '/')}
             className="flex items-center gap-1 sm:gap-2 hover:opacity-80 transition-opacity"
           >
-            <img src={logo} alt="Easy-Volaille Logo" className="h-6 w-6 sm:h-8 sm:w-8" />
+            <img src={logo} alt="Easy-Volaille Logo" className="h-10 w-10 sm:h-12 sm:w-12" />
             <span className="text-base sm:text-xl font-bold gradient-primary bg-clip-text text-transparent">
               Easy-Volaille
             </span>

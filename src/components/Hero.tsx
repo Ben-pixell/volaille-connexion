@@ -24,7 +24,7 @@ const Hero = ({ onOpenAuth }: HeroProps) => {
       <nav className="w-full px-4 py-4 bg-background/80 backdrop-blur-sm border-b border-border sm:px-6">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <img src={logo} alt="Easy-Volaille Logo" className="h-6 w-6 sm:h-8 sm:w-8" />
+            <img src={logo} alt="Easy-Volaille Logo" className="h-10 w-10 sm:h-12 sm:w-12" />
             <span className="text-lg font-bold gradient-primary bg-clip-text text-transparent sm:text-2xl">
               Easy-Volaille
             </span>

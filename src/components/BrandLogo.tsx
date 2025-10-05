@@ -8,7 +8,7 @@ interface BrandLogoProps {
   alt?: string;
 }
 
-const BrandLogo: React.FC<BrandLogoProps> = ({ size = 32, className, alt = "Logo Easy-Volaille" }) => {
+const BrandLogo: React.FC<BrandLogoProps> = ({ size = 48, className, alt = "Logo Easy-Volaille" }) => {
   return (
     <img
       src={logo}

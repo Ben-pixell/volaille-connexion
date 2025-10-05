@@ -32,7 +32,7 @@ const Home = () => {
       <header className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <img src={logo} alt="Logo Easy-Volaille" className="h-8 w-8" />
+            <img src={logo} alt="Logo Easy-Volaille" className="h-12 w-12" />
             <span className="text-2xl font-bold gradient-primary bg-clip-text text-transparent">
               Easy-Volaille
             </span>
@@ -195,7 +195,7 @@ const Home = () => {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <img src={logo} alt="Logo Easy-Volaille" className="h-6 w-6" />
+                <img src={logo} alt="Logo Easy-Volaille" className="h-10 w-10" />
                 <span className="font-bold text-lg">Easy-Volaille</span>
               </div>
               <p className="text-muted-foreground">
