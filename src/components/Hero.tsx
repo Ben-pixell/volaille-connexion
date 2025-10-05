@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Sprout, Users, ShoppingCart, LogOut } from "lucide-react";
+import { Users, ShoppingCart, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import heroImage from "@/assets/hero-farm.jpg";
+import logo from "@/assets/logo.png";
 
 interface HeroProps {
   onOpenAuth: (tab: "breeder" | "buyer") => void;
@@ -23,7 +24,7 @@ const Hero = ({ onOpenAuth }: HeroProps) => {
       <nav className="w-full px-4 py-4 bg-background/80 backdrop-blur-sm border-b border-border sm:px-6">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sprout className="h-6 w-6 text-primary sm:h-8 sm:w-8" />
+            <img src={logo} alt="Easy-Volaille Logo" className="h-6 w-6 sm:h-8 sm:w-8" />
             <span className="text-lg font-bold gradient-primary bg-clip-text text-transparent sm:text-2xl">
               Easy-Volaille
             </span>
@@ -127,8 +128,8 @@ const Hero = ({ onOpenAuth }: HeroProps) => {
             {/* Floating cards */}
             <Card className="absolute -bottom-4 -left-4 sm:-bottom-6 sm:-left-6 p-3 sm:p-4 gradient-card shadow-medium">
               <div className="flex items-center gap-2 sm:gap-3">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 gradient-primary rounded-full flex items-center justify-center">
-                  <Sprout className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 gradient-primary rounded-full flex items-center justify-center p-2">
+                  <img src={logo} alt="Logo" className="w-full h-full object-contain" />
                 </div>
                 <div>
                   <div className="font-semibold text-sm sm:text-base">Vente sécurisée</div>

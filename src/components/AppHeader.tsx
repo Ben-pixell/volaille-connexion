@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Sprout, Settings, LogOut } from "lucide-react";
+import { Settings, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useUserRoles } from "@/hooks/useUserRoles";
 import NotificationCenter from "@/components/NotificationCenter";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useNavigate } from "react-router-dom";
+import logo from "@/assets/logo.png";
 
 interface AppHeaderProps {
   showSidebarTrigger?: boolean;
@@ -41,7 +42,7 @@ const AppHeader = ({ showSidebarTrigger = false }: AppHeaderProps) => {
             onClick={() => navigate(user ? '/dashboard' : '/')}
             className="flex items-center gap-1 sm:gap-2 hover:opacity-80 transition-opacity"
           >
-            <Sprout className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+            <img src={logo} alt="Easy-Volaille Logo" className="h-6 w-6 sm:h-8 sm:w-8" />
             <span className="text-base sm:text-xl font-bold gradient-primary bg-clip-text text-transparent">
               Easy-Volaille
             </span>
