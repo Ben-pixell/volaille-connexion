@@ -1,5 +1,6 @@
-import { Sprout, MapPin, Phone, Mail, Facebook, Instagram, Linkedin } from "lucide-react";
+import { MapPin, Phone, Mail, Facebook, Instagram, Linkedin } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import logo from "@/assets/logo.png";
 
 const Footer = () => {
   return (
@@ -10,7 +11,7 @@ const Footer = () => {
           {/* Logo & Description */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <Sprout className="h-8 w-8" />
+              <img src={logo} alt="Logo Easy-Volaille" className="h-8 w-8" />
               <span className="text-2xl font-bold">Easy-Volaille</span>
             </div>
             <p className="text-primary-foreground/80 leading-relaxed">

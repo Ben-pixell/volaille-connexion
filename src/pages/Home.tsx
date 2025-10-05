@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Sprout, Users, ShoppingCart, Star, MapPin, Phone } from 'lucide-react';
+import { Users, ShoppingCart, Star, MapPin, Phone } from 'lucide-react';
+import logo from '@/assets/logo.png';
 import AuthModal from '@/components/AuthModal';
 import { useSearch } from '@/hooks/useSearch';
 import { useAuth } from '@/hooks/useAuth';
@@ -31,7 +32,7 @@ const Home = () => {
       <header className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <Sprout className="h-8 w-8 text-primary" />
+            <img src={logo} alt="Logo Easy-Volaille" className="h-8 w-8" />
             <span className="text-2xl font-bold gradient-primary bg-clip-text text-transparent">
               Easy-Volaille
             </span>
@@ -194,7 +195,7 @@ const Home = () => {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Sprout className="h-6 w-6 text-primary" />
+                <img src={logo} alt="Logo Easy-Volaille" className="h-6 w-6" />
                 <span className="font-bold text-lg">Easy-Volaille</span>
               </div>
               <p className="text-muted-foreground">
