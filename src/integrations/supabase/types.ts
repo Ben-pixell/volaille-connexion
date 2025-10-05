@@ -1317,6 +1317,23 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_list_payment_transactions: {
+        Args: {
+          p_access_reason?: string
+          p_limit?: number
+          p_status?: string
+          p_user_id?: string
+        }
+        Returns: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          reference: string
+          status: string
+          user_id: string
+        }[]
+      }
       admin_list_users: {
         Args: { limit_count?: number }
         Returns: {
@@ -1331,6 +1348,28 @@ export type Database = {
       admin_set_organization_status: {
         Args: { p_new_status: string; p_org_id: string }
         Returns: Json
+      }
+      admin_view_payment_transaction: {
+        Args: { p_access_reason: string; p_transaction_id: string }
+        Returns: {
+          amount: number
+          created_at: string
+          currency: string
+          description: string
+          id: string
+          payment_method: string
+          reference: string
+          status: string
+          user_id: string
+        }[]
+      }
+      audit_financial_access: {
+        Args: {
+          p_access_type: string
+          p_reason?: string
+          p_transaction_id: string
+        }
+        Returns: undefined
       }
       can_have_trial_plan: {
         Args: { p_user_id: string }

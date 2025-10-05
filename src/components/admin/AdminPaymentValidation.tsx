@@ -22,29 +22,31 @@ const AdminPaymentValidation = () => {
   const fetchPendingTransactions = async () => {
     setLoading(true);
     try {
-      // First, get pending transactions
+      // Use the secure admin function with audit logging
       const { data: transactions, error: transactionError } = await supabase
-        .from('payment_transactions')
-        .select('*')
-        .eq('status', 'pending')
-        .order('created_at', { ascending: false })
-        .limit(50);
+        .rpc('admin_list_payment_transactions', {
+          p_status: 'pending',
+          p_limit: 50,
+          p_access_reason: 'Consultation des transactions en attente pour validation'
+        });
 
       if (transactionError) throw transactionError;
 
-      // Then, get user profiles for these transactions
+      // Then, get user profiles for these transactions (admins have access via RLS)
       if (transactions && transactions.length > 0) {
-        const userIds = [...new Set(transactions.map(t => t.user_id))];
+        const userIds = [...new Set(transactions.map((t: any) => t.user_id))];
         
         const { data: profiles, error: profileError } = await supabase
           .from('profiles')
           .select('user_id, username, full_name')
           .in('user_id', userIds);
 
-        if (profileError) throw profileError;
+        if (profileError) {
+          console.error('Error fetching profiles:', profileError);
+        }
 
         // Merge the data
-        const transactionsWithProfiles = transactions.map(transaction => ({
+        const transactionsWithProfiles = transactions.map((transaction: any) => ({
           ...transaction,
           profile: profiles?.find(p => p.user_id === transaction.user_id) || null
         }));
@@ -53,9 +55,10 @@ const AdminPaymentValidation = () => {
       } else {
         setPendingTransactions([]);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching pending transactions:', error);
-      toast.error('Erreur lors du chargement des transactions');
+      const errorMessage = error?.message || 'Erreur lors du chargement des transactions';
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }

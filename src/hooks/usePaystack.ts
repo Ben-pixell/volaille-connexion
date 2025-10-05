@@ -58,6 +58,8 @@ export const usePaystack = () => {
   };
 
   // Fetch user transactions
+  // NOTE: This uses direct SELECT which is allowed by RLS for users viewing their own transactions
+  // Admins should use admin_list_payment_transactions() RPC for audited access
   const fetchTransactions = async () => {
     if (!user) return [];
 
@@ -160,14 +162,16 @@ export const usePaystack = () => {
     }
   };
 
-  // Check transaction status locally (server-side only via edge function)
+  // Check transaction status locally
+  // NOTE: This queries the user's own transaction only (RLS enforced)
+  // For admin access to any transaction, use admin_view_payment_transaction() RPC
   const checkTransactionStatus = async (reference: string) => {
     try {
       const { data, error } = await supabase
         .from('payment_transactions')
         .select('*')
         .eq('reference', reference)
-        .single();
+        .maybeSingle(); // Use maybeSingle() to handle not found gracefully
 
       if (error) throw error;
 
